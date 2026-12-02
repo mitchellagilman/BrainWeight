@@ -978,6 +978,13 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 .en-bar .band{background:rgba(52,221,138,.22);border-radius:0}.en-bar .fill{background:var(--muted)}.en-bar .fill.ok{background:var(--good)}.en-bar .fill.low,.en-bar .fill.high{background:var(--p15)}
 .en-gn{font:700 14px var(--mono);text-align:right}.en-gn small{color:var(--muted);font-size:11px}
 .badge.warn{background:rgba(255,192,46,.14);color:var(--p15)}
+.en-r-sel{display:flex;flex-direction:row;gap:12px;align-items:center;cursor:pointer}.en-r-sel input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--mind)}.en-r-sel>span{display:flex;flex-direction:column;gap:2px;min-width:0}.en-r-sel .muted{font-size:13px}
+.en-go{position:sticky;bottom:0;padding:10px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--surface) 30%)}.en-go .primary{width:100%}
+.en-day{padding:14px 16px}.en-day summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer}.en-day summary::-webkit-details-marker{display:none}
+.en-day summary::after{content:'›';font-size:22px;color:var(--muted);transition:transform .2s}.en-day[open] summary::after{transform:rotate(90deg)}
+.en-dh{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.en-dh .muted{font-size:13px}
+.en-day .en-c,.en-day .en-s{background:var(--surface-2)}.en-inner{background:var(--surface-2)}
+.en-gl em.d{color:var(--muted)}.en-gn s{color:var(--muted);font-weight:500;margin-right:2px}
 .rt-ask{gap:8px}.rt-ask h3{margin:0}.rt-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
 .rt-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pz-backbtn{font-size:15px;padding:0 4px 0 0;white-space:nowrap}
@@ -1022,7 +1029,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='57';
+var APP_VERSION='58';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -4019,7 +4026,7 @@ function openNewRoutineChoice(){
   const o=sheet(`<h2>New routine</h2>
     <button class="card choice" id="nrMe"><b>Build it myself</b><span class="muted">Pick your own exercises, sets and reps.</span></button>
     <button class="card choice" id="nrPlan"><b>Build it for me</b><span class="muted">Answer a few questions and get a full 4-week plan, like a bigger bench or more chest.</span></button>
-    <button class="card choice" id="nrEn"><b>Improve a routine I have</b><span class="muted">Pick or paste a routine, answer a few questions, and see what to change and why.</span></button>
+    <button class="card choice" id="nrEn"><b>Improve a routine I have</b><span class="muted">Pick or paste a routine, or your whole week, answer a few questions, and see what to change and why.</span></button>
     <button class="card choice" id="nrQuick"><b>Quick workout from what I have</b><span class="muted">Tell us (or show us with a photo) what equipment you have, and get one workout for today.</span></button>
     <button class="secondary" data-close>Cancel</button>`);
   o.querySelector('#nrMe').onclick=()=>{o.close();openRoutineEditor(null)};
@@ -8460,7 +8467,13 @@ function enNewEx(id,sets,reps,rest,note){
 }
 const enSetsFor=(r,pred)=>r.exercises.reduce((a,x)=>a+(pred(x)?enWork(x).length:0),0);
 const enHits=(id,group)=>{const k=EN_MUSCLE_KEYS[group]||[];return exMuscles(id).p.some(m=>k.includes(m))};
-const enGroupSets=(r,group)=>enSetsFor(r,x=>enKind(x.exId)!=='x'&&enHits(x.exId,group));
+// Arms get real work from presses and rows, so arm muscles listed as helpers count as half a set.
+const enGroupSets=(r,group)=>{let t=0;r.exercises.forEach(x=>{if(enKind(x.exId)==='x')return;const n=enWork(x).length;
+  if(enHits(x.exId,group))t+=n;else if(group==='arms'&&exMuscles(x.exId).s.some(m=>m==='biceps'||m==='triceps'))t+=n/2});return Math.round(t)};
+// Some groups cover several muscles (legs: quads, hamstrings, glutes and calves; arms: biceps and triceps),
+// so their weekly range is wider than for one muscle.
+const EN_TGT_X={legs:1.6,arms:1.6,shoulders:1.3,back:1.3};
+const enTgt=(t,g)=>EN_TGT_X[g]?t.map(x=>Math.round(x*EN_TGT_X[g])):t;
 // Rough workout length: each set, the rest after it, and a minute and a half to set up each exercise.
 function enMinutes(R){
   let s=0;
@@ -8536,41 +8549,43 @@ function enhanceRoutine(src,a){
     if(hard.length)chk('fix','Some lifts are advanced variations',`For someone under 6 months in, simpler versions build the same muscles and let you learn good form first.`);
   }
 
-  // 4. Goal-specific changes.
-  if(goal==='lift'&&PLAN_LIFTS[a.lift]){
+  // 4. Goal-specific changes. In a week review, each day gets a role for the lift: heavy, volume, or none.
+  const wk=a.wk||null,role=wk?wk.role:'solo';
+  if(goal==='lift'&&PLAN_LIFTS[a.lift]&&!['none','keep'].includes(role)){
+    const vol=role==='volume'||role==='addVolume';
     const L=PLAN_LIFTS[a.lift],match=EN_LIFT_RX[a.lift],ln=L.name.toLowerCase();
     const idx=R0.exercises.findIndex(x=>match(x.exId));
-    const [ms,mr,mrest]=sch('lift','m');const warm=lvl==='new'?1:2;
+    let [ms,mr,mrest]=sch('lift','m');if(vol){ms=lvl==='new'?3:4;mr=8;mrest=150}const warm=lvl==='new'?1:2;
     const best=a.lift!=='pullup'&&+a.bestW>0&&+a.bestR>0?{w:+a.bestW,r:Math.min(12,+a.bestR)}:null;
     const e1=best?best.w*(1+best.r/30):null;
     if(idx<0){
       const id=pick(L.slot);
-      if(id)add('more',`Add ${enName(id)} first, ${ms}×${mr}`,`This routine doesn’t train your ${ln}. To get better at a lift, you have to practice it, and doing it first means you lift it fresh.`,R=>{R.exercises.unshift(enNewEx(id,ms,mr,mrest,'Add a little weight when you get all your reps.'))});
-      chk('fix',`Your ${ln} isn’t in this routine`,`Strength is specific: the fastest way to a bigger ${ln} is doing it, ideally 2 times a week. We’ll add it first.`);
+      if(id)add('more',`Add ${enName(id)} first, ${ms}×${mr}`,vol?`This is a good day for a second, lighter ${ln} session. Doing a lift twice a week, once heavy and once with lighter sets of 8, is one of the fastest ways to get stronger at it.`:`${wk?'None of your days train':'This routine doesn’t train'} your ${ln}. To get better at a lift, you have to practice it, and doing it first means you lift it fresh.`,R=>{R.exercises.unshift(enNewEx(id,ms,mr,mrest,'Add a little weight when you get all your reps.'))});
+      chk(vol?'more':'fix',vol?`Add a lighter ${ln} day here`:`Your ${ln} isn’t in this routine`,vol?`Your ${ln} gets one day a week. A second, lighter session here builds it faster.`:`Strength is specific: the fastest way to a bigger ${ln} is doing it, ideally 2 times a week. We’ll add it first.`);
     }else{
       const x=R0.exercises[idx],first=R0.exercises.findIndex(e=>enKind(e.exId)!=='x'),work=enWork(x);
       const okFirst=idx===first,okScheme=enTimed(x.exId)||(work.length===ms&&work.every(s=>s.r===mr)),okWarm=x.sets.some(s=>s.kind==='w')||enTimed(x.exId);
       if(!okFirst)add('order',`Move ${enName(cur(x.exId))} to the start`,`Right now it’s exercise ${idx+1}. You’re strongest at the start of a workout, so the lift you care most about goes first.`,R=>{const y=enFind(R,x.exId),i=R.exercises.indexOf(y);if(i>0){R.exercises.splice(i,1);delete y.ss;R.exercises.unshift(y);ssClean(R.exercises)}});
       if(!okScheme){const avg=Math.round(work.reduce((s,w)=>s+(w.r||0),0)/Math.max(1,work.length));
-        add(work.length<ms?'more':avg>mr?'less':'change',`Make ${enName(cur(x.exId))} ${ms} sets of ${mr}`,`You do ${work.length} set${work.length===1?'':'s'} of about ${avg}. Strength in a lift comes from heavier sets of ${mr} or fewer reps${work.length<ms?`, and ${ms} sets gives you more practice with heavy weight`:''}. Leave 1 or 2 reps in the tank and rest about ${Math.round(mrest/60)} minutes.`,R=>{const y=enFind(R,x.exId);if(y)enScheme(y,ms,mr,mrest,0)})}
+        add(work.length<ms?'more':avg>mr?'less':'change',`Make ${enName(cur(x.exId))} ${ms} sets of ${mr}`,vol?`You do ${work.length} set${work.length===1?'':'s'} of about ${avg}. This is your second ${ln} day, so smooth sets of 8 add practice and muscle while your heavy day builds top-end strength.`:`You do ${work.length} set${work.length===1?'':'s'} of about ${avg}. Strength in a lift comes from heavier sets of ${mr} or fewer reps${work.length<ms?`, and ${ms} sets gives you more practice with heavy weight`:''}. Leave 1 or 2 reps in the tank and rest about ${Math.round(mrest/60)} minutes.`,R=>{const y=enFind(R,x.exId);if(y)enScheme(y,ms,mr,mrest,0)})}
       if(!okWarm)add('more',`Add ${warm} warm-up set${warm>1?'s':''} to ${enName(cur(x.exId))}`,'Lighter sets first get your joints and nervous system ready, so your working sets are stronger and safer.',R=>{const y=enFind(R,x.exId);if(y)enScheme(y,enWork(y).length,enWork(y)[0]?.r||mr,null,warm)});
-      chk(okFirst&&okScheme?'good':'fix',okFirst&&okScheme?`${L.name} is first, with strength sets`:`${L.name} needs to be first, with heavier sets`,okFirst&&okScheme?`That’s the right setup for getting stronger at it.`:`See the changes below for exactly what to adjust.`);
+      chk(okFirst&&okScheme?'good':'fix',okFirst&&okScheme?`${L.name} is first, with ${vol?'volume':'strength'} sets`:`${L.name} needs to be first, with ${vol?'sets of 8':'heavier sets'}`,okFirst&&okScheme?`That’s the right setup for ${vol?'your lighter day':'getting stronger at it'}.`:`See the changes below for exactly what to adjust.`);
     }
     if(best&&idx>=0&&!swapped.has(R0.exercises[idx].exId)){
-      const step=u()==='lb'?5:2.5,top=Math.round(e1*.8/step)*step;
-      add('change',`Use ${top} ${u()} for your working sets`,`Your best set (${best.w} ${u()} × ${best.r}) puts your max around ${Math.round(e1)} ${u()}. About 80% of that, ${top} ${u()}, is the right weight for sets of ${mr}. Add 5 lb (2.5 kg) when every rep looks clean.`,R=>{const y=R.exercises.find(e=>match(e.exId));if(!y||enTimed(y.exId))return;const kg=planWeight(top);let wi=0;y.sets.forEach(s=>{if(s.kind==='w'){s.w=planWeight(top*(wi===0?.5:.7));wi++}else s.w=kg})});
+      const pw=vol?.7:.8,step=u()==='lb'?5:2.5,top=Math.round(e1*pw/step)*step;
+      add('change',`Use ${top} ${u()} for your working sets`,`Your best set (${best.w} ${u()} × ${best.r}) puts your max around ${Math.round(e1)} ${u()}. About ${Math.round(pw*100)}% of that, ${top} ${u()}, is the right weight for sets of ${mr}. Add 5 lb (2.5 kg) when every rep looks clean.`,R=>{const y=R.exercises.find(e=>match(e.exId));if(!y||enTimed(y.exId))return;const kg=planWeight(top);let wi=0;y.sets.forEach(s=>{if(s.kind==='w'){s.w=planWeight(top*(wi===0?.5:.7));wi++}else s.w=kg})});
     }
-    if(best){
+    if(best&&!wk){
       const t=+a.target>0?goalTimeline(e1,+a.target,lvl,a.lift):null;
       if(t&&t.already)chk('good',`You’re already near ${a.target} ${u()}`,`That’s at or below your estimated max of ${Math.round(e1)} ${u()}. Test it this week, then set a bigger goal.`);
       else if(t)chk('info',`${a.target} ${u()} is ${fmtRange(t.lo,t.hi)} away`,`That’s ${Math.round(t.gain*100)}% above your estimated max of ${Math.round(e1)} ${u()}. For ${lvlName}, a realistic target is around ${goalDateText(t.mid)} if you train it consistently.`);
     }
-    if(lvl!=='new'&&!R0.exercises.some(x=>(PLAN_SLOTS[L.variant]||[]).includes(x.exId))){
+    if(lvl!=='new'&&(!wk||vol)&&!R0.exercises.some(x=>(PLAN_SLOTS[L.variant]||[]).includes(x.exId))){
       const id=pick(L.variant),[vs,vr,vrest]=sch('lift','c');
       if(id)add('more',`Add ${enName(id)}, ${vs}×${vr}`,`A close variation of your ${ln} trains the same muscles from a slightly different angle, so it builds the weak spots without the same wear and tear as more heavy sets.`,R=>{const i=R.exercises.findIndex(e=>match(e.exId));R.exercises.splice(i>=0?i+1:1,0,enNewEx(id,vs,vr,vrest))});
     }
     let helpers=0;
-    for(const slot of L.helpers){
+    for(const slot of (wk&&vol?[]:L.helpers)){
       if(helpers>=(lvl==='new'?1:2))break;
       const lead=(PLAN_SLOTS[slot]||[]).find(id=>EXMAP[id]),want=new Set(lead?exMuscles(lead).p.slice(0,1):[]);
       if(R0.exercises.some(x=>exMuscles(x.exId).p.some(m=>want.has(m))))continue;
@@ -8578,16 +8593,29 @@ function enhanceRoutine(src,a){
       const kind=SLOT_KIND[slot]||'i',[hs,hr,hrest]=sch('lift',kind);
       add('more',`Add ${enName(id)}, ${hs}×${hr}`,`It builds your ${[...want].slice(0,2).map(m=>(MM_LABEL[m]||m).toLowerCase()).join(' and ')}, which your ${ln} depends on. Weak helpers are often what stalls a lift.`,R=>R.exercises.push(enNewEx(id,hs,hr,hrest)));
     }
-    if(freq<2&&days>=3)chk('more',`Train your ${ln} twice a week`,`You do this routine ${freqTxt}. Most people get stronger faster doing a lift 2 times a week. With ${days} lifting days, add it to one more day with lighter sets of 8.`);
+    if(!wk&&freq<2&&days>=3)chk('more',`Train your ${ln} twice a week`,`You do this routine ${freqTxt}. Most people get stronger faster doing a lift 2 times a week. With ${days} lifting days, add it to one more day with lighter sets of 8.`);
   }
 
   // 5. Weekly sets for the muscles that matter to your goal.
   const focus=goal==='muscle'?[a.muscle]:goal==='size'?EN_GROUPS.map(g=>g[0]).filter(g=>enGroupSets(R0,g)>0&&g!=='glutes'):goal==='lift'?[EN_LIFT_GROUP[a.lift]]:[];
   const [wlo,whi]=EN_WEEK[lvl],bump=goal==='muscle'?[2,4]:[0,0];
-  const target=[wlo+bump[0],whi+bump[1]];
+  const target0=[wlo+bump[0],whi+bump[1]],target=target0;
   const groupRows=EN_GROUPS.map(([g,label])=>{const s=enGroupSets(R0,g);return{g,label,s,week:s*freq,focus:focus.includes(g)}}).filter(r=>r.s>0||r.focus);
-  if(goal==='muscle'&&PLAN_MUSCLES[a.muscle]){
-    const M=PLAN_MUSCLES[a.muscle],now=enGroupSets(R0,a.muscle),week=now*freq,mn=M.name.toLowerCase();
+  if(goal==='muscle'&&PLAN_MUSCLES[a.muscle]&&wk&&wk.fit){
+    // Week review: the weekly total was judged across all days; this day takes its share of the change.
+    const target=enTgt(target0,a.muscle),M=PLAN_MUSCLES[a.muscle],now=enGroupSets(R0,a.muscle),mn=M.name.toLowerCase(),need=wk.need||0;
+    if(need>0){let left=need;const used=[];
+      for(const slot of M.slots){if(left<=0)break;const id=pick(slot,used);if(!id)continue;used.push(id);
+        const kind=SLOT_KIND[slot]||'c',[s2,r2,rest2]=sch('muscle',kind),n=Math.min(s2,Math.max(2,left));left-=n;
+        add('more',`Add ${enName(id)}, ${n}×${r2}`,`Across your week your ${mn} gets ${wk.week} hard sets, and ${target[0]} to ${target[1]} is the range that grows it for ${lvlName}. This day trains your ${mn}, so it takes ${need} of the sets you’re missing.`,R=>R.exercises.push(enNewEx(id,n,r2,rest2)))}}
+    else if(need<0){const cut=-need;
+      add('less',`Cut ${cut} ${mn} set${cut>1?'s':''} here`,`Across your week your ${mn} gets ${wk.week} hard sets, past the ${target[0]} to ${target[1]} that builds muscle. This day has ${now}, so it gives up a few. Extra sets mostly add fatigue.`,R=>{let over=cut;for(let i=R.exercises.length-1;i>=0&&over>0;i--){const x=R.exercises[i];if(!enHits(x.exId,a.muscle)||enKind(x.exId)==='m')continue;while(enWork(x).length>2&&over>0){x.sets.splice(x.sets.map(s=>s.kind).lastIndexOf('n'),1);over--}}})}
+    const hits=x=>enHits(x.exId,a.muscle);
+    const firstHit=R0.exercises.findIndex(hits),firstAny=R0.exercises.findIndex(e=>enKind(e.exId)!=='x');
+    if(firstHit>firstAny&&firstHit>0)add('order',`Move ${enName(cur(R0.exercises[firstHit].exId))} to the start`,`The muscle you train first gets your best effort. Right now your ${mn} doesn’t start until exercise ${firstHit+1}.`,R=>{const y=enFind(R,R0.exercises[firstHit].exId),i=R.exercises.indexOf(y);if(i>0){R.exercises.splice(i,1);delete y.ss;R.exercises.unshift(y);ssClean(R.exercises)}});
+  }
+  if(goal==='muscle'&&PLAN_MUSCLES[a.muscle]&&!wk){
+    const target=enTgt(target0,a.muscle),M=PLAN_MUSCLES[a.muscle],now=enGroupSets(R0,a.muscle),week=now*freq,mn=M.name.toLowerCase();
     const perWant=Math.min(12,Math.ceil(target[0]/freq)),perMax=Math.max(4,Math.ceil(target[1]/freq));
     if(week<target[0]){
       let need=perWant-now;const used=[];
@@ -8603,8 +8631,8 @@ function enhanceRoutine(src,a){
     const firstHit=R0.exercises.findIndex(hits),firstAny=R0.exercises.findIndex(e=>enKind(e.exId)!=='x');
     if(firstHit>firstAny&&firstHit>0)add('order',`Move ${enName(cur(R0.exercises[firstHit].exId))} to the start`,`The muscle you train first gets your best effort. Right now your ${mn} doesn’t start until exercise ${firstHit+1}.`,R=>{const y=enFind(R,R0.exercises[firstHit].exId),i=R.exercises.indexOf(y);if(i>0){R.exercises.splice(i,1);delete y.ss;R.exercises.unshift(y);ssClean(R.exercises)}});
   }
-  if(goal==='size'){
-    const low=groupRows.filter(r=>r.week<target[0]),high=groupRows.filter(r=>r.week>target[1]+4);
+  if(goal==='size'&&!wk){
+    const low=groupRows.filter(r=>r.week<enTgt(target,r.g)[0]),high=groupRows.filter(r=>r.week>enTgt(target,r.g)[1]+4);
     if(low.length)chk('more',`${low.map(r=>r.label).join(', ')} could use more sets`,`Doing this routine ${freqTxt}, ${low.map(r=>`${r.label.toLowerCase()} gets ${r.week}`).join(', ')} hard sets a week. For ${lvlName}, ${target[0]} to ${target[1]} a week is where most growth happens. Count your other workouts too: if they train these muscles, you may already be there.`);
     if(high.length)chk('less',`${high.map(r=>r.label).join(', ')} may be getting too much`,`${high.map(r=>`${r.label} ${r.week}`).join(', ')} sets a week. Past about ${target[1]+4}, extra sets usually add fatigue more than muscle.`);
     if(!low.length&&!high.length&&groupRows.length)chk('good','Good weekly sets for the muscles here',`Each muscle this routine trains gets ${target[0]} to ${target[1]} hard sets a week, the range that builds muscle for ${lvlName}.`);
@@ -8644,7 +8672,8 @@ function enhanceRoutine(src,a){
   const pat=x=>exMuscles(x.exId).pattern;
   const push=enSetsFor(R0,x=>EN_PUSH.includes(pat(x))),pull=enSetsFor(R0,x=>EN_PULL.includes(pat(x))||exMuscles(x.exId).p.includes('rear'));
   const addsPull=added.some(id=>EN_PULL.includes(exMuscles(id).pattern)||exMuscles(id).p.includes('rear'));
-  if(push>=6&&pull<push/2){
+  if(wk){if(wk.addPull&&!addsPull){const id=pick('rearDelt')||pick('row2');if(id)add('more',`Add ${enName(id)}, 3×15`,`Across your week you do ${wk.push} sets of pushing and ${wk.pull} of pulling. This day is a good place for more pulling, which keeps your shoulders healthy and your posture balanced.`,R=>R.exercises.push(enNewEx(id,3,15,60)))}}
+  else if(push>=6&&pull<push/2){
     if(!addsPull){const id=pick('rearDelt')||pick('row2');if(id)add('more',`Add ${enName(id)}, 3×15`,`You do ${push} sets of pushing and ${pull} of pulling. Lots of pressing without pulling tends to round your shoulders forward and can lead to shoulder pain.`,R=>R.exercises.push(enNewEx(id,3,15,60)))}
     chk('more','More pushing than pulling',`${push} pushing sets to ${pull} pulling. If you don’t train your back on another day, aim for at least half as much pulling as pushing.`);
   }else if(push>=6)chk('good','Pushing and pulling are balanced',`${push} pushing sets to ${pull} pulling, which is good for your shoulders and posture.`);
@@ -8704,11 +8733,18 @@ function enhanceRoutine(src,a){
 function enApply(src,S){const R=clone(src);S.filter(s=>s.on).forEach(s=>{try{s.apply(R)}catch(e){}});R.exercises.forEach(x=>delete x.was);ssClean(R.exercises);return R}
 function enSummary(x){const w=enWork(x),f=w[0]||{};if(!w.length)return'';if(enTimed(x.exId))return`${w.length}×${f.t?clock(f.t):'—'}`;return`${w.length}×${f.r??'—'}${f.w?` @ ${dispW(f.w)} ${u()}`:''}${x.sets.some(s=>s.kind==='w')?' + warm-up':''}`}
 
+// Short names people use for the big lifts.
+const EN_ALIAS={squat:'back-squat-barbell','back squat':'back-squat-barbell',deadlift:'deadlift-barbell',bench:'bench-press-barbell','bench press':'bench-press-barbell','flat bench':'bench-press-barbell',
+  'barbell row':'bent-over-row-barbell','bent over row':'bent-over-row-barbell',row:'bent-over-row-barbell',ohp:'overhead-press-barbell','overhead press':'overhead-press-barbell','military press':'overhead-press-barbell',
+  rdl:'romanian-deadlift-barbell','romanian deadlift':'romanian-deadlift-barbell','pull up':'pull-up',pullup:'pull-up','chin up':'chin-up',chinup:'chin-up',dip:'chest-dip','hip thrust':'hip-thrust-barbell',
+  'lat pulldown':'lat-pulldown-cable',pulldown:'lat-pulldown-cable','leg curl':'lying-leg-curl','leg extension':'leg-extension','calf raise':'standing-calf-raise-machine','leg press':'leg-press','cable row':'seated-row-cable','seated row':'seated-row-cable'};
 // Read a routine typed or pasted from notes, one exercise per line:
 // "Bench press 4x8 185", "Incline DB press - 3 sets of 10 @ 50", "Lat pulldown 3 x 12".
+// A line with no sets and no exercise ("Push day", "Day 2 - Pull") starts a new day.
 function enParse(text){
-  const rows=[],miss=[];let title='';
-  text.split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-•*·]|\d+[.)])\s*/,'').trim()).filter(Boolean).forEach((line,i)=>{
+  const days=[],miss=[];let cur=null;
+  const start=t=>{cur={title:t,exercises:[]};days.push(cur)};
+  text.split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-•*·]|\d+[.)])\s+/,'').trim()).filter(Boolean).forEach(line=>{
     let sets=null,reps=null,w=null,secs=null;
     let m=line.match(/(\d+)\s*(?:x|×|\*)\s*(\d+)(\s*(?:s|sec|secs|seconds)\b)?/i);
     if(m){sets=+m[1];if(m[3])secs=+m[2];else reps=+m[2]}
@@ -8716,50 +8752,152 @@ function enParse(text){
     const wm=line.match(/(?:@|at)\s*(\d+(?:\.\d+)?)/i)||line.match(/(\d+(?:\.\d+)?)\s*(?:lb|lbs|kg|pounds)\b/i)||(m&&line.slice(line.indexOf(m[0])+m[0].length).match(/^\s*[,\-–]?\s*(\d+(?:\.\d+)?)\b/));
     if(wm)w=+wm[1];
     const name=line.split(/\s(?=\d)|[@:(–—]| - /)[0].replace(/[,\-–]+$/,'').trim();
-    if(!name)return;
-    const bare=!impToks(name).some(w=>IMP_EQ[w]);
+    const bare=name&&!impToks(name).some(t=>IMP_EQ[t]);
     const tryEq=eq=>{const h=bare&&matchExercise(name+' '+eq,'');return h&&h.sure&&EXMAP[h.id].equip===IMP_EQ[eq]?h:null};
     const big=/bench|squat|deadlift|\brow\b|overhead press|military|hip thrust|good morning/i.test(name);
-    const hit=(big&&tryEq('barbell'))||tryEq('dumbbell')||matchExercise(name,'');
-    if(!hit){if(i===0&&!m)title=line;else miss.push(name);return}
+    const al=EN_ALIAS[name.toLowerCase().replace(/[^a-z ]/g,'').replace(/s$/,'').trim()];
+    const hit=name&&((al&&EXMAP[al]&&{id:al})||(big&&tryEq('barbell'))||tryEq('dumbbell')||matchExercise(name,''));
+    if(!hit){if(!m)start(line.replace(/[:\-–]+$/,'').trim());else miss.push(name);return}
+    if(!cur)start('');
     const n=Math.min(10,sets||3),timed=enTimed(hit.id);
     const kg=w&&!timed?(u()==='lb'?w/KG_LB:w):null;
-    rows.push({exId:hit.id,rest:null,note:'',sets:Array.from({length:n},()=>timed?{kind:'n',w:null,r:null,t:secs||45,d:null}:{kind:'n',w:kg,r:reps||10,t:null,d:null})});
+    cur.exercises.push({exId:hit.id,rest:null,note:'',sets:Array.from({length:n},()=>timed?{kind:'n',w:null,r:null,t:secs||45,d:null}:{kind:'n',w:kg,r:reps||10,t:null,d:null})});
   });
-  return{title,exercises:rows,miss};
+  return{days:days.filter(d=>d.exercises.length),miss};
+}
+
+/* ---------- whole-week review ---------- */
+// What kind of day a routine is, from where its sets go.
+function enDayType(r){
+  const pat=x=>exMuscles(x.exId).pattern;
+  const hinge=enSetsFor(r,x=>pat(x)==='Hinge');
+  const legs=enGroupSets(r,'legs')-hinge/2;
+  const push=enSetsFor(r,x=>!enHits(x.exId,'legs')&&(EN_PUSH.includes(pat(x))||enHits(x.exId,'chest')||exMuscles(x.exId).p.includes('triceps')));
+  const pull=enSetsFor(r,x=>!enHits(x.exId,'legs')&&(EN_PULL.includes(pat(x))||enHits(x.exId,'back')||exMuscles(x.exId).p.includes('biceps')))+hinge/2;
+  const tot=push+pull+legs;if(!tot)return'full';
+  if(legs/tot>=.6)return'lower';if(legs/tot>=.25)return'full';
+  if(push/tot>=.65)return'push';if(pull/tot>=.65)return'pull';return'upper';
+}
+const EN_TYPE_NAME={push:'Push',pull:'Pull',lower:'Legs',upper:'Upper',full:'Full body'};
+function enhanceWeek(list,a){
+  const lvl=a.level||'mid',goal=a.goal,n=list.length;
+  const lvlName={new:'a beginner',mid:'someone at your level',adv:'an experienced lifter'}[lvl];
+  const types=list.map(enDayType),C=[];
+  const chk=(st,title,text)=>C.push({st,title,text});
+  const [wlo,whi]=EN_WEEK[lvl],bump=goal==='muscle'?[2,4]:[0,0],target0=[wlo+bump[0],whi+bump[1]],target=target0;
+  const weekSets=g=>list.reduce((t,r)=>t+enGroupSets(r,g),0),weekDays=g=>list.filter(r=>enGroupSets(r,g)>0).length;
+  const dayNames=ix=>ix.map(i=>list[i].name).join(' and ');
+  const wks=list.map(()=>({role:'none'}));
+  const idx=list.map((r,i)=>i);
+
+  // A main lift: one heavy day and one lighter day, spread apart.
+  if(goal==='lift'&&PLAN_LIFTS[a.lift]){
+    const L=PLAN_LIFTS[a.lift],match=EN_LIFT_RX[a.lift],ln=L.name.toLowerCase();
+    const withL=idx.filter(i=>list[i].exercises.some(x=>match(x.exId)));
+    withL.forEach((i,k)=>wks[i].role=k===0?'heavy':k===1?'volume':'keep');
+    const active=()=>idx.filter(i=>['heavy','volume','addHeavy','addVolume'].includes(wks[i].role));
+    const fit=idx.filter(i=>!withL.includes(i)&&L.days.includes(types[i]));
+    while(active().length<2&&fit.length){
+      const used=active(),dist=i=>used.length?Math.min(...used.map(u=>Math.abs(u-i))):0;
+      const rank=i=>L.days.indexOf(types[i]);fit.sort((p,q)=>(rank(p)-rank(q))||(dist(q)-dist(p)));
+      const i=fit.shift();wks[i].role=used.some(j=>['heavy','addHeavy'].includes(wks[j].role))?'addVolume':'addHeavy';
+    }
+    const addI=idx.filter(i=>/^add/.test(wks[i].role));
+    if(!withL.length)chk('fix',`None of your days train your ${ln}`,`To get stronger at a lift, you have to do it, ideally twice a week. We added it to ${dayNames(addI)||'your first day'}.`);
+    else if(withL.length===1)chk(addI.length?'more':'info',`Your ${ln} gets 1 day a week`,addI.length?`Most people get stronger faster doing a lift twice a week: one heavy day and one lighter day with sets of 8. We added a lighter session to ${dayNames(addI)}, a few days from your heavy one.`:`Twice a week builds a lift faster, but none of your other days is a good fit for it. Consider adding it to another day.`);
+    else chk('good',`Your ${ln} gets ${withL.length} days a week`,`${list[withL[0]].name} is your heavy day and ${list[withL[1]].name} is your lighter day with sets of 8. That mix builds a lift fastest.${withL.length>2?' The other days stay as they are.':''}`);
+    const best=a.lift!=='pullup'&&+a.bestW>0&&+a.bestR>0?{w:+a.bestW,r:Math.min(12,+a.bestR)}:null;
+    if(best&&+a.target>0){const e1=best.w*(1+best.r/30),t=goalTimeline(e1,+a.target,lvl,a.lift);
+      if(t&&t.already)chk('good',`You’re already near ${a.target} ${u()}`,`That’s at or below your estimated max of ${Math.round(e1)} ${u()}. Test it this week, then set a bigger goal.`);
+      else if(t)chk('info',`${a.target} ${u()} is ${fmtRange(t.lo,t.hi)} away`,`That’s ${Math.round(t.gain*100)}% above your estimated max of ${Math.round(e1)} ${u()}. For ${lvlName}, a realistic target is around ${goalDateText(t.mid)} if you train it consistently.`)}
+  }
+
+  // A muscle: judge the weekly total, then share the change across the days that train it.
+  if(goal==='muscle'&&PLAN_MUSCLES[a.muscle]){
+    const M=PLAN_MUSCLES[a.muscle],mn=M.name.toLowerCase(),W=weekSets(a.muscle),d=weekDays(a.muscle),target=enTgt(target0,a.muscle);
+    let fit=idx.filter(i=>M.days.includes(types[i]));if(!fit.length)fit=idx.slice();
+    fit.forEach(i=>Object.assign(wks[i],{fit:true,week:W,need:0}));
+    if(W<target[0]){const need=Math.round((target[0]+target[1])/2)-W,per=Math.max(2,Math.ceil(need/fit.length));
+      fit.forEach(i=>wks[i].need=per);
+      chk('more',`Your ${mn} needs more sets`,`${W} hard sets a week across ${d} day${d===1?'':'s'}. For ${lvlName}, ${target[0]} to ${target[1]} a week is where it grows. We spread about ${need} more across ${dayNames(fit)}.`)}
+    else if(W>target[1]+2){const over=W-target[1];let left=over;
+      fit.slice().sort((p,q)=>enGroupSets(list[q],a.muscle)-enGroupSets(list[p],a.muscle)).forEach(i=>{const take=Math.min(left,Math.ceil(over/fit.length),Math.max(0,enGroupSets(list[i],a.muscle)-4));wks[i].need=-take;left-=take});
+      chk('less',`Your ${mn} gets more sets than it can use`,`${W} hard sets a week. For ${lvlName}, ${target[0]} to ${target[1]} builds muscle, and past that extra sets mostly add soreness. We trimmed a few from the days with the most.`)}
+    else chk('good',`Your ${mn} gets the right amount of work`,`${W} hard sets a week across ${d} day${d===1?'':'s'}, right in the ${target[0]} to ${target[1]} range for ${lvlName}.`);
+    if(d===1)chk('more',`Your ${mn} is trained 1 day a week`,`Splitting the same sets over 2 days usually grows a muscle faster than doing them all at once, because each session’s sets are higher quality.`);
+  }
+
+  // Every muscle across the week.
+  const major=[['chest','Chest'],['back','Back'],['legs','Legs'],['shoulders','Shoulders']];
+  const none=major.filter(([g])=>weekSets(g)===0);
+  if(none.length)chk('fix',`No ${none.map(x=>x[1].toLowerCase()).join(' or ')} work all week`,`Even if it isn’t your focus, training every major muscle keeps you balanced and makes your other lifts stronger. Add at least a few sets a week.`);
+  if(goal==='size'){
+    const rows=EN_GROUPS.filter(([g])=>!['glutes','core'].includes(g)).map(([g,l])=>({l,g,w:weekSets(g),d:weekDays(g),t:enTgt(target,g)})).filter(r=>r.w>0);
+    const low=rows.filter(r=>r.w<r.t[0]),high=rows.filter(r=>r.w>r.t[1]+4),once=rows.filter(r=>r.d===1);
+    if(low.length)chk('more',`${low.map(r=>r.l).join(', ')} could use more sets`,`${low.map(r=>`${r.l} gets ${r.w}`).join(', ')} hard sets a week. For ${lvlName}, ${target[0]} to ${target[1]} a week per muscle is where most growth happens${low.some(r=>EN_TGT_X[r.g])?' (more for groups with several muscles, like legs)':''}. Add a set or two on the days that train them.`);
+    if(high.length)chk('less',`${high.map(r=>r.l).join(', ')} may be getting too much`,`${high.map(r=>`${r.l} ${r.w}`).join(', ')} sets a week. Past about ${high[0].t[1]+4}, extra sets usually add fatigue more than muscle.`);
+    if(!low.length&&!high.length&&rows.length)chk('good','Good weekly sets for every muscle',`Each muscle gets ${target[0]} to ${target[1]} hard sets a week, the range that builds muscle for ${lvlName}.`);
+    if(once.length)chk('info',`${once.map(r=>r.l).join(', ')} trained only 1 day a week`,'Twice a week usually grows a muscle faster than once, with the same total sets.');
+  }
+
+  // Pushing and pulling across the week.
+  const pat=x=>exMuscles(x.exId).pattern;
+  const push=list.reduce((t,r)=>t+enSetsFor(r,x=>EN_PUSH.includes(pat(x))),0),pull=list.reduce((t,r)=>t+enSetsFor(r,x=>EN_PULL.includes(pat(x))||exMuscles(x.exId).p.includes('rear')),0);
+  if(push>=8&&pull<push*.6){
+    const day=idx.find(i=>types[i]==='pull')??idx.find(i=>types[i]==='upper')??idx.find(i=>types[i]!=='lower');
+    if(day!=null)Object.assign(wks[day],{addPull:true,push,pull});
+    chk('more','More pushing than pulling',`${push} pushing sets to ${pull} pulling across your week. Lots of pressing without enough pulling tends to round your shoulders forward. ${day!=null?`We added pulling work to ${list[day].name}.`:''}`);
+  }else if(push>=8)chk('good','Pushing and pulling are balanced',`${push} pushing sets to ${pull} pulling across your week, which is good for your shoulders and posture.`);
+
+  // Your schedule.
+  if(n>(+a.days||n))chk('info',`${n} routines, ${a.days} lifting days`,`You’ll rotate through them, so each routine comes up less than once a week. Weekly numbers here assume you do each one once a week.`);
+  const repeats=idx.filter(i=>i>0&&types[i]===types[i-1]&&['lower','push','pull'].includes(types[i]));
+  if(repeats.length)chk('info','Same muscles two days in a row',`${repeats.map(i=>`${list[i-1].name} and ${list[i].name}`).join(', ')} train the same muscles back to back. If you do them on back-to-back days, put a different day between them so those muscles can recover.`);
+
+  const days=list.map((r,i)=>{const res=enhanceRoutine(r,Object.assign({},a,{freq:1,wk:wks[i]}));res.S.forEach(s=>s.id=`d${i}${s.id}`);return{r,type:types[i],role:wks[i].role,res}});
+  const focus=goal==='muscle'?[a.muscle]:goal==='size'?EN_GROUPS.map(g=>g[0]).filter(g=>!['glutes','core'].includes(g)):goal==='lift'?[EN_LIFT_GROUP[a.lift]]:[];
+  const groups=EN_GROUPS.map(([g,label])=>({g,label,week:weekSets(g),days:weekDays(g),focus:focus.includes(g)})).filter(r=>r.week>0||r.focus);
+  return{days,C,groups,target};
 }
 
 function openEnhancer(routineId){
   const saved=LS.get('enAns',{});
   const plan=(myPlan()&&myPlan().answers)||{};
-  const st=Object.assign({goal:'lift',lift:'bench',muscle:'chest',wgoal:'none',days:plan.days||4,freq:1,time:plan.time||60,equip:plan.equip||'',sport:plan.sport||'none',season:plan.season||'off',limits:plan.limits||[],bestW:'',bestR:'',target:''},saved,{id:routineId||null,level:myLevel()||'',R:null,paste:null,pasteText:'',miss:[]});
+  const st=Object.assign({goal:'lift',lift:'bench',muscle:'chest',wgoal:'none',days:plan.days||4,freq:1,time:plan.time||60,equip:plan.equip||'',sport:plan.sport||'none',season:plan.season||'off',limits:plan.limits||[],bestW:'',bestR:'',target:''},saved,
+    {ids:routineId?[routineId]:[],sel:new Set(),level:myLevel()||'',R:null,W:null,pasted:[],pasteText:'',miss:[],open:new Set([0])});
   if(!['lift','muscle','size','strength','lean'].includes(st.goal))st.goal='lift';
   const o=sheet(`<div class="sheet-h"><button class="link" data-close>Cancel</button><h2>Improve a routine</h2><span style="width:52px"></span></div><div id="enBox" class="stack"></div>`,{full:true});
   const sh=o.querySelector('.sheet');sh.style.overflowY='auto';
   const box=o.querySelector('#enBox');
-  const src=()=>st.id==='paste'?st.paste:ST.routines.find(r=>r.id===st.id)||TEMPLATES.find(r=>r.id===st.id);
+  const find=id=>st.pasted.find(r=>r.id===id)||ST.routines.find(r=>r.id===id)||TEMPLATES.find(r=>r.id===id);
+  const srcs=()=>st.ids.map(find).filter(Boolean);
+  const isWeek=()=>srcs().length>1;
   const chips=(key,opts)=>`<div class="chips wrap" data-k="${key}">${opts.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${String(st[key])===String(v)}">${l}</button>`).join('')}</div>`;
   const field=(label,inner,note)=>`<div class="field"><label>${label}</label>${inner}${note?`<p class="g-note" style="text-align:left;margin:4px 0 0">${note}</p>`:''}</div>`;
   const top=()=>{sh.scrollTop=0};
   const readInputs=()=>{['bestW','bestR','target'].forEach(k=>{const i=box.querySelector(`[data-in="${k}"]`);if(i)st[k]=i.value.trim()});const t=box.querySelector('#enPaste');if(t)st.pasteText=t.value};
+  const planIds=()=>{const p=myPlan();return p&&p.routineIds?p.routineIds.filter(id=>ST.routines.some(r=>r.id===id)):[]};
   function pickRoutine(){
     const mine=ST.routines.slice().sort((a,b)=>a.name.localeCompare(b.name)),tpl=TEMPLATES.filter(t=>t.exercises.some(e=>enKind(e.exId)!=='x'));
-    const row=r=>`<button class="card choice en-r" data-r="${r.id}"><b>${esc(r.name)}</b><span class="muted">${esc(r.exercises.map(e=>enName(e.exId)).slice(0,3).join(', '))}${r.exercises.length>3?'…':''}</span></button>`;
-    box.innerHTML=`<p class="muted" style="margin:0">Pick a routine or paste one in. Then answer a few questions about your goal, and we’ll show you what’s working, what needs more or less, and why.</p>
-      <button class="card choice" data-en="paste"><b>📋 Paste or type a lift</b><span class="muted">From your notes or another app. One exercise per line, like “Bench press 4x8 185”.</span></button>
+    const row=r=>`<label class="card en-r-sel"><input type="checkbox" data-sel="${r.id}" ${st.sel.has(r.id)?'checked':''}><span><b>${esc(r.name)}</b><span class="muted">${esc(r.exercises.map(e=>enName(e.exId)).slice(0,3).join(', '))}${r.exercises.length>3?'…':''}</span></span></label>`;
+    const pi=planIds();
+    box.innerHTML=`<p class="muted" style="margin:0">Pick one routine, or tick all the days you do (like push, pull, legs) to review your whole week. Then answer a few questions, and we’ll show you what’s working, what needs more or less, and why.</p>
+      <button class="card choice" data-en="paste"><b>📋 Paste or type your lifts</b><span class="muted">From your notes or another app. One exercise per line, like “Bench press 4x8 185”. Put a day name on its own line to paste a whole week.</span></button>
+      ${pi.length>1?`<button class="card choice" data-en="plan"><b>📅 My plan (${pi.length} days)</b><span class="muted">Review every day of ${esc(myPlan().title)} together.</span></button>`:''}
       ${mine.length?`<span class="eyebrow">Your routines</span>${mine.map(row).join('')}`:''}
-      <span class="eyebrow">Templates</span>${tpl.map(row).join('')}`;
+      <span class="eyebrow">Templates</span>${tpl.map(row).join('')}
+      <div class="en-go"><button class="primary" data-en="pickgo" ${st.sel.size?'':'disabled'}>${st.sel.size>1?`Review these ${st.sel.size} as my week`:st.sel.size?'Review this routine':'Pick at least one'}</button></div>`;
   }
   function pasteForm(err){
-    box.innerHTML=`<div class="field"><label>Your lift</label><textarea class="input" id="enPaste" rows="9" placeholder="Push day&#10;Bench press 4x8 185&#10;Incline dumbbell press 3x10 60&#10;Cable fly 3x12&#10;Triceps pushdown 3 sets of 12">${esc(st.pasteText)}</textarea>
-      <p class="g-note" style="text-align:left;margin:4px 0 0">One exercise per line with sets × reps and the weight, if you have it. A first line without numbers becomes the name.</p></div>
+    box.innerHTML=`<div class="field"><label>Your lifts</label><textarea class="input" id="enPaste" rows="12" placeholder="Push&#10;Bench press 4x8 185&#10;Incline dumbbell press 3x10 60&#10;Triceps pushdown 3x12&#10;&#10;Pull&#10;Lat pulldown 4x10 140&#10;Seated cable row 3x10&#10;Biceps curl 3x12 30">${esc(st.pasteText)}</textarea>
+      <p class="g-note" style="text-align:left;margin:4px 0 0">One exercise per line with sets × reps and the weight, if you have it. A line with just a name, like “Push” or “Day 2”, starts a new day.</p></div>
       ${err?`<p class="err" style="margin:0">${esc(err)}</p>`:''}
-      <button class="primary" data-en="read">Use this lift</button><button class="link" data-en="change" style="align-self:center">Back</button>`;
+      <button class="primary" data-en="read">Use ${st.pasteText&&/\n\s*\n|^\s*\S+\s*$/m.test(st.pasteText)?'these lifts':'this'}</button><button class="link" data-en="change" style="align-self:center">Back</button>`;
   }
   function form(){
-    const r=src();
+    const list=srcs(),wkMode=list.length>1;
     if(st.goal==='lift'&&st.lift!=='pullup'&&!st.bestW){const L=PLAN_LIFTS[st.lift],b=L?prBestFor((PLAN_SLOTS[L.slot]||[])[0]):null;if(b&&b.r&&b.r<=12){st.bestW=String(dispW(b.w));st.bestR=String(b.r)}}
-    box.innerHTML=`<div class="card en-pick"><span class="eyebrow">Routine</span><b>${esc(r.name)}</b><button class="link" data-en="change">Change</button></div>
+    box.innerHTML=`<div class="card en-pick"><span class="eyebrow">${wkMode?`Your week · ${list.length} routines`:'Routine'}</span><b>${esc(wkMode?list.map(r=>r.name).join(', '):list[0].name)}</b><button class="link" data-en="change">Change</button></div>
       ${st.miss.length?`<p class="g-note" style="text-align:left;margin:0">We couldn’t match ${st.miss.map(esc).join(', ')}, so ${st.miss.length>1?'they’re':'it’s'} left out. Add ${st.miss.length>1?'them':'it'} back after saving if you want.</p>`:''}
       ${field('What’s your goal?',chips('goal',EN_GOALS))}
       ${field('Body weight goal (optional)',chips('wgoal',[['none','Not sure'],['lose','Lose weight'],['maintain','Maintain'],['gain','Gain weight']]))}
@@ -8769,63 +8907,110 @@ function openEnhancer(routineId){
       ${st.goal==='muscle'?field('Which muscle?',chips('muscle',Object.entries(PLAN_MUSCLES).map(([k,v])=>[k,v.name]))):''}
       ${field('How long have you been lifting?',chips('level',LVL_OPTS.map(([v,,s])=>[v,s])))}
       ${field('Days you lift per week',chips('days',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']]))}
-      ${field('How often do you do this routine?',chips('freq',[[1,'Once a week'],[2,'Twice a week'],[3,'3 times a week']]),'We use this to work out your weekly sets for each muscle.')}
+      ${wkMode?'':field('How often do you do this routine?',chips('freq',[[1,'Once a week'],[2,'Twice a week'],[3,'3 times a week']]),'We use this to work out your weekly sets for each muscle.')}
       ${field('Time per workout',chips('time',[[30,'30 min'],[45,'45 min'],[60,'60 min'],[75,'75+ min']]))}
-      ${field('Equipment',chips('equip',[['','Whatever this routine uses'],['gym','Full gym'],['mine','My equipment'],['db','Dumbbells'],['bw','No equipment']])+(st.equip==='mine'?`<div class="card kit-sum"><span>${esc(kitSummary())}</span><button class="link" data-en="kit">${kitEmpty()?'Add your equipment':'Edit'}</button></div>`:''))}
+      ${field('Equipment',chips('equip',[['',wkMode?'Whatever these routines use':'Whatever this routine uses'],['gym','Full gym'],['mine','My equipment'],['db','Dumbbells'],['bw','No equipment']])+(st.equip==='mine'?`<div class="card kit-sum"><span>${esc(kitSummary())}</span><button class="link" data-en="kit">${kitEmpty()?'Add your equipment':'Edit'}</button></div>`:''))}
       ${field('Training for a sport? (optional)',chips('sport',[['none','No sport'],...SPORT_ORDER.map(k=>[k,PLAN_SPORTS[k].name])]))}
       ${PLAN_SPORTS[st.sport]?field('Season',chips('season',[['off','Off-season'],['in','In season']])):''}
       ${field('Any limitations or sore spots? (optional)',`<div class="chips wrap" data-multi="limits">${LIMIT_ORDER.map(k=>`<button class="chip" data-v="${k}" aria-pressed="${st.limits.includes(k)}">${PLAN_LIMITS[k].name}</button>`).join('')}</div>`,'We’ll flag moves that tend to irritate these areas and suggest gentler swaps.')}
-      <button class="primary" data-en="go" ${st.level?'':'disabled'}>Review my routine</button>
+      <button class="primary" data-en="go" ${st.level?'':'disabled'}>${wkMode?'Review my week':'Review my routine'}</button>
       ${st.level?'':'<p class="g-note" style="margin:-4px 0 0">Pick how long you’ve been lifting to continue.</p>'}`;
   }
   const ICON={good:'✓',more:'↑',less:'↓',fix:'!',info:'i'},TAG={more:'More',less:'Less',swap:'Swap',order:'Order',change:'Change'};
-  function results(){st.R=enhanceRoutine(src(),Object.assign({},st,{equip:st.equip||null}));draw()}
+  const ORDER={fix:0,less:1,more:2,info:3,good:4};
+  const checksHTML=C=>C.slice().sort((p,q)=>ORDER[p.st]-ORDER[q.st]).map(c=>`<div class="card en-c ${c.st}"><span class="en-ic" aria-hidden="true">${ICON[c.st]}</span><span><b>${esc(c.title)}</b><span class="muted">${esc(c.text)}</span></span></div>`).join('');
+  const sugHTML=S=>S.map(s=>`<label class="card en-s${s.on?'':' off'}"><input type="checkbox" data-s="${s.id}" ${s.on?'checked':''}><span><span class="en-tag ${s.tag}">${TAG[s.tag]}</span><b>${esc(s.title)}</b><span class="muted">${esc(s.why)}</span></span></label>`).join('');
+  const newHTML=(r,R)=>{const gone=r.exercises.filter(x=>!R.exercises.some(y=>y.exId===x.exId));
+    return`<ol class="en-list">${R.exercises.map(x=>{const was=r.exercises.find(y=>y.exId===x.exId);const changed=!was||enSummary(was)!==enSummary(x);return`<li><b>${esc(enName(x.exId))}</b>${!was?'<span class="badge teal">New</span>':changed?'<span class="badge">Changed</span>':''}<span class="muted">${esc(enSummary(x))}</span></li>`}).join('')}</ol>
+    ${gone.length?`<p class="muted" style="font-size:13px;margin:6px 0 0">Removed or swapped out: ${esc(gone.map(x=>enName(x.exId)).join(', '))}</p>`:''}`};
+  const barsHTML=(groups,target,after,note)=>{
+    const maxW=Math.max(Math.round(target[1]*1.6)+4,...groups.map(g=>Math.max(g.week,after?after[g.g]||0:0)));
+    return`<div class="card en-groups"><p class="muted" style="margin:0 0 4px;font-size:13px">${note}</p>
+      ${groups.map(g=>{const f=g.focus,t=target,now=g.week,aft=after?after[g.g]:null,v=aft??now;const tg=enTgt(t,g.g),st2=!f?'':v<tg[0]?'low':v>tg[1]?'high':'ok';
+        return`<div class="en-g"><span class="en-gl">${esc(g.label)}${f?' <em>focus</em>':g.days?` <em class="d">${g.days}×/wk</em>`:''}</span><div class="en-bar">${f?`<i class="band" style="left:${enPct(tg[0],maxW)}%;width:${enPct(tg[1]-tg[0],maxW)}%"></i>`:''}<i class="fill ${st2}" style="width:${Math.max(2,enPct(v,maxW))}%"></i></div><span class="en-gn">${aft!=null&&aft!==now?`<s>${now}</s> ${aft}`:now}${f?`<small>/${tg[0]}–${tg[1]}</small>`:''}</span></div>`}).join('')}</div>`};
+  const goalText=()=>st.goal==='lift'?`Get stronger at ${PLAN_LIFTS[st.lift].name.toLowerCase()}`:st.goal==='muscle'?`Build your ${PLAN_MUSCLES[st.muscle].name.toLowerCase()}`:PLAN_GOALS[st.goal];
+  const answers=()=>Object.assign({},st,{equip:st.equip||null});
+  function results(){if(isWeek()){st.W=enhanceWeek(srcs(),answers());st.R=null;drawWeek()}else{st.R=enhanceRoutine(srcs()[0],answers());st.W=null;draw()}}
   function draw(){
-    const r=src(),{S,C,groups,target,total,minsNow,freq}=st.R,R=enApply(r,S),own=ST.routines.some(x=>x.id===r.id);
-    const order={fix:0,less:1,more:2,info:3,good:4},cs=C.slice().sort((p,q)=>order[p.st]-order[q.st]);
+    const r=srcs()[0],{S,C,groups,target,total,minsNow,freq}=st.R,R=enApply(r,S),own=ST.routines.some(x=>x.id===r.id);
     const good=C.filter(c=>c.st==='good').length,issues=C.filter(c=>['fix','more','less'].includes(c.st)).length;
-    const goalTxt=st.goal==='lift'?`Get stronger at ${PLAN_LIFTS[st.lift].name.toLowerCase()}`:st.goal==='muscle'?`Build your ${PLAN_MUSCLES[st.muscle].name.toLowerCase()}`:PLAN_GOALS[st.goal];
-    const maxW=Math.max(target[1]+6,...groups.map(g=>g.week));
     const minsNew=enMinutes(R),setsNew=enSetsFor(R,x=>enKind(x.exId)!=='x');
-    box.innerHTML=`<section class="card en-sum"><span class="eyebrow">${esc(goalTxt)}</span><h3>${esc(r.name)}</h3>
+    box.innerHTML=`<section class="card en-sum"><span class="eyebrow">${esc(goalText())}</span><h3>${esc(r.name)}</h3>
         <div class="prog-meta"><span class="badge">${r.exercises.length} exercises</span><span class="badge">${total} hard sets</span><span class="badge ${minsNow>(+st.time)*1.1?'warn':''}">~${minsNow} of ${st.time} min</span></div>
         <p class="muted" style="margin:0;font-size:14px">${issues?`${good} thing${good===1?'':'s'} already work${good===1?'s':''}, and ${issues} could be better. Here’s what we’d change and why.`:S.length?`This routine already fits your goal well. ${S.length===1?'One small tweak':`${S.length} small tweaks`} below.`:'This routine already fits your goal well.'}</p></section>
-      <span class="eyebrow">How it stacks up</span>
-      ${cs.map(c=>`<div class="card en-c ${c.st}"><span class="en-ic" aria-hidden="true">${ICON[c.st]}</span><span><b>${esc(c.title)}</b><span class="muted">${esc(c.text)}</span></span></div>`).join('')}
-      ${groups.length?`<span class="eyebrow">Weekly sets by muscle</span><div class="card en-groups"><p class="muted" style="margin:0 0 4px;font-size:13px">Hard sets a week from this routine, done ${freq===1?'once':freq===2?'twice':freq+' times'} a week. The shaded band is the range that builds muscle for your level.</p>
-        ${groups.map(g=>{const f=g.focus;const t=f?target:null;const st2=!f?'':g.week<t[0]?'low':g.week>t[1]?'high':'ok';
-          return`<div class="en-g"><span class="en-gl">${esc(g.label)}${f?' <em>focus</em>':''}</span><div class="en-bar">${f?`<i class="band" style="left:${enPct(t[0],maxW)}%;width:${enPct(t[1]-t[0],maxW)}%"></i>`:''}<i class="fill ${st2}" style="width:${Math.max(2,enPct(g.week,maxW))}%"></i></div><span class="en-gn">${g.week}${f?`<small>/${t[0]}–${t[1]}</small>`:''}</span></div>`}).join('')}</div>`:''}
-      ${S.length?`<span class="eyebrow">Suggested changes</span><p class="muted" style="margin:-4px 0 0;font-size:14px">Turn off any you don’t want. The new version below updates as you go.</p>
-      ${S.map(s=>`<label class="card en-s${s.on?'':' off'}"><input type="checkbox" data-s="${s.id}" ${s.on?'checked':''}><span><span class="en-tag ${s.tag}">${TAG[s.tag]}</span><b>${esc(s.title)}</b><span class="muted">${esc(s.why)}</span></span></label>`).join('')}
-      <div class="card"><div class="row"><span class="eyebrow">The new version</span><span class="muted" style="font-size:13px">${setsNew} sets · ~${minsNew} min</span></div><ol class="en-list">${R.exercises.map(x=>{const was=r.exercises.find(y=>y.exId===x.exId);const changed=!was||enSummary(was)!==enSummary(x);return`<li><b>${esc(enName(x.exId))}</b>${!was?'<span class="badge teal">New</span>':changed?'<span class="badge">Changed</span>':''}<span class="muted">${esc(enSummary(x))}</span></li>`}).join('')}</ol>
-        ${r.exercises.filter(x=>!R.exercises.some(y=>y.exId===x.exId)).length?`<p class="muted" style="font-size:13px;margin:6px 0 0">Removed or swapped out: ${esc(r.exercises.filter(x=>!R.exercises.some(y=>y.exId===x.exId)).map(x=>enName(x.exId)).join(', '))}</p>`:''}</div>
+      <span class="eyebrow">How it stacks up</span>${checksHTML(C)}
+      ${groups.length?`<span class="eyebrow">Weekly sets by muscle</span>${barsHTML(groups,target,null,`Hard sets a week from this routine, done ${freq===1?'once':freq===2?'twice':freq+' times'} a week. The shaded band is the range that builds muscle for your level.`)}`:''}
+      ${S.length?`<span class="eyebrow">Suggested changes</span><p class="muted" style="margin:-4px 0 0;font-size:14px">Turn off any you don’t want. The new version below updates as you go.</p>${sugHTML(S)}
+      <div class="card"><div class="row"><span class="eyebrow">The new version</span><span class="muted" style="font-size:13px">${setsNew} sets · ~${minsNew} min</span></div>${newHTML(r,R)}</div>
       ${own?`<button class="primary" data-en="save">Save changes to ${esc(r.name)}</button>`:''}
       <button class="${own?'secondary':'primary'}" data-en="copy">Save as a new routine</button>
       <button class="outline" data-en="start">Start it now</button>`:`<div class="card"><h3>Nothing to change</h3><p class="muted" style="margin:0">Keep adding a little weight or a rep when you get all your sets. That’s what drives progress from here.</p></div>`}
       <button class="link" data-en="back" style="align-self:center">Change my answers</button>
       <p class="g-note" style="text-align:left">General training guidance, not medical or professional advice.</p>`;
   }
+  function drawWeek(){
+    const W=st.W,list=W.days,applied=list.map(d=>enApply(d.r,d.res.S));
+    const after={};EN_GROUPS.forEach(([g])=>after[g]=applied.reduce((t,R)=>t+enGroupSets(R,g),0));
+    const allC=W.C.concat(...list.map(d=>d.res.C.filter(c=>c.st!=='good')));
+    const issues=W.C.filter(c=>['fix','more','less'].includes(c.st)).length,good=W.C.filter(c=>c.st==='good').length;
+    const nS=list.reduce((t,d)=>t+d.res.S.length,0),nOn=list.reduce((t,d)=>t+d.res.S.filter(s=>s.on).length,0);
+    const totNow=list.reduce((t,d)=>t+d.res.total,0),avgMin=Math.round(list.reduce((t,d)=>t+d.res.minsNow,0)/list.length);
+    const ownAll=list.every(d=>ST.routines.some(x=>x.id===d.r.id));
+    const roleTxt={heavy:'Heavy',volume:'Volume',addHeavy:'Heavy',addVolume:'Volume'};
+    const liftName=st.goal==='lift'?PLAN_LIFTS[st.lift].name.toLowerCase():'';
+    box.innerHTML=`<section class="card en-sum"><span class="eyebrow">${esc(goalText())}</span><h3>Your week</h3>
+        <div class="prog-meta"><span class="badge">${list.length} routines</span><span class="badge">${totNow} hard sets a week</span><span class="badge ${avgMin>(+st.time)*1.1?'warn':''}">~${avgMin} min a day</span></div>
+        <p class="muted" style="margin:0;font-size:14px">${issues?`Across your week, ${good} thing${good===1?'':'s'} already work${good===1?'s':''} and ${issues} could be better.`:'Your week is set up well for your goal.'} ${nS?`We have ${nS} suggested change${nS===1?'':'s'} across your days.`:''}</p></section>
+      <span class="eyebrow">How your week stacks up</span>${checksHTML(W.C)}
+      ${W.groups.length?`<span class="eyebrow">Weekly sets by muscle</span>${barsHTML(W.groups,W.target,nOn?after:null,`Hard sets a week across all your days${nOn?', now → with your changes':''}. The shaded band is the range that builds muscle for your level.`)}`:''}
+      <span class="eyebrow">Day by day</span><p class="muted" style="margin:-4px 0 0;font-size:14px">Tap a day to see what to change and why. Turn off anything you don’t want.</p>
+      ${list.map((d,i)=>{const R=applied[i],issues=d.res.C.filter(c=>c.st!=='good'),on=d.res.S.filter(s=>s.on).length;
+        return`<details class="card en-day" data-day="${i}" ${st.open.has(i)?'open':''}><summary><span class="en-dh"><b>${esc(d.r.name)}</b><span class="muted">${EN_TYPE_NAME[d.type]}${roleTxt[d.role]?` · ${roleTxt[d.role]} ${esc(liftName)}`:''} · ~${d.res.minsNow} min</span></span><span class="badge ${d.res.S.length?'teal':''}">${d.res.S.length?`${on}/${d.res.S.length} change${d.res.S.length===1?'':'s'}`:'Looks good'}</span></summary>
+          <div class="stack" style="margin-top:12px">
+          ${issues.length?checksHTML(issues):''}
+          ${d.res.S.length?sugHTML(d.res.S):'<p class="muted" style="margin:0">Nothing to change on this day.</p>'}
+          ${d.res.S.length?`<div class="card en-inner"><div class="row"><span class="eyebrow">New version</span><span class="muted" style="font-size:13px">${enSetsFor(R,x=>enKind(x.exId)!=='x')} sets · ~${enMinutes(R)} min</span></div>${newHTML(d.r,R)}</div>`:''}
+          <button class="outline" data-en="startday" data-i="${i}">Start this day now</button></div></details>`}).join('')}
+      ${nS?`${ownAll?`<button class="primary" data-en="saveall">Save changes to all ${list.length} routines</button>`:''}
+      <button class="${ownAll?'secondary':'primary'}" data-en="copyall">Save as ${list.length} new routines</button>`:''}
+      <button class="link" data-en="back" style="align-self:center">Change my answers</button>
+      <p class="g-note" style="text-align:left">General training guidance, not medical or professional advice.</p>`;
+  }
+  const redraw=()=>{const y=sh.scrollTop;st.W?drawWeek():draw();sh.scrollTop=y};
   o.addEventListener('click',e=>{
-    const rr=e.target.closest('[data-r]');if(rr){st.id=rr.dataset.r;st.miss=[];form();top();return}
+    const sel=e.target.closest('[data-sel]');if(sel){const id=sel.dataset.sel;sel.checked?st.sel.add(id):st.sel.delete(id);const g=box.querySelector('[data-en="pickgo"]');if(g){g.disabled=!st.sel.size;g.textContent=st.sel.size>1?`Review these ${st.sel.size} as my week`:st.sel.size?'Review this routine':'Pick at least one'}return}
     const c=e.target.closest('[data-k] [data-v]');if(c){readInputs();const k=c.closest('[data-k]').dataset.k,v=c.dataset.v;st[k]=['days','freq','time'].includes(k)?+v:v;if(k==='level')setLevel(v);if(k==='lift'){st.bestW='';st.bestR='';st.target=''}if(k==='freq'&&st.freq>st.days)st.days=st.freq;form();if(k==='equip'&&v==='mine'&&kitEmpty())openKitEditor(form);return}
     const m=e.target.closest('[data-multi] [data-v]');if(m){readInputs();const v=m.dataset.v,cur=new Set(st.limits);cur.has(v)?cur.delete(v):cur.add(v);st.limits=LIMIT_ORDER.filter(x=>cur.has(x));m.setAttribute('aria-pressed',cur.has(v));return}
     const b=e.target.closest('[data-en]');if(!b)return;const a=b.dataset.en;
-    if(a==='change'){readInputs();pickRoutine();top();return}
+    const toWeek=ids=>{st.ids=ids;st.miss=[];if(ids.length>1)st.days=Math.min(6,Math.max(2,ids.length));st.open=new Set([0]);form();top()};
+    if(a==='change'){readInputs();st.sel=new Set(st.ids.filter(id=>!/^paste/.test(id)));pickRoutine();top();return}
     if(a==='paste'){pasteForm();return}
-    if(a==='read'){readInputs();const p=enParse(st.pasteText);if(!p.exercises.length){pasteForm('We couldn’t find any exercises. Put one per line, like “Bench press 4x8 185”.');return}
-      st.paste={id:'paste',name:p.title||'Pasted routine',exercises:p.exercises};st.id='paste';st.miss=p.miss;form();top();return}
+    if(a==='plan'){toWeek(planIds());return}
+    if(a==='pickgo'){if(!st.sel.size)return;const order=[...ST.routines.slice().sort((p,q)=>p.name.localeCompare(q.name)),...TEMPLATES].map(r=>r.id);toWeek(order.filter(id=>st.sel.has(id)));return}
+    if(a==='read'){readInputs();const p=enParse(st.pasteText);if(!p.days.length){pasteForm('We couldn’t find any exercises. Put one per line, like “Bench press 4x8 185”.');return}
+      st.pasted=p.days.map((d,i)=>({id:'paste'+i,name:d.title||(p.days.length>1?`Day ${i+1}`:'Pasted routine'),exercises:d.exercises}));
+      toWeek(st.pasted.map(r=>r.id));st.miss=p.miss;form();return}
     if(a==='kit'){readInputs();openKitEditor(form);return}
     if(a==='back'){form();top();return}
     if(a==='go'){readInputs();if(!st.level)return;setLevel(st.level);
       const {goal,lift,muscle,wgoal,days,freq,time,equip,sport,season,limits}=st;LS.set('enAns',{goal,lift,muscle,wgoal,days,freq,time,equip,sport,season,limits});
       results();top();return}
-    const r=src(),R=enApply(r,st.R.S);
-    if(a==='save'){putItem('routines',Object.assign({},r,{exercises:R.exercises}));o.close();toast(`${r.name} updated`);render();return}
-    if(a==='copy'){const n={id:'r-'+newId(),name:`${r.name.replace(/ \(improved\)$/,'')} (improved)`,exercises:R.exercises};putItem('routines',n);o.close();toast('Saved as a new routine');render();return}
+    const saveOne=(r,R,asNew)=>{if(!asNew&&ST.routines.some(x=>x.id===r.id))putItem('routines',Object.assign({},r,{exercises:R.exercises}));else putItem('routines',{id:'r-'+newId(),name:/^paste/.test(r.id)?r.name:`${r.name.replace(/ \(improved\)$/,'')} (improved)`,exercises:R.exercises})};
+    if(st.W){
+      const list=st.W.days;
+      if(a==='saveall'||a==='copyall'){list.forEach(d=>saveOne(d.r,enApply(d.r,d.res.S),a==='copyall'));o.close();toast(a==='saveall'?`${list.length} routines updated`:`Saved ${list.length} new routines`);render();return}
+      if(a==='startday'){if(ST.active){toast('Finish or discard your current workout first.');return}const d=list[+b.dataset.i];o.close();startWorkout({name:d.r.name,exercises:enApply(d.r,d.res.S).exercises});return}
+      return;
+    }
+    const r=srcs()[0],R=enApply(r,st.R.S);
+    if(a==='save'){saveOne(r,R,false);o.close();toast(`${r.name} updated`);render();return}
+    if(a==='copy'){saveOne(r,R,true);o.close();toast('Saved as a new routine');render();return}
     if(a==='start'){if(ST.active){toast('Finish or discard your current workout first.');return}o.close();startWorkout({name:r.name,exercises:R.exercises});return}
   });
-  o.addEventListener('change',e=>{const t=e.target.closest('[data-s]');if(!t)return;const s=st.R.S.find(x=>x.id===t.dataset.s);if(s){const y=sh.scrollTop;s.on=t.checked;draw();sh.scrollTop=y}});
-  if(st.id&&src())form();else pickRoutine();
+  o.addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('[data-day]');if(!d)return;const i=+d.dataset.day;d.open?st.open.add(i):st.open.delete(i)},true);
+  o.addEventListener('change',e=>{const t=e.target.closest('[data-s]');if(!t)return;
+    const all=st.W?st.W.days.flatMap(d=>d.res.S):st.R.S;const s=all.find(x=>x.id===t.dataset.s);if(s){s.on=t.checked;redraw()}});
+  if(srcs().length)form();else pickRoutine();
 }
 
 /* ================= free tier ================= */
