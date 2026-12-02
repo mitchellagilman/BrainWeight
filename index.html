@@ -987,6 +987,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 .en-gl em.d{color:var(--muted)}
 .rt-links{display:flex;gap:18px;flex-wrap:wrap}
 .ls-prev img{width:min(100%,340px)}
+.each-row{margin:2px 0 6px}.each-row .chip{padding:6px 12px;font-size:13px}
 .tstep{display:flex;align-items:center;gap:14px}.tstep .chip{width:52px;height:44px;padding:0;font-size:22px;font-weight:700;justify-content:center}.tstep .chip:disabled{opacity:.35}.tstep b{min-width:88px;text-align:center;font:800 20px var(--mono)}
 .en-r-sel.on{border-color:var(--mind)}.en-ord{flex:0 0 28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:800 14px var(--body-font);color:var(--bg)}
 .en-r-sel.on .en-ord{background:var(--mind);border-color:var(--mind)}.en-r-sel{text-align:left}
@@ -1036,7 +1037,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='61';
+var APP_VERSION='63';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -1539,22 +1540,28 @@ const inD=v=>u()==='lb'?v*1609.344:v*1000;
 const parseT=s=>{s=String(s).trim();if(!s)return null;if(s.includes(':')){const p=s.split(':').map(Number);if(p.some(isNaN))return null;return p.reduce((a,b)=>a*60+b,0)}const n=parseFloat(s);return isNaN(n)?null:Math.round(n)};
 function fieldDisp(f,v){if(v==null)return'';if(f==='w')return dispW(v);if(f==='t')return clock(v);if(f==='d')return dispD(v);return String(v)}
 function fieldParse(f,s){s=String(s).trim();if(s==='')return null;if(f==='t')return parseT(s);const n=parseFloat(s.replace(',','.'));if(isNaN(n)||n<0)return null;if(f==='w')return inW(n);if(f==='d')return inD(n);return Math.round(n)}
-function colLabel(type,f){if(f==='w')return(type==='b'?'+':type==='a'?'−':'')+u();if(f==='r')return'reps';if(f==='t')return'time';return dUnit()}
-function setText(type,s){
+// Reps per arm / per leg: single-arm and single-leg moves count each side. Auto by name, or set per exercise (x.each).
+const EACH_RX=/single[- ]arm|single[- ]leg|one[- ]arm|one[- ]leg|alternating|split squat|bulgarian|lunge|step[- ]up|unilateral|pistol|side plank|suitcase|kickstand|staggered/i;
+const eachAuto=id=>{const e=EXMAP[id];return!!(e&&EACH_RX.test(e.name+' '+id))};
+const isEach=x=>!!x&&(x.each!=null?!!x.each:eachAuto(x.exId));
+function sideWord(id){try{const p=exMuscles(id).p;if(p.some(m=>['quads','hamstrings','glutes','calves','adductors','abductors'].includes(m)))return'leg';if(p.some(m=>['abs','obliques'].includes(m)))return'side'}catch(e){}return'arm'}
+const eachSide=x=>isEach(x)?sideWord(x.exId):null;
+function colLabel(type,f,side){if(f==='w')return(type==='b'?'+':type==='a'?'−':'')+u();if(f==='r')return side?'reps/'+side:'reps';if(f==='t')return side?'time/'+side:'time';return dUnit()}
+function setText(type,s,each){
   if(!s)return'';
-  const w=s.w!=null?dispW(s.w)+' '+u():'';
+  const w=s.w!=null?dispW(s.w)+' '+u():'',ea=each?' each':'';
   switch(type){
-    case'w':return s.w!=null&&s.r!=null?`${w} × ${s.r}`:(s.r!=null?`${s.r} reps`:w);
-    case'b':return `${s.r??0} reps`+(s.w?` · +${w}`:'');
-    case'a':return `${s.r??0} reps`+(s.w?` · −${w}`:'');
-    case't':return clock(s.t||0);
+    case'w':return s.w!=null&&s.r!=null?`${w} × ${s.r}${ea}`:(s.r!=null?`${s.r} reps${ea}`:w);
+    case'b':return `${s.r??0} reps${ea}`+(s.w?` · +${w}`:'');
+    case'a':return `${s.r??0} reps${ea}`+(s.w?` · −${w}`:'');
+    case't':return clock(s.t||0)+ea;
     case'wt':return `${w||'0 '+u()} · ${clock(s.t||0)}`;
     case'd':return `${dispD(s.d||0)} ${dUnit()} · ${clock(s.t||0)}`;
     case'c':return `${w||'0 '+u()} · ${dispD(s.d||0)} ${dUnit()}`;
   }return'';
 }
 const e1rm=s=>s.w&&s.r?(s.r===1?s.w:s.w*(1+s.r/30)):0;
-const volOf=w=>w.exercises.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+((s.done!==false)&&s.w&&s.r&&(e.type==='w'||e.type==='b')?s.w*s.r:0),0),0);
+const volOf=w=>w.exercises.reduce((a,e)=>{const k=isEach(e)?2:1;return a+e.sets.reduce((b,s)=>b+((s.done!==false)&&s.w&&s.r&&(e.type==='w'||e.type==='b')?s.w*s.r*k:0),0)},0);
 const fmtVol=kg=>Math.round(u()==='lb'?kg*KG_LB:kg).toLocaleString()+' '+u();
 
 /* ================= cloud save (falls back to this device) ================= */
@@ -1629,7 +1636,7 @@ function startWorkout(from){
   if(from&&typeof RD!=='undefined'&&RD.next){from=readyAdjust(from,RD.next);RD.next=null}
   const h=new Date().getHours();
   const name=from?.name||(h<11?'Morning workout':h<17?'Afternoon workout':'Evening workout');
-  ST.active={id:newId(),name,start:Date.now(),exercises:(from?.exercises||[]).filter(e=>EXMAP[e.exId]).map(e=>Object.assign(newEx(e.exId,e.sets.map(s=>newSet(s))),{rest:e.rest??null,note:e.note||''},e.ss?{ss:e.ss}:{})),restEnd:0,restTotal:0,restAfter:null,restOver:false};
+  ST.active={id:newId(),name,start:Date.now(),exercises:(from?.exercises||[]).filter(e=>EXMAP[e.exId]).map(e=>Object.assign(newEx(e.exId,e.sets.map(s=>newSet(s))),{rest:e.rest??null,note:e.note||''},e.ss?{ss:e.ss}:{},e.each!=null?{each:e.each}:{})),restEnd:0,restTotal:0,restAfter:null,restOver:false};
   // Remember which routine this came from and how it started, so we can offer to save changes to it at the end.
   if(from&&from.id&&ST.routines.some(r=>r.id===from.id)){ST.active.routineId=from.id;ST.active.baseline=rtShape(ST.active.exercises)}
   saveActive(true);setTab('workout');wake();
@@ -1736,10 +1743,10 @@ function exHTML(x,i){
     <button class="icon-btn" data-act="ex-menu" data-i="${i}" aria-label="Exercise options">•••</button></div>
     <input class="note" data-note="${i}" placeholder="Add notes" value="${esc(x.note)}" aria-label="Notes for ${esc(ex.name)}">
     <div class="sets">
-      <div class="srow head" style="--n:${fields.length}"><span>Set</span><span>Previous</span>${fields.map(f=>`<span>${colLabel(x.type,f)}</span>`).join('')}<span>✓</span></div>
+      <div class="srow head" style="--n:${fields.length}"><span>Set</span><span>Previous</span>${fields.map(f=>`<span>${colLabel(x.type,f,eachSide(x))}</span>`).join('')}<span>✓</span></div>
       ${x.sets.map((s,j)=>{const p=prevFor(x.exId,j);return `<div class="srow ${s.done?'done':''}" data-row="${i}-${j}" style="--n:${fields.length}">
         <button class="stag k-${s.kind}" data-act="set-menu" data-i="${i}" data-j="${j}" aria-label="Set type">${setLabel(x.sets,j)}</button>
-        <button class="prev" data-act="use-prev" data-i="${i}" data-j="${j}">${p?esc(setText(x.type,p)):'—'}</button>
+        <button class="prev" data-act="use-prev" data-i="${i}" data-j="${j}">${p?esc(setText(x.type,p,isEach(x))):'—'}</button>
         ${fields.map(f=>`<input class="fin" data-kp readonly data-i="${i}" data-j="${j}" data-f="${f}" value="${fieldDisp(f,s[f])}" placeholder="${p?fieldDisp(f,p[f]):''}" aria-label="${colLabel(x.type,f)}">`).join('')}
         <button class="chk" data-act="check" data-i="${i}" data-j="${j}" aria-pressed="${s.done}" aria-label="Complete set">${CHECK}</button></div>`}).join('')}
     </div>
@@ -2420,7 +2427,7 @@ function updateLock(){
   $('#lockDone').hidden=false;
   const s=nx.sets[ns.j],p=prevFor(nx.exId,ns.j),f={};(TYPES[nx.type]||TYPES.w).forEach(k=>f[k]=s[k]??(p?p[k]:null));
   $('#lockEx').textContent=exOf(nx).name;
-  $('#lockTarget').textContent=`Set ${setLabel(nx.sets,ns.j)} · ${setText(nx.type,f)||'enter your numbers'}`;
+  $('#lockTarget').textContent=`Set ${setLabel(nx.sets,ns.j)} · ${setText(nx.type,f,isEach(nx))||'enter your numbers'}`;
 }
 $('#lockDone').onclick=()=>{
   const ns=nextSet();if(!ns)return;
@@ -2434,7 +2441,7 @@ function restLabel(){const ns=nextSet(),nx=ns&&ST.active.exercises[ns.i];return 
 function watchState(){
   const A=ST.active;if(!A)return{active:false};
   const ns=nextSet(),nx=ns&&A.exercises[ns.i];let target='';
-  if(nx){const s=nx.sets[ns.j],p=prevFor(nx.exId,ns.j),f={};(TYPES[nx.type]||TYPES.w).forEach(k=>f[k]=s[k]??(p?p[k]:null));target=setText(nx.type,f)}
+  if(nx){const s=nx.sets[ns.j],p=prevFor(nx.exId,ns.j),f={};(TYPES[nx.type]||TYPES.w).forEach(k=>f[k]=s[k]??(p?p[k]:null));target=setText(nx.type,f,isEach(nx))}
   const all=A.exercises.flatMap(e=>e.sets);
   return{active:true,name:A.name,start:A.start,exercise:nx?exOf(nx).name:'',set:nx?setLabel(nx.sets,ns.j):'',target,restEnd:resting()?A.restEnd:0,restLeft:resting()?Math.ceil((A.restEnd-Date.now())/1000):0,restTotal:A.restTotal||0,done:all.filter(s=>s.done).length,total:all.length,unit:u()};
 }
@@ -2523,9 +2530,11 @@ function openExMenu(i){
   const opts=[[null,'Default'],[0,'Off'],[30],[45],[60],[90],[120],[180],[240],[300]];
   const o=sheet(`<div class="sheet-h"><h2>${esc(exOf(x).name)}</h2><button class="link" data-close>Done</button></div>
     <div class="field"><label>Rest timer for this exercise</label><div class="chips">${opts.map(([v,l])=>`<button class="chip" data-rest="${v}" aria-pressed="${v===cur}">${l||clock(v)}</button>`).join('')}${(()=>{const c=cur!=null&&!opts.some(o=>o[0]===cur);return`<button class="chip" id="mRestC" aria-pressed="${c}">${c?clock(cur):'Custom'}</button>`})()}</div></div>
+    ${['w','b','a','t'].includes(x.type)?`<div class="field"><label>${x.type==='t'?'Time':'Reps'}</label><div class="chips" id="mEach"><button class="chip" data-each="0" aria-pressed="${!isEach(x)}">Total</button><button class="chip" data-each="1" aria-pressed="${isEach(x)}">Each ${sideWord(x.exId)}</button></div></div>`:''}
     <div class="menu"><button id="mHow">How to do it</button>${x.type==='w'?'<button id="mPlate">Plate calculator</button>':''}<button id="mSwap">Find a swap</button><button id="mRep">Replace exercise</button>${i>0?'<button id="mUp">Move up</button>':''}${i<A.exercises.length-1?'<button id="mDown">Move down</button>':''}<button id="mDel" class="danger">Remove exercise</button></div>`);
   o.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>{x.rest=b.dataset.rest==='null'?null:+b.dataset.rest;o.querySelectorAll('[data-rest]').forEach(c=>c.setAttribute('aria-pressed',c===b));saveActive();render()});
   o.querySelector('#mRestC').onclick=()=>{o.close();openRestPicker(x.rest??ST.settings.rest,v=>{x.rest=v;saveActive();render();toast(`Rest set to ${clock(v)}`)})};
+  o.querySelectorAll('[data-each]').forEach(b=>b.onclick=()=>{x.each=b.dataset.each==='1';o.querySelectorAll('[data-each]').forEach(c=>c.setAttribute('aria-pressed',c===b));saveActive();render()});
   o.querySelector('#mHow').onclick=()=>{o.close();openHowTo(x.exId)};
   const mp=o.querySelector('#mPlate');if(mp)mp.onclick=()=>{const s=x.sets.find(s=>!s.done&&s.w)||x.sets.find(s=>s.w);o.close();openTools('plates',s?dispW(s.w):'')};
   o.querySelector('#mSwap').onclick=()=>{o.close();openSwapFinder({exId:x.exId,onPick:id=>{const n=newEx(id,x.sets.map(s=>newSet({kind:s.kind})));n.rest=x.rest;n.note=x.note;A.exercises[i]=n;saveActive();render();toast('Swapped')}})};
@@ -2553,7 +2562,7 @@ function saveRoutineFrom(w){
   const o=sheet(`<div class="sheet-h"><h2>Save as routine</h2><button class="link" data-close>Cancel</button></div>
     <div class="field"><label for="rName">Routine name</label><input class="input" id="rName" value="${esc(w.name)}"></div><button class="primary" id="rSave">Save routine</button>`);
   o.querySelector('#rSave').onclick=()=>{
-    const r={id:'r-'+newId(),name:o.querySelector('#rName').value.trim()||w.name,exercises:w.exercises.map(e=>({exId:e.exId,rest:e.rest??null,note:e.note||'',...(e.ss?{ss:e.ss}:{}),sets:e.sets.map(s=>({kind:s.kind||'n',w:s.w??null,r:s.r??null,t:s.t??null,d:s.d??null}))}))};
+    const r={id:'r-'+newId(),name:o.querySelector('#rName').value.trim()||w.name,exercises:w.exercises.map(e=>({exId:e.exId,rest:e.rest??null,note:e.note||'',...(e.ss?{ss:e.ss}:{}),...(e.each!=null?{each:e.each}:{}),sets:e.sets.map(s=>({kind:s.kind||'n',w:s.w??null,r:s.r??null,t:s.t??null,d:s.d??null}))}))};
     putItem('routines',r);o.close();toast('Routine saved');softRender();
   };
 }
@@ -2569,7 +2578,7 @@ function finishWorkout(){
 }
 function saveFinished(){
   const A=ST.active,end=Date.now(),rtAsk=rtChanges(A);
-  const exercises=A.exercises.map(e=>({exId:e.exId,name:exOf(e).name,type:e.type,rest:e.rest,note:e.note,...(e.ss?{ss:e.ss}:{}),sets:e.sets.filter(s=>s.done).map(s=>({kind:s.kind,w:s.w,r:s.r,t:s.t,d:s.d}))})).filter(e=>e.sets.length);
+  const exercises=A.exercises.map(e=>({exId:e.exId,name:exOf(e).name,type:e.type,rest:e.rest,note:e.note,...(e.ss?{ss:e.ss}:{}),...(e.each!=null?{each:e.each}:{}),sets:e.sets.filter(s=>s.done).map(s=>({kind:s.kind,w:s.w,r:s.r,t:s.t,d:s.d}))})).filter(e=>e.sets.length);
   const prs=[];
   exercises.forEach(e=>{
     const past=ST.workouts.flatMap(w=>w.exercises.filter(x=>x.exId===e.exId).flatMap(x=>x.sets));
@@ -2638,8 +2647,9 @@ function rtChanges(A){
   const order=x=>x.filter(e=>byUid.has(e.uid)&&now.some(n=>n.uid===e.uid)).map(e=>e.uid).join();
   if(order(now)!==order(base))lines.push('New exercise order');
   if(JSON.stringify(now.map(e=>e.ss))!==JSON.stringify(base.filter(b=>now.some(e=>e.uid===b.uid)).map(e=>e.ss))&&!lines.length)lines.push('Supersets changed');
+  if(!lines.length&&A.exercises.some(e=>e.each!=null&&(ST.routines.find(r=>r.id===A.routineId)?.exercises||[]).some(x=>x.exId===e.exId&&isEach(x)!==isEach(e))))lines.push('Reps per side changed');
   if(!lines.length)return null;
-  const exercises=A.exercises.map(e=>Object.assign({exId:e.exId,rest:e.rest??null,note:e.note||'',sets:e.sets.map(s=>({kind:s.kind||'n',w:s.w??null,r:s.r??null,t:s.t??null,d:s.d??null}))},e.ss?{ss:e.ss}:{}));
+  const exercises=A.exercises.map(e=>Object.assign({exId:e.exId,rest:e.rest??null,note:e.note||'',sets:e.sets.map(s=>({kind:s.kind||'n',w:s.w??null,r:s.r??null,t:s.t??null,d:s.d??null}))},e.ss?{ss:e.ss}:{},e.each!=null?{each:e.each}:{}));
   return{r,lines:[...new Set(lines)],exercises};
 }
 function openHistory(id){
@@ -2649,7 +2659,7 @@ function openHistory(id){
     ${w.garmin?`<div class="tiles">${w.garmin.hr?`<div class="tile"><b>${w.garmin.hr}</b><span>Avg heart rate</span></div>`:''}${w.garmin.maxHr?`<div class="tile"><b>${w.garmin.maxHr}</b><span>Max heart rate</span></div>`:''}${w.garmin.cal?`<div class="tile"><b>${w.garmin.cal}</b><span>Calories</span></div>`:''}</div>`:''}
     ${w.fromPlan?'<p class="muted" style="font-size:13px;margin:0">These sets were copied from your routine. If you changed anything on your watch, edit them here.</p>':''}
     ${w.prs?.length?`<div class="card"><span class="eyebrow">Personal records</span><div class="lines">${w.prs.map(p=>`<span style="color:var(--fg)">${esc(p)}</span>`).join('')}</div><button class="secondary" data-act="pr-share-w" data-id="${esc(w.id)}">Share your PR</button></div>`:''}
-    ${w.exercises.map(e=>`<div class="card"><h3>${esc(exOf(e).name)}</h3>${e.note?`<p class="muted" style="font-size:14px">${esc(e.note)}</p>`:''}<div class="lines">${e.sets.map((s,j)=>`<span class="mono" style="color:var(--fg)">${setLabel(e.sets,j)} · ${esc(setText(e.type,s))}</span>`).join('')}</div></div>`).join('')}
+    ${w.exercises.map(e=>`<div class="card"><h3>${esc(exOf(e).name)}</h3>${e.note?`<p class="muted" style="font-size:14px">${esc(e.note)}</p>`:''}<div class="lines">${e.sets.map((s,j)=>`<span class="mono" style="color:var(--fg)">${setLabel(e.sets,j)} · ${esc(setText(e.type,s,isEach(e)))}</span>`).join('')}</div></div>`).join('')}
     <button class="primary" data-act="share-workout" data-id="${esc(w.id)}">Share to feed</button><button class="secondary" data-act="share-lift" data-k="workout" data-id="${esc(w.id)}">Share as image or text</button><button class="secondary" id="hEdit">Edit sets</button><button class="secondary" id="hAgain">Do this workout again</button><button class="secondary" id="hRout">Save as routine</button><button class="secondary danger" id="hDel">Delete workout</button>`);
   o.querySelector('#hAgain').onclick=()=>{o.close();startWorkout(w)};
   o.querySelector('#hEdit').onclick=()=>{o.close();openRoutineEditor(w,{workout:true})};
@@ -2706,7 +2716,8 @@ function openRoutineEditor(src,opt={}){
       return `<section class="ex${ss.cls}" style="${ss.style}"><div class="ex-top"><div><b class="ex-name" style="color:var(--fg)">${esc(ex.name)}</b><div class="ex-meta">${ss.tag}${esc(ex.muscle)}</div></div>
         <div class="re-tools">${i>0?`<button class="icon-btn" data-ra="up" data-i="${i}" aria-label="Move up">↑</button>`:''}${i<d.exercises.length-1?`<button class="icon-btn" data-ra="down" data-i="${i}" aria-label="Move down">↓</button>`:''}<button class="icon-btn re-swap" data-ra="swap" data-i="${i}" aria-label="Replace exercise">⇄</button><button class="icon-btn danger" data-ra="rm" data-i="${i}" aria-label="Remove exercise">✕</button></div></div>
         <select class="input" data-rest="${i}" aria-label="Rest timer">${rests.map(([v,l])=>`<option value="${v}" ${v===(x.rest??null)?'selected':''}>${l||'Rest '+clock(v)}</option>`).join('')}${x.rest!=null&&!rests.some(o=>o[0]===x.rest)?`<option value="${x.rest}" selected>Rest ${clock(x.rest)}</option>`:''}<option value="custom">Custom…</option></select>
-        <div class="sets"><div class="srow head re" style="--n:${f.length}"><span>Set</span>${f.map(k=>`<span>${colLabel(type,k)}</span>`).join('')}<span></span></div>
+        ${['w','b','a','t'].includes(type)?`<div class="chips each-row"><button class="chip" data-ra="each" data-v="0" data-i="${i}" aria-pressed="${!isEach(x)}">${type==='t'?'Time':'Reps'}: total</button><button class="chip" data-ra="each" data-v="1" data-i="${i}" aria-pressed="${isEach(x)}">Each ${sideWord(x.exId)}</button></div>`:''}
+        <div class="sets"><div class="srow head re" style="--n:${f.length}"><span>Set</span>${f.map(k=>`<span>${colLabel(type,k,eachSide(x))}</span>`).join('')}<span></span></div>
         ${x.sets.map((s,j)=>`<div class="srow re" style="--n:${f.length}"><button class="stag k-${s.kind||'n'}" data-ra="kind" data-i="${i}" data-j="${j}" aria-label="Set type, tap to change">${setLabel(x.sets,j)}</button>${f.map(k=>`<input class="rin" data-kp readonly data-i="${i}" data-j="${j}" data-f="${k}" value="${fieldDisp(k,s[k])}" placeholder="—" aria-label="${colLabel(type,k)}">`).join('')}<button class="chk" data-ra="delset" data-i="${i}" data-j="${j}" aria-label="Delete set">✕</button></div>`).join('')}</div>
         <button class="add-set" data-ra="addset" data-i="${i}">+ Add set</button></section>${ssLinkHTML(d.exercises,i,'ra')}`;
     }).join('')
@@ -2727,6 +2738,7 @@ function openRoutineEditor(src,opt={}){
       case'swap':openPicker({single:true,title:'Replace '+(EXMAP[ex[i].exId]?.name||'exercise'),onDone:([id])=>{if(!id)return;ex[i]=swapExercise(ex[i],id);dirty=true;draw()}});return;
       case'kind':{const s=ex[i].sets[j],ks=['n','w','d','f'];s.kind=ks[(ks.indexOf(s.kind||'n')+1)%4];break}
       case'delset':ex[i].sets.splice(j,1);break;
+      case'each':ex[i].each=b.dataset.v==='1';break;
       case'addset':{const l=ex[i].sets[ex[i].sets.length-1];ex[i].sets.push(l?{kind:l.kind==='w'?'n':l.kind,w:l.w,r:l.r,t:l.t,d:l.d}:{kind:'n',w:null,r:null,t:null,d:null});break}
       case'del':if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again to delete routine';return}delItem('routines',d.id);o.close();toast('Routine deleted');softRender();return;
     }
@@ -6947,7 +6959,7 @@ function autoImportGarmin(){
   });
 }
 function addGarminWorkout(a,r){
-  const exercises=(r?r.exercises:[]).filter(e=>EXMAP[e.exId]).map(e=>({exId:e.exId,name:exOf(e).name,type:EXMAP[e.exId].type||'w',rest:e.rest??null,note:'',
+  const exercises=(r?r.exercises:[]).filter(e=>EXMAP[e.exId]).map(e=>({exId:e.exId,name:exOf(e).name,type:EXMAP[e.exId].type||'w',rest:e.rest??null,note:'',...(e.each!=null?{each:e.each}:{}),
     sets:e.sets.map(s=>({kind:s.kind||'n',w:s.w??null,r:s.r??null,t:s.t??null,d:s.d??null}))}));
   const w={id:'g-'+a.id,name:a.name||(r&&r.name)||'Strength workout',start:a.start,end:a.start+(a.secs||0)*1000,exercises,prs:[],src:'garmin',fromPlan:!!r,garmin:gStats(a)};
   putItem('workouts',w);return w;
@@ -8472,6 +8484,7 @@ const enRest=x=>x.rest??ST.settings.rest??90;
 const enFind=(R,id)=>R.exercises.find(e=>e.exId===id||e.was===id);
 // Set an exercise to sets × reps (keeping its working weight) with warm-ups in front.
 function enScheme(x,sets,reps,rest,warm){
+  sets=Math.max(3,sets);
   const work=enWork(x),w=(work[0]||{}).w??null,timed=enTimed(x.exId);
   const out=[];
   if(warm&&!timed&&w)for(let i=0;i<warm;i++)out.push({kind:'w',w:Math.round(w*(i===0?.5:.7)*4)/4,r:i===0?8:5,t:null,d:null});
@@ -8480,7 +8493,7 @@ function enScheme(x,sets,reps,rest,warm){
   x.sets=out;if(rest)x.rest=rest;
 }
 function enNewEx(id,sets,reps,rest,note){
-  const timed=enTimed(id);
+  const timed=enTimed(id);sets=Math.max(3,sets);
   return{exId:id,rest,note:note||'',sets:Array.from({length:sets},()=>timed?{kind:'n',w:null,r:null,t:reps>=20?reps:45,d:null}:{kind:'n',w:null,r:reps,t:null,d:null})};
 }
 const enSetsFor=(r,pred)=>r.exercises.reduce((a,x)=>a+(pred(x)?enWork(x).length:0),0);
@@ -8513,7 +8526,7 @@ function enSlotFor(id){
 function enSwapTo(R,from,to){
   const y=enFind(R,from);if(!y||!EXMAP[to])return;
   const a=EXMAP[y.exId],b=EXMAP[to];
-  if(enTimed(to)!==enTimed(y.exId)){const n=Math.max(2,enWork(y).length);y.sets=enNewEx(to,n,enTimed(to)?45:10,null).sets}
+  if(enTimed(to)!==enTimed(y.exId)){const n=Math.max(3,enWork(y).length);y.sets=enNewEx(to,n,enTimed(to)?45:10,null).sets}
   else if(!a||a.equip!==b.equip)y.sets.forEach(s=>{s.w=null});
   if(!y.was)y.was=y.exId;y.exId=to;
 }
@@ -8548,7 +8561,7 @@ function enhanceRoutine(src,a){
       else add('less',`Drop ${enName(x.exId)}`,`${enName(x.exId)} often bothers sore ${areas}, and there isn’t a close swap with your equipment.`,R=>{R.exercises=R.exercises.filter(e=>e!==enFind(R,x.exId))})});
     const hasPrehab=lim.add.some(it=>has(it.id));
     const pre=lim.add.find(it=>EXMAP[it.id]&&!has(it.id)&&!lim.avoid.has(it.id)&&equipOK(it.id,equip,false));
-    if(!hasPrehab&&pre){added.push(pre.id);add('more',`Add ${enName(pre.id)}, 2×12`,`It strengthens your ${PLAN_LIMITS[pre.k].name.toLowerCase()}. Two easy, controlled sets at the end are enough to help over time.`,R=>R.exercises.push(enNewEx(pre.id,2,12,45,`Strengthens your ${PLAN_LIMITS[pre.k].name.toLowerCase()}. Slow and controlled.`)))}
+    if(!hasPrehab&&pre){added.push(pre.id);add('more',`Add ${enName(pre.id)}, 3×12`,`It strengthens your ${PLAN_LIMITS[pre.k].name.toLowerCase()}. A few easy, controlled sets at the end help over time.`,R=>R.exercises.push(enNewEx(pre.id,3,12,45,`Strengthens your ${PLAN_LIMITS[pre.k].name.toLowerCase()}. Slow and controlled.`)))}
     chk(bad.length?'fix':'good',bad.length?`${bad.length} exercise${bad.length>1?'s':''} may bother your ${areas}`:`Easy on your ${areas}`,
       bad.length?`${bad.map(x=>enName(x.exId)).join(', ')} ${bad.length>1?'tend':'tends'} to irritate that area. We suggest gentler swaps that work the same muscles. If something hurts (not just burns), stop and swap it.`
         :`Nothing here is known to irritate that area.${hasPrehab?' You already have work that strengthens it, too.':' We’ll add one exercise that strengthens it.'}`);
@@ -8572,12 +8585,14 @@ function enhanceRoutine(src,a){
   if(goal==='lift'&&PLAN_LIFTS[a.lift]&&!['none','keep'].includes(role)){
     const vol=role==='volume'||role==='addVolume';
     const L=PLAN_LIFTS[a.lift],match=EN_LIFT_RX[a.lift],ln=L.name.toLowerCase();
-    const idx=R0.exercises.findIndex(x=>match(x.exId));
+    // Use the version of the lift you do (dumbbell bench, say), not the barbell default.
+    const liftEx=a.liftEx&&EXMAP[a.liftEx]?a.liftEx:null;
+    let idx=liftEx?R0.exercises.findIndex(x=>x.exId===liftEx):-1;if(idx<0)idx=R0.exercises.findIndex(x=>match(x.exId));
     let [ms,mr,mrest]=sch('lift','m');if(vol){ms=lvl==='new'?3:4;mr=8;mrest=150}const warm=lvl==='new'?1:2;
     const best=a.lift!=='pullup'&&+a.bestW>0&&+a.bestR>0?{w:+a.bestW,r:Math.min(12,+a.bestR)}:null;
     const e1=best?best.w*(1+best.r/30):null;
     if(idx<0){
-      const id=pick(L.slot);
+      const id=liftEx&&!has(liftEx)&&equipOK(liftEx,equip,barOK)?(added.push(liftEx),liftEx):pick(L.slot);
       if(id)add('more',`Add ${enName(id)} first, ${ms}×${mr}`,vol?`This is a good day for a second, lighter ${ln} session. Doing a lift twice a week, once heavy and once with lighter sets of 8, is one of the fastest ways to get stronger at it.`:`${wk?'None of your days train':'This routine doesn’t train'} your ${ln}. To get better at a lift, you have to practice it, and doing it first means you lift it fresh.`,R=>{R.exercises.unshift(enNewEx(id,ms,mr,mrest,'Add a little weight when you get all your reps.'))});
       chk(vol?'more':'fix',vol?`Add a lighter ${ln} day here`:`Your ${ln} isn’t in this routine`,vol?`Your ${ln} gets one day a week. A second, lighter session here builds it faster.`:`Strength is specific: the fastest way to a bigger ${ln} is doing it, ideally 2 times a week. We’ll add it first.`);
     }else{
@@ -8589,17 +8604,22 @@ function enhanceRoutine(src,a){
       if(!okWarm)add('more',`Add ${warm} warm-up set${warm>1?'s':''} to ${enName(cur(x.exId))}`,'Lighter sets first get your joints and nervous system ready, so your working sets are stronger and safer.',R=>{const y=enFind(R,x.exId);if(y)enScheme(y,enWork(y).length,enWork(y)[0]?.r||mr,null,warm)});
       chk(okFirst&&okScheme?'good':'fix',okFirst&&okScheme?`${L.name} is first, with ${vol?'volume':'strength'} sets`:`${L.name} needs to be first, with ${vol?'sets of 8':'heavier sets'}`,okFirst&&okScheme?`That’s the right setup for ${vol?'your lighter day':'getting stronger at it'}.`:`See the changes below for exactly what to adjust.`);
     }
-    if(best&&idx>=0&&!swapped.has(R0.exercises[idx].exId)){
-      const pw=vol?.7:.8,step=u()==='lb'?5:2.5,top=Math.round(e1*pw/step)*step;
-      add('change',`Use ${top} ${u()} for your working sets`,`Your best set (${best.w} ${u()} × ${best.r}) puts your max around ${Math.round(e1)} ${u()}. About ${Math.round(pw*100)}% of that, ${top} ${u()}, is the right weight for sets of ${mr}. Add 5 lb (2.5 kg) when every rep looks clean.`,R=>{const y=R.exercises.find(e=>match(e.exId));if(!y||enTimed(y.exId))return;const kg=planWeight(top);let wi=0;y.sets.forEach(s=>{if(s.kind==='w'){s.w=planWeight(top*(wi===0?.5:.7));wi++}else s.w=kg})});
+    // Your best set belongs to one exercise, so its weights only go on that exercise.
+    const bestEx=a.bestEx||liftEx,onEx=idx>=0?R0.exercises[idx].exId:null;
+    if(best&&onEx&&!swapped.has(onEx)&&(!bestEx||onEx===bestEx)){
+      const db=(EXMAP[onEx]||{}).equip==='Dumbbell',per=db?' per dumbbell':'';
+      const pw=vol?.7:.8,step=u()==='lb'?5:(db?2:2.5),top=Math.round(e1*pw/step)*step;
+      add('change',`Use ${top} ${u()}${per} on ${enName(onEx)}`,`Your best set on ${enName(onEx)} (${best.w} ${u()}${per} × ${best.r}) puts your max around ${Math.round(e1)} ${u()}${per}. About ${Math.round(pw*100)}% of that, ${top} ${u()}, is the right weight for sets of ${mr}. ${db?'Move up to the next dumbbell':'Add 5 lb (2.5 kg)'} when every rep looks clean.`,R=>{const y=enFind(R,onEx);if(!y||y.exId!==onEx||enTimed(y.exId))return;const kg=planWeight(top);let wi=0;y.sets.forEach(s=>{if(s.kind==='w'){s.w=planWeight(top*(wi===0?.5:.7));wi++}else s.w=kg})});
     }
     if(best&&!wk){
       const t=+a.target>0?goalTimeline(e1,+a.target,lvl,a.lift):null;
-      if(t&&t.already)chk('good',`You’re already near ${a.target} ${u()}`,`That’s at or below your estimated max of ${Math.round(e1)} ${u()}. Test it this week, then set a bigger goal.`);
-      else if(t)chk('info',`${a.target} ${u()} is ${fmtRange(t.lo,t.hi)} away`,`That’s ${Math.round(t.gain*100)}% above your estimated max of ${Math.round(e1)} ${u()}. For ${lvlName}, a realistic target is around ${goalDateText(t.mid)} if you train it consistently.`);
+      const per=(EXMAP[bestEx]||{}).equip==='Dumbbell'?' per dumbbell':'';
+      if(t&&t.already)chk('good',`You’re already near ${a.target} ${u()}${per}`,`That’s at or below your estimated max of ${Math.round(e1)} ${u()}. Test it this week, then set a bigger goal.`);
+      else if(t)chk('info',`${a.target} ${u()}${per} is ${fmtRange(t.lo,t.hi)} away`,`That’s ${Math.round(t.gain*100)}% above your estimated max of ${Math.round(e1)} ${u()}. For ${lvlName}, a realistic target is around ${goalDateText(t.mid)} if you train it consistently.`);
     }
     if(lvl!=='new'&&(!wk||vol)&&!R0.exercises.some(x=>(PLAN_SLOTS[L.variant]||[]).includes(x.exId))){
-      const id=pick(L.variant),[vs,vr,vrest]=sch('lift','c');
+      const myEq=liftEx&&(EXMAP[liftEx]||{}).equip,sameEq=myEq&&myEq!=='Barbell'?(PLAN_SLOTS[L.variant]||[]).concat(PLAN_SLOTS[L.slot]||[]).find(v=>EXMAP[v]&&EXMAP[v].equip===myEq&&v!==liftEx&&!has(v)&&!added.includes(v)&&!lim.avoid.has(v)&&!(lvl==='new'&&advSwapFor(v))):null;
+      const id=sameEq?(added.push(sameEq),sameEq):pick(L.variant),[vs,vr,vrest]=sch('lift','c');
       if(id)add('more',`Add ${enName(id)}, ${vs}×${vr}`,`A close variation of your ${ln} trains the same muscles from a slightly different angle, so it builds the weak spots without the same wear and tear as more heavy sets.`,R=>{const i=R.exercises.findIndex(e=>match(e.exId));R.exercises.splice(i>=0?i+1:1,0,enNewEx(id,vs,vr,vrest))});
     }
     let helpers=0;
@@ -8624,10 +8644,10 @@ function enhanceRoutine(src,a){
     const target=enTgt(target0,a.muscle),M=PLAN_MUSCLES[a.muscle],now=enGroupSets(R0,a.muscle),mn=M.name.toLowerCase(),need=wk.need||0;
     if(need>0){let left=need;const used=[];
       for(const slot of M.slots){if(left<=0)break;const id=pick(slot,used);if(!id)continue;used.push(id);
-        const kind=SLOT_KIND[slot]||'c',[s2,r2,rest2]=sch('muscle',kind),n=Math.min(s2,Math.max(2,left));left-=n;
+        const kind=SLOT_KIND[slot]||'c',[s2,r2,rest2]=sch('muscle',kind),n=Math.max(3,Math.min(s2,left));left-=n;
         add('more',`Add ${enName(id)}, ${n}×${r2}`,`Across your week your ${mn} gets ${wk.week} hard sets, and ${target[0]} to ${target[1]} is the range that grows it for ${lvlName}. This day trains your ${mn}, so it takes ${need} of the sets you’re missing.`,R=>R.exercises.push(enNewEx(id,n,r2,rest2)))}}
     else if(need<0){const cut=-need;
-      add('less',`Cut ${cut} ${mn} set${cut>1?'s':''} here`,`Across your week your ${mn} gets ${wk.week} hard sets, past the ${target[0]} to ${target[1]} that builds muscle. This day has ${now}, so it gives up a few. Extra sets mostly add fatigue.`,R=>{let over=cut;for(let i=R.exercises.length-1;i>=0&&over>0;i--){const x=R.exercises[i];if(!enHits(x.exId,a.muscle)||enKind(x.exId)==='m')continue;while(enWork(x).length>2&&over>0){x.sets.splice(x.sets.map(s=>s.kind).lastIndexOf('n'),1);over--}}})}
+      add('less',`Cut ${cut} ${mn} set${cut>1?'s':''} here`,`Across your week your ${mn} gets ${wk.week} hard sets, past the ${target[0]} to ${target[1]} that builds muscle. This day has ${now}, so it gives up a few. Extra sets mostly add fatigue.`,R=>{let over=cut;for(let i=R.exercises.length-1;i>=0&&over>0;i--){const x=R.exercises[i];if(!enHits(x.exId,a.muscle)||enKind(x.exId)==='m')continue;while(enWork(x).length>3&&over>0){x.sets.splice(x.sets.map(s=>s.kind).lastIndexOf('n'),1);over--}}})}
     const hits=x=>enHits(x.exId,a.muscle);
     const firstHit=R0.exercises.findIndex(hits),firstAny=R0.exercises.findIndex(e=>enKind(e.exId)!=='x');
     if(firstHit>firstAny&&firstHit>0)add('order',`Move ${enName(cur(R0.exercises[firstHit].exId))} to the start`,`The muscle you train first gets your best effort. Right now your ${mn} doesn’t start until exercise ${firstHit+1}.`,R=>{const y=enFind(R,R0.exercises[firstHit].exId),i=R.exercises.indexOf(y);if(i>0){R.exercises.splice(i,1);delete y.ss;R.exercises.unshift(y);ssClean(R.exercises)}});
@@ -8638,11 +8658,11 @@ function enhanceRoutine(src,a){
     if(week<target[0]){
       let need=perWant-now;const used=[];
       for(const slot of M.slots){if(need<=0)break;const id=pick(slot,used);if(!id)continue;used.push(id);
-        const kind=SLOT_KIND[slot]||'c',[s2,r2,rest2]=sch('muscle',kind),n=Math.min(s2,Math.max(2,need));need-=n;
+        const kind=SLOT_KIND[slot]||'c',[s2,r2,rest2]=sch('muscle',kind),n=Math.max(3,Math.min(s2,need));need-=n;
         add('more',`Add ${enName(id)}, ${n}×${r2}`,`Your ${mn} gets ${now} hard set${now===1?'':'s'} here, or ${week} a week doing this routine ${freqTxt}. Muscles grow best with about ${target[0]} to ${target[1]} hard sets a week for ${lvlName}. This gets you closer.`,R=>R.exercises.push(enNewEx(id,n,r2,rest2)))}
       chk('more',`Your ${mn} needs more sets`,`${week} hard sets a week. The sweet spot for growing it is ${target[0]} to ${target[1]}. Below that, it gets enough work to maintain, but not much to grow.`);
     }else if(week>target[1]+2){
-      add('less',`Trim your ${mn} to about ${perMax} sets`,`${now} sets in one workout, or ${week} a week, is past the point where more sets help. Extra sets mostly add fatigue, and the quality of your last sets drops. Spread the rest across another day instead.`,R=>{let over=enGroupSets(R,a.muscle)-perMax;for(let i=R.exercises.length-1;i>=0&&over>0;i--){const x=R.exercises[i];if(!enHits(x.exId,a.muscle)||enKind(x.exId)==='m')continue;while(enWork(x).length>2&&over>0){x.sets.splice(x.sets.map(s=>s.kind).lastIndexOf('n'),1);over--}}});
+      add('less',`Trim your ${mn} to about ${perMax} sets`,`${now} sets in one workout, or ${week} a week, is past the point where more sets help. Extra sets mostly add fatigue, and the quality of your last sets drops. Spread the rest across another day instead.`,R=>{let over=enGroupSets(R,a.muscle)-perMax;for(let i=R.exercises.length-1;i>=0&&over>0;i--){const x=R.exercises[i];if(!enHits(x.exId,a.muscle)||enKind(x.exId)==='m')continue;while(enWork(x).length>3&&over>0){x.sets.splice(x.sets.map(s=>s.kind).lastIndexOf('n'),1);over--}}});
       chk('less',`Your ${mn} gets more sets than it can use`,`${week} hard sets a week. For ${lvlName}, ${target[0]} to ${target[1]} builds muscle. Past that, extra sets add soreness more than growth.`);
     }else chk('good',`Your ${mn} gets the right amount of work`,`${week} hard sets a week, right in the ${target[0]} to ${target[1]} range that builds muscle for ${lvlName}.`);
     const hits=x=>enHits(x.exId,a.muscle);
@@ -8701,7 +8721,7 @@ function enhanceRoutine(src,a){
     const power=sp.power.flat().filter(id=>EXMAP[id]);
     if(!R0.exercises.some(x=>power.includes(x.exId))){
       const id=power.find(id=>!has(id)&&!lim.avoid.has(id)&&equipOK(id,equip,false));
-      if(id){added.push(id);const t=enTimed(id);add('more',`Start with ${enName(id)}, ${lvl==='new'?2:3}×${t?'30s':/clean|snatch/.test(id)?3:5}`,`Explosive work first, while you’re fresh, builds the speed and power ${sp.name.toLowerCase()} needs. Move fast and stop the set before you slow down.`,R=>R.exercises.unshift(enNewEx(id,lvl==='new'?2:3,t?30:/clean|snatch/.test(id)?3:5,90,'Explosive. Move fast.')))}
+      if(id){added.push(id);const t=enTimed(id);add('more',`Start with ${enName(id)}, 3×${t?'30s':/clean|snatch/.test(id)?3:5}`,`Explosive work first, while you’re fresh, builds the speed and power ${sp.name.toLowerCase()} needs. Move fast and stop the set before you slow down.`,R=>R.exercises.unshift(enNewEx(id,3,t?30:/clean|snatch/.test(id)?3:5,90,'Explosive. Move fast.')))}
       chk('more',`No explosive work for ${sp.name.toLowerCase()}`,'Strength helps, but sport also needs speed. One explosive exercise at the start of each workout covers it.');
     }else chk('good',`Explosive work for ${sp.name.toLowerCase()}`,'You already have power work in here. Keep it first.');
     if(sp.inSeason&&total>lo){
@@ -8711,10 +8731,19 @@ function enhanceRoutine(src,a){
 
   // 10. Total sets for your level.
   if(total>cap){const over=total-cap;
-    add('less',`Trim ${over} set${over>1?'s':''} from the smaller exercises`,`${total} hard sets is a lot for one workout for ${lvlName}. Past about ${cap}, extra sets add fatigue more than results, and the sets that matter most get worse.`,R=>{let left=over;for(let i=R.exercises.length-1;i>=0&&left>0;i--){const x=R.exercises[i];if(!['i','k'].includes(enKind(x.exId)))continue;while(enWork(x).length>2&&left>0){x.sets.splice(x.sets.map(s=>s.kind).lastIndexOf('n'),1);left--}}});
+    add('less',`Trim ${over} set${over>1?'s':''} from the smaller exercises`,`${total} hard sets is a lot for one workout for ${lvlName}. Past about ${cap}, extra sets add fatigue more than results, and the sets that matter most get worse.`,R=>{let left=over;for(let i=R.exercises.length-1;i>=0&&left>0;i--){const x=R.exercises[i];if(!['i','k'].includes(enKind(x.exId)))continue;while(enWork(x).length>3&&left>0){x.sets.splice(x.sets.map(s=>s.kind).lastIndexOf('n'),1);left--}}
+      // Still over? Drop whole small exercises rather than leave anything with 2 sets.
+      for(let i=R.exercises.length-1;i>=0&&left>0&&R.exercises.length>3;i--){const x=R.exercises[i];if(!['i','k'].includes(enKind(x.exId)))continue;left-=enWork(x).length;R.exercises.splice(i,1)}});
     chk('less','Too many sets for one workout',`${total} hard sets. For ${lvlName}, about ${lo} to ${cap} gets results without leaving you wrecked.`);
   }else if(total<lo&&!S.some(s=>s.tag==='more'))chk('more','Room for more work',`${total} hard sets. For ${lvlName}, about ${lo} to ${cap} a workout builds more strength and muscle. Add a set to your main exercises, or one more exercise.`);
   else if(total>=lo)chk('good','Total sets for your level',`${total} hard sets, within the ${lo} to ${cap} that works well for ${lvlName}.`);
+
+  // 11a. Anything with fewer than 3 working sets.
+  const thin=R0.exercises.filter(x=>{const k=enKind(x.exId);return k!=='x'&&!enTimed(x.exId)&&enWork(x).length>0&&enWork(x).length<3&&!lim.add.some(it=>it.id===x.exId)});
+  if(thin.length){
+    add('more',`Bring ${thin.length>2?`${thin.length} exercises`:thin.map(x=>enName(cur(x.exId))).join(' and ')} up to 3 sets`,`${thin.map(x=>`${enName(cur(x.exId))} has ${enWork(x).length}`).join(', ')}. One or two sets mostly warms a muscle up. Three or more working sets is where most of the strength and muscle comes from.`,
+      R=>thin.forEach(t=>{const y=enFind(R,t.exId);if(!y)return;const w=enWork(y),last=w[w.length-1];while(enWork(y).length<3)y.sets.push(Object.assign({},last))}));
+  }
 
   // 11. Warm-ups on the first big lift.
   const firstBig=R0.exercises.find(x=>enKind(x.exId)==='m'&&!enTimed(x.exId));
@@ -8732,15 +8761,20 @@ function enhanceRoutine(src,a){
   const timeFit=R=>{let guard=60;
     while(enMinutes(R)>mins*1.05&&guard--){
       let done=false;
-      for(const kinds of [['k','i'],['c'],['m']]){for(let i=R.exercises.length-1;i>=0&&!done;i--){const x=R.exercises[i];if(!kinds.includes(enKind(x.exId)))continue;if(enWork(x).length>(kinds[0]==='m'?3:2)){x.sets.splice(x.sets.map(s=>s.kind).lastIndexOf('n'),1);done=true}}if(done)break}
+      // 1. Cut sets above 3, smallest exercises first. Nothing goes below 3 working sets.
+      for(const kinds of [['k','i'],['c'],['m']]){for(let i=R.exercises.length-1;i>=0&&!done;i--){const x=R.exercises[i];if(!kinds.includes(enKind(x.exId))||enTimed(x.exId))continue;if(enWork(x).length>3){x.sets.splice(x.sets.map(s=>s.kind).lastIndexOf('n'),1);done=true}}if(done)break}
       if(done)continue;
+      // 2. Shorter rest on the smaller exercises.
       const x=R.exercises.find(x=>enKind(x.exId)!=='m'&&enRest(x)>60);if(x){x.rest=60;continue}
-      const i=R.exercises.map(x=>enKind(x.exId)).lastIndexOf('i');if(i>=0&&R.exercises.length>3){R.exercises.splice(i,1);continue}
+      // 3. Drop a whole small exercise (core or isolation, then other accessories). Main lifts stay.
+      const kinds=R.exercises.map(x=>enKind(x.exId));
+      let i=Math.max(kinds.lastIndexOf('k'),kinds.lastIndexOf('i'));if(i<0)i=kinds.lastIndexOf('c');
+      if(i>=0&&R.exercises.filter(x=>enKind(x.exId)!=='x').length>2){R.exercises.splice(i,1);continue}
       break;
     }};
   const minsAfter=enMinutes(enApply(src,S));
   if(minsNow>mins*1.1||minsAfter>mins*1.1){
-    add('less',`Trim it to fit ${mins} minutes`,`${minsNow>mins*1.1?`As it is, this takes about ${minsNow} minutes`:`With the other changes, this takes about ${minsAfter} minutes`}, and you have about ${mins}. We cut sets from the smaller exercises first and shorten their rest, so your main lifts stay the same.`,timeFit);
+    add('less',`Trim it to fit ${mins} minutes`,`${minsNow>mins*1.1?`As it is, this takes about ${minsNow} minutes`:`With the other changes, this takes about ${minsAfter} minutes`}, and you have about ${mins}. We cut extra sets above 3, shorten rest on the smaller exercises, and then drop the smallest exercises if needed. Your main lifts stay, and nothing goes below 3 working sets, since 2 sets isn’t enough to make much progress.`,timeFit);
     if(minsNow>mins*1.1)chk('less','Longer than your time',`About ${minsNow} minutes now, and you have ${mins}. When workouts run long, people skip the end, which is often the accessory work. Better to plan for the time you really have.`);
     else chk('info','The changes add some time',`About ${minsNow} minutes now. With the other changes it would be about ${minsAfter}, so we trim the smaller exercises to fit your ${mins}.`);
   }else if(minsNow<mins*.6&&total<cap)chk('more','You have time for more',`About ${minsNow} minutes, and you have ${mins}. That’s room for another exercise or a few more sets on your main lifts.`);
@@ -8749,7 +8783,7 @@ function enhanceRoutine(src,a){
   return{S,C,groups:groupRows,target,total,minsNow,freq};
 }
 function enApply(src,S){const R=clone(src);S.filter(s=>s.on).forEach(s=>{try{s.apply(R)}catch(e){}});R.exercises.forEach(x=>delete x.was);ssClean(R.exercises);return R}
-function enSummary(x){const w=enWork(x),f=w[0]||{};if(!w.length)return'';if(enTimed(x.exId))return`${w.length}×${f.t?clock(f.t):'—'}`;return`${w.length}×${f.r??'—'}${f.w?` @ ${dispW(f.w)} ${u()}`:''}${x.sets.some(s=>s.kind==='w')?' + warm-up':''}`}
+function enSummary(x){const w=enWork(x),f=w[0]||{};if(!w.length)return'';if(enTimed(x.exId))return`${w.length}×${f.t?clock(f.t):'—'}${isEach(x)?' each':''}`;return`${w.length}×${f.r??'—'}${isEach(x)?' each':''}${f.w?` @ ${dispW(f.w)} ${u()}`:''}${x.sets.some(s=>s.kind==='w')?' + warm-up':''}`}
 
 // Short names people use for the big lifts.
 const EN_ALIAS={squat:'back-squat-barbell','back squat':'back-squat-barbell',deadlift:'deadlift-barbell',bench:'bench-press-barbell','bench press':'bench-press-barbell','flat bench':'bench-press-barbell',
@@ -8817,6 +8851,7 @@ function enhanceWeek(list,a){
     const L=PLAN_LIFTS[a.lift],match=EN_LIFT_RX[a.lift],ln=L.name.toLowerCase();
     const withL=idx.filter(i=>list[i].exercises.some(x=>match(x.exId)));
     withL.forEach((i,k)=>wks[i].role=k===0?'heavy':k===1?'volume':'keep');
+    const yours=a.liftEx||(withL.length?list[withL[0]].exercises.find(x=>match(x.exId)).exId:null);
     const active=()=>idx.filter(i=>['heavy','volume','addHeavy','addVolume'].includes(wks[i].role));
     const liftDays=()=>active().reduce((t,i)=>t+mult[i],0),nL=withL.reduce((t,i)=>t+mult[i],0);
     const fit=idx.filter(i=>!withL.includes(i)&&L.days.includes(types[i]));
@@ -8841,7 +8876,7 @@ function enhanceWeek(list,a){
     const M=PLAN_MUSCLES[a.muscle],mn=M.name.toLowerCase(),W=weekSets(a.muscle),d=weekDays(a.muscle),target=enTgt(target0,a.muscle);
     let fit=idx.filter(i=>M.days.includes(types[i]));if(!fit.length)fit=idx.slice();
     fit.forEach(i=>Object.assign(wks[i],{fit:true,week:W,need:0}));
-    if(W<target[0]){const need=Math.round((target[0]+target[1])/2)-W,per=Math.max(2,Math.ceil(need/fit.length));
+    if(W<target[0]){const need=Math.round((target[0]+target[1])/2)-W,per=Math.max(3,Math.ceil(need/fit.length));
       fit.forEach(i=>wks[i].need=per);
       chk('more',`Your ${mn} needs more sets`,`${W} hard sets a week across ${d} day${d===1?'':'s'}. For ${lvlName}, ${target[0]} to ${target[1]} a week is where it grows. We spread about ${need} more across ${dayNames(fit)}.`)}
     else if(W>target[1]+2){const over=W-target[1];let left=over;
@@ -8887,7 +8922,7 @@ function enhanceWeek(list,a){
     if(repeats.length)chk('info','Same muscles back to back in your order',`${repeats.map(i=>`${list[i-1].name} and ${list[i].name}`).join(', ')} come one after the other and train the same muscles. If you do them on back-to-back days, put a different day between them so those muscles can recover.`);
   }
 
-  const days=list.map((r,i)=>{const res=enhanceRoutine(r,Object.assign({},a,{freq:1,wk:wks[i]}));res.S.forEach(s=>s.id=`d${i}${s.id}`);return{r,type:types[i],role:wks[i].role,res,mult:mult[i],when:cal?a.pos[i].map(p=>DOW_SHORT[WEEK_ORDER[p]]).join(', '):String(i+1)}});
+  const days=list.map((r,i)=>{const res=enhanceRoutine(r,Object.assign({},a,{freq:1,wk:wks[i]},a.goal==='lift'&&a.lift&&EN_LIFT_RX[a.lift]?{liftEx:a.liftEx||list.flatMap(x=>x.exercises).map(x=>x.exId).find(EN_LIFT_RX[a.lift])||null}:{}));res.S.forEach(s=>s.id=`d${i}${s.id}`);return{r,type:types[i],role:wks[i].role,res,mult:mult[i],when:cal?a.pos[i].map(p=>DOW_SHORT[WEEK_ORDER[p]]).join(', '):String(i+1)}});
   const focus=goal==='muscle'?[a.muscle]:goal==='size'?EN_GROUPS.map(g=>g[0]).filter(g=>!['glutes','core'].includes(g)):goal==='lift'?[EN_LIFT_GROUP[a.lift]]:[];
   const groups=EN_GROUPS.map(([g,label])=>({g,label,week:weekSets(g),days:weekDays(g),focus:focus.includes(g)})).filter(r=>r.week>0||r.focus);
   return{days,C,groups,target};
@@ -8932,14 +8967,19 @@ function openEnhancer(routineId){
   }
   function form(){
     const list=srcs(),wkMode=list.length>1;
-    if(st.goal==='lift'&&st.lift!=='pullup'&&!st.bestW){const L=PLAN_LIFTS[st.lift],b=L?prBestFor((PLAN_SLOTS[L.slot]||[])[0]):null;if(b&&b.r&&b.r<=12){st.bestW=String(dispW(b.w));st.bestR=String(b.r)}}
+    // The version of the lift in these routines (dumbbell bench, say). Your best set comes from that exercise.
+    st.liftEx=null;
+    if(st.goal==='lift'&&PLAN_LIFTS[st.lift]){const m=EN_LIFT_RX[st.lift],L=PLAN_LIFTS[st.lift];st.liftEx=list.flatMap(r=>r.exercises).map(x=>x.exId).find(id=>m(id))||(PLAN_SLOTS[L.slot]||[])[0]||null}
+    if(st.bestFor!==st.liftEx){st.bestW='';st.bestR='';st.target='';st.bestFor=st.liftEx}
+    if(st.goal==='lift'&&st.lift!=='pullup'&&!st.bestW&&st.liftEx){const b=prBestFor(st.liftEx);if(b&&b.r&&b.r<=12){st.bestW=String(dispW(b.w));st.bestR=String(b.r)}}
+    const perDb=st.liftEx&&(EXMAP[st.liftEx]||{}).equip==='Dumbbell';
     box.innerHTML=`<div class="card en-pick"><span class="eyebrow">${wkMode?`Your week · ${list.length} routines`:'Routine'}</span><b>${esc(wkMode?list.map((r,i)=>st.pos&&st.pos[i]?`${st.pos[i].map(p=>DOW_SHORT[WEEK_ORDER[p]]).join('/')} ${r.name}`:`${i+1}. ${r.name}`).join(' · '):list[0].name)}</b><button class="link" data-en="change">Change</button></div>
       ${st.miss.length?`<p class="g-note" style="text-align:left;margin:0">We couldn’t match ${st.miss.map(esc).join(', ')}, so ${st.miss.length>1?'they’re':'it’s'} left out. Add ${st.miss.length>1?'them':'it'} back after saving if you want.</p>`:''}
       ${field('What’s your goal?',chips('goal',EN_GOALS))}
       ${field('Body weight goal (optional)',chips('wgoal',[['none','Not sure'],['lose','Lose weight'],['maintain','Maintain'],['gain','Gain weight']]))}
       ${st.goal==='lift'?`${field('Which lift?',chips('lift',Object.entries(PLAN_LIFTS).map(([k,v])=>[k,v.name])))}
-        ${st.lift==='pullup'?'':field('Your best recent set (optional)',`<div class="pb-best"><input class="input" data-in="bestW" inputmode="decimal" placeholder="Weight" value="${esc(st.bestW)}"><span>${u()} ×</span><input class="input" data-in="bestR" inputmode="numeric" placeholder="Reps" value="${esc(st.bestR)}"></div>`,'We’ll use this to suggest your working weight.')}
-        ${st.lift==='pullup'?'':field('Goal weight (optional)',`<div class="pb-best"><input class="input" data-in="target" inputmode="decimal" placeholder="e.g. ${u()==='lb'?'275':'125'}" value="${esc(st.target)}"><span>${u()}</span></div>`,'Add your best set above and we’ll tell you how long it realistically takes.')}`:''}
+        ${st.lift==='pullup'?'':field(`Your best recent set on ${esc(enName(st.liftEx||''))} (optional)`,`<div class="pb-best"><input class="input" data-in="bestW" inputmode="decimal" placeholder="Weight" value="${esc(st.bestW)}"><span>${u()}${perDb?' each':''} ×</span><input class="input" data-in="bestR" inputmode="numeric" placeholder="Reps" value="${esc(st.bestR)}"></div>`,perDb?'Weight per dumbbell. We’ll use it to suggest your working weight.':'We’ll use this to suggest your working weight.')}
+        ${st.lift==='pullup'?'':field('Goal weight (optional)',`<div class="pb-best"><input class="input" data-in="target" inputmode="decimal" placeholder="e.g. ${perDb?(u()==='lb'?'90':'40'):(u()==='lb'?'275':'125')}" value="${esc(st.target)}"><span>${u()}${perDb?' each':''}</span></div>`,'Add your best set above and we’ll tell you how long it realistically takes.')}`:''}
       ${st.goal==='muscle'?field('Which muscle?',chips('muscle',Object.entries(PLAN_MUSCLES).map(([k,v])=>[k,v.name]))):''}
       ${field('How long have you been lifting?',chips('level',LVL_OPTS.map(([v,,s])=>[v,s])))}
       ${field('Days you lift per week',chips('days',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']]))}
@@ -8965,7 +9005,7 @@ function openEnhancer(routineId){
       ${groups.map(g=>{const f=g.focus,t=target,now=g.week,aft=after?after[g.g]:null,v=aft??now;const tg=enTgt(t,g.g),st2=!f?'':v<tg[0]?'low':v>tg[1]?'high':'ok';
         return`<div class="en-g"><span class="en-gl">${esc(g.label)}${f?' <em>focus</em>':g.days?` <em class="d">${g.days}×/wk</em>`:''}</span><div class="en-bar">${f?`<i class="band" style="left:${enPct(tg[0],maxW)}%;width:${enPct(tg[1]-tg[0],maxW)}%"></i>`:''}<i class="fill ${st2}" style="width:${Math.max(2,enPct(v,maxW))}%"></i></div><span class="en-gn">${aft!=null&&aft!==now?`<s>${now}</s> ${aft}`:now}${f?`<small>/${tg[0]}–${tg[1]}</small>`:''}</span></div>`}).join('')}</div>`};
   const goalText=()=>st.goal==='lift'?`Get stronger at ${PLAN_LIFTS[st.lift].name.toLowerCase()}`:st.goal==='muscle'?`Build your ${PLAN_MUSCLES[st.muscle].name.toLowerCase()}`:PLAN_GOALS[st.goal];
-  const answers=()=>Object.assign({},st,{equip:st.equip||null});
+  const answers=()=>Object.assign({},st,{equip:st.equip||null,bestEx:st.liftEx});
   function results(){if(isWeek()){st.W=enhanceWeek(srcs(),answers());st.R=null;drawWeek()}else{st.R=enhanceRoutine(srcs()[0],answers());st.W=null;draw()}}
   function draw(){
     const r=srcs()[0],{S,C,groups,target,total,minsNow,freq}=st.R,R=enApply(r,S),own=ST.routines.some(x=>x.id===r.id);
@@ -9054,20 +9094,20 @@ function openEnhancer(routineId){
 /* ================= share a routine or workout ================= */
 // A branded image (for stories, texts or saving to Photos) or plain text, for any routine or finished workout.
 function liftSetsText(e,showW){
-  const type=exOf(e).type||e.type||'w',sets=(e.sets||[]).filter(s=>s.kind!=='w'),warm=(e.sets||[]).some(s=>s.kind==='w');
+  const type=exOf(e).type||e.type||'w',sets=(e.sets||[]).filter(s=>s.kind!=='w'),warm=(e.sets||[]).some(s=>s.kind==='w'),ea=isEach(e)?' each':'';
   if(!sets.length)return warm?'Warm-up only':'';
   let out;
   if(type==='w'){
     const groups=[];sets.forEach(s=>{const w=showW&&s.w!=null?s.w:null,g=groups[groups.length-1];if(g&&g.w===w)g.r.push(s.r);else groups.push({w,r:[s.r]})});
     out=groups.map(g=>{const ws=g.w!=null?`${dispW(g.w)} ${u()}`:'',rs=g.r.map(r=>r??'—');
-      if(rs.length>1&&rs.every(r=>r===rs[0]))return`${rs.length} × ${rs[0]}${ws?` @ ${ws}`:''}`;
-      return ws?`${ws} × ${rs.join(', ')}`:`${rs.length} sets: ${rs.join(', ')} reps`}).join(' · ');
+      if(rs.length>1&&rs.every(r=>r===rs[0]))return`${rs.length} × ${rs[0]}${ea}${ws?` @ ${ws}`:''}`;
+      return ws?`${ws} × ${rs.join(', ')}${ea}`:`${rs.length} sets: ${rs.join(', ')} reps${ea}`}).join(' · ');
   }else if((type==='b'||type==='a')&&!sets.some(s=>showW&&s.w)){
     const rs=sets.map(s=>s.r??0);
-    out=rs.length>1&&rs.every(r=>r===rs[0])?`${rs.length} × ${rs[0]} reps`:`${rs.join(', ')} reps`;
+    out=rs.length>1&&rs.every(r=>r===rs[0])?`${rs.length} × ${rs[0]} reps${ea}`:`${rs.join(', ')} reps${ea}`;
   }else{
     const strip=s=>showW?s:Object.assign({},s,{w:null});
-    const groups=[];sets.forEach(s=>{const t=setText(type,strip(s)),g=groups[groups.length-1];if(g&&g.t===t)g.n++;else groups.push({t,n:1})});
+    const groups=[];sets.forEach(s=>{const t=setText(type,strip(s),!!ea),g=groups[groups.length-1];if(g&&g.t===t)g.n++;else groups.push({t,n:1})});
     out=groups.map(g=>g.n>1?`${g.n} × ${g.t}`:g.t).join(' · ');
   }
   return out+(warm?' + warm-up':'');
