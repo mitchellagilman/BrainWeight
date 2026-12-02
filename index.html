@@ -986,6 +986,8 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 .en-day .en-c,.en-day .en-s{background:var(--surface-2)}.en-inner{background:var(--surface-2)}
 .en-gl em.d{color:var(--muted)}
 .rt-links{display:flex;gap:18px;flex-wrap:wrap}
+.ls-prev img{width:min(100%,340px)}
+.tstep{display:flex;align-items:center;gap:14px}.tstep .chip{width:52px;height:44px;padding:0;font-size:22px;font-weight:700;justify-content:center}.tstep .chip:disabled{opacity:.35}.tstep b{min-width:88px;text-align:center;font:800 20px var(--mono)}
 .en-r-sel.on{border-color:var(--mind)}.en-ord{flex:0 0 28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:800 14px var(--body-font);color:var(--bg)}
 .en-r-sel.on .en-ord{background:var(--mind);border-color:var(--mind)}.en-r-sel{text-align:left}
 .en-go{display:flex;align-items:center;gap:12px}.en-go .primary{flex:1}
@@ -1034,7 +1036,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='59';
+var APP_VERSION='61';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -1697,7 +1699,7 @@ function routineCard(r){
   const names=r.exercises.map(e=>EXMAP[e.exId]?.name).filter(Boolean);
   return `<div class="card"><div class="row"><h3>${esc(r.name)}</h3><button class="link" data-act="edit-routine" data-id="${r.id}">${r.template?'Customize':'Edit'}</button></div>
   <div class="lines"><span>${esc(names.slice(0,4).join(', '))}${names.length>4?` and ${names.length-4} more`:''}</span></div>
-  <button class="secondary" data-act="start-routine" data-id="${r.id}">Start ${esc(r.name)}</button><div class="rt-links"><button class="link" data-act="enhance" data-id="${r.id}">✨ Improve</button>${r.template?'':`<button class="link" data-act="dup-routine" data-id="${r.id}">⧉ Duplicate</button>`}</div>${LS.get('garminOn',false)&&!r.template?`<button class="link" data-act="garmin-send" data-id="${r.id}" style="align-self:flex-start">⌚ Send to Garmin</button>`:''}</div>`;
+  <button class="secondary" data-act="start-routine" data-id="${r.id}">Start ${esc(r.name)}</button><div class="rt-links"><button class="link" data-act="enhance" data-id="${r.id}">✨ Improve</button>${r.template?'':`<button class="link" data-act="dup-routine" data-id="${r.id}">⧉ Duplicate</button>`}<button class="link" data-act="share-lift" data-k="routine" data-id="${r.id}">↗ Share</button></div>${LS.get('garminOn',false)&&!r.template?`<button class="link" data-act="garmin-send" data-id="${r.id}" style="align-self:flex-start">⌚ Send to Garmin</button>`:''}</div>`;
 }
 function startHTML(){
   const mine=ST.routines.slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -2587,7 +2589,7 @@ function saveFinished(){
       <ul class="rt-list">${rtAsk.lines.slice(0,6).map(l=>`<li>${esc(l)}</li>`).join('')}${rtAsk.lines.length>6?`<li>and ${rtAsk.lines.length-6} more</li>`:''}</ul>
       <div class="rt-btns"><button class="primary" data-act="rt-update" data-id="${esc(rtAsk.r.id)}">Update routine</button><button class="secondary" data-act="rt-keep">Keep it as is</button></div></div>`:''}
     <div id="pushAsk"></div>
-    <button class="${prs.length?'secondary':'primary'}" data-act="share-workout" data-id="${esc(w.id)}">Share to feed</button><button class="secondary" data-close>Done</button>`);
+    <button class="${prs.length?'secondary':'primary'}" data-act="share-workout" data-id="${esc(w.id)}">Share to feed</button><button class="secondary" data-act="share-lift" data-k="workout" data-id="${esc(w.id)}">Share as image or text</button><button class="secondary" data-close>Done</button>`);
   if(rtAsk)RT_PENDING={id:rtAsk.r.id,exercises:rtAsk.exercises};
   maybeAskForPush().then(h=>{const el=document.getElementById('pushAsk');if(el&&h)el.innerHTML=h});
 }
@@ -2648,7 +2650,7 @@ function openHistory(id){
     ${w.fromPlan?'<p class="muted" style="font-size:13px;margin:0">These sets were copied from your routine. If you changed anything on your watch, edit them here.</p>':''}
     ${w.prs?.length?`<div class="card"><span class="eyebrow">Personal records</span><div class="lines">${w.prs.map(p=>`<span style="color:var(--fg)">${esc(p)}</span>`).join('')}</div><button class="secondary" data-act="pr-share-w" data-id="${esc(w.id)}">Share your PR</button></div>`:''}
     ${w.exercises.map(e=>`<div class="card"><h3>${esc(exOf(e).name)}</h3>${e.note?`<p class="muted" style="font-size:14px">${esc(e.note)}</p>`:''}<div class="lines">${e.sets.map((s,j)=>`<span class="mono" style="color:var(--fg)">${setLabel(e.sets,j)} · ${esc(setText(e.type,s))}</span>`).join('')}</div></div>`).join('')}
-    <button class="primary" data-act="share-workout" data-id="${esc(w.id)}">Share to feed</button><button class="secondary" id="hEdit">Edit sets</button><button class="secondary" id="hAgain">Do this workout again</button><button class="secondary" id="hRout">Save as routine</button><button class="secondary danger" id="hDel">Delete workout</button>`);
+    <button class="primary" data-act="share-workout" data-id="${esc(w.id)}">Share to feed</button><button class="secondary" data-act="share-lift" data-k="workout" data-id="${esc(w.id)}">Share as image or text</button><button class="secondary" id="hEdit">Edit sets</button><button class="secondary" id="hAgain">Do this workout again</button><button class="secondary" id="hRout">Save as routine</button><button class="secondary danger" id="hDel">Delete workout</button>`);
   o.querySelector('#hAgain').onclick=()=>{o.close();startWorkout(w)};
   o.querySelector('#hEdit').onclick=()=>{o.close();openRoutineEditor(w,{workout:true})};
   o.querySelector('#hRout').onclick=()=>{o.close();saveRoutineFrom(w)};
@@ -3747,7 +3749,8 @@ function planWeightGoal(p,a){
 function generatePlanInner(a){
   const lim=PLAN_LIM,sp=PLAN_SPORT;
   const equip=a.equip||'gym',exp=a.exp||'mid',days=Math.min(6,Math.max(2,+a.days||3));
-  const per={30:4,45:5,60:6,75:7}[a.time]||5;
+  // About one exercise per 15 minutes, plus two: 30 min → 4, 45 → 5, 60 → 6, 75 → 7.
+  const per=Math.max(3,Math.min(9,Math.round(2+(+a.time||45)/15)));
   const goalKey=a.goal==='lift'?'lift':a.goal==='muscle'?'muscle':a.goal;
   let split=PLAN_SPLITS[days].map(k=>Object.assign({key:k},PLAN_DAYS[k],{slots:PLAN_DAYS[k].slots.slice()}));
   // Pull-ups need a bar. Beginners in a gym and anyone without a gym get a pulldown or row instead,
@@ -3905,6 +3908,12 @@ function generatePlanInner(a){
 }
 
 /* ---------- plan UI ---------- */
+// Workout length picker: − 50 min + in 5-minute steps. Uses data-k="time" / data-v like a chip row,
+// so any form that handles chips handles it too.
+function timeStepHTML(val,min,max,key){
+  key=key||'time';const v=Math.min(max,Math.max(min,Math.round((+val||45)/5)*5));
+  return`<div class="tstep" data-k="${key}"><button class="chip" data-v="${v-5}" ${v<=min?'disabled':''} aria-label="5 minutes less">−</button><b aria-live="polite">${v}${v>=max?'+':''} min</b><button class="chip" data-v="${v+5}" ${v>=max?'disabled':''} aria-label="5 minutes more">+</button></div>`;
+}
 const PLAN_DEF={goal:'lift',lift:'bench',muscle:'chest',exp:'mid',days:4,time:60,equip:'gym',bestW:'',bestR:'',target:'',targetBy:0,limits:[],sport:'none',season:'off',wgoal:'none'};
 const myPlan=()=>ST.settings.plan||null;
 function planNextIndex(p){
@@ -3956,7 +3965,7 @@ function openPlanBuilder(prefill){
       ${a.goal==='muscle'?`<div class="field"><label>Which muscle?</label>${chips('muscle',[['chest','Chest'],['back','Back'],['shoulders','Shoulders'],['arms','Arms'],['legs','Legs'],['glutes','Glutes'],['core','Core']])}</div>`:''}
       ${isMoveGoal(a.goal)?`<div class="field"><label>${a.goal==='cardio'?'How fit are you right now?':'How flexible are you right now?'}</label>${chips('exp',a.goal==='cardio'?[['new','Just starting'],['mid','Pretty active'],['adv','Very fit']]:[['new','Pretty tight'],['mid','About average'],['adv','Already flexible']])}</div>`:`<div class="field"><label>How long have you been lifting?</label>${chips('exp',[['new','Under 6 months'],['mid','6 months to 2 years'],['adv','2+ years']])}</div>`}
       <div class="field"><label>Days per week</label>${chips('days',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']])}</div>
-      <div class="field"><label>Time per workout</label>${chips('time',isMoveGoal(a.goal)?[[15,'15 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'60 min']]:[[30,'30 min'],[45,'45 min'],[60,'60 min'],[75,'75+ min']])}</div>
+      <div class="field"><label>Time per workout</label>${isMoveGoal(a.goal)?timeStepHTML(a.time,10,90):timeStepHTML(a.time,15,120)}</div>
       ${a.goal==='mobility'?'':`<div class="field"><label>Equipment</label>${chips('equip',[['gym','Full gym'],['mine','My equipment'],['db','Dumbbells'],['bw','No equipment']])}
         ${a.equip==='mine'?`<div class="card kit-sum"><span>${esc(kitSummary())}</span><button class="link" id="pbKit">${kitEmpty()?'Add your equipment':'Edit'}</button></div>`:''}</div>
       `}${isMoveGoal(a.goal)?'':`<div class="field"><label>Training for a sport? (optional)</label>${chips('sport',[['none','No sport'],...SPORT_ORDER.map(k=>[k,PLAN_SPORTS[k].name])])}
@@ -6544,6 +6553,7 @@ document.addEventListener('click',e=>{
     case'plan-start':planStart(+b.dataset.i);break;
     case'plan-next':{const p=myPlan();if(p)openPlanBuilder(nextBlockAnswers(p));break}
     case'enhance':openEnhancer(b.dataset.id||null);break;
+    case'share-lift':{const k=b.dataset.k,it=k==='workout'?ST.workouts.find(x=>x.id===b.dataset.id):(ST.routines.find(x=>x.id===b.dataset.id)||TEMPLATES.find(x=>x.id===b.dataset.id));if(it)openLiftShare(it,k);break}
     case'dup-routine':{const r=ST.routines.find(x=>x.id===b.dataset.id);if(!r||!canAddRoutine())break;
       const base=r.name.replace(/ \(copy( \d+)?\)$/,''),taken=new Set(ST.routines.map(x=>x.name));let name=`${base} (copy)`,k=2;while(taken.has(name))name=`${base} (copy ${k++})`;
       const c=Object.assign(clone(r),{id:'r-'+newId(),name});putItem('routines',c);render();toast(`Duplicated as ${name}`);openRoutineEditor(c);break}
@@ -7407,7 +7417,7 @@ function openQuickWorkout(){
   const draw=()=>{
     box.innerHTML=`<div class="stack">
       <div class="field"><label>What do you want to train?</label>${chips('focus',Object.entries(QUICK_FOCUS).map(([k,v])=>[k,v.n]))}</div>
-      <div class="field"><label>How long?</label>${chips('time',[[30,'30 min'],[45,'45 min'],[60,'60 min']])}</div>
+      <div class="field"><label>How long?</label>${timeStepHTML(a.time,15,120)}</div>
       <div class="field"><label>Equipment</label>${chips('equip',[['mine','My equipment'],['gym','Full gym'],['db','Dumbbells'],['bw','No equipment']])}
         ${a.equip==='mine'?`<div class="card kit-sum"><span>${esc(kitSummary())}</span><div style="display:flex;gap:8px"><button class="link" id="qwKit">${kitEmpty()?'Add your equipment':'Edit'}</button></div></div>`:''}</div>
       <button class="primary" id="qwGo">Build my workout</button></div>`;
@@ -8934,7 +8944,7 @@ function openEnhancer(routineId){
       ${field('How long have you been lifting?',chips('level',LVL_OPTS.map(([v,,s])=>[v,s])))}
       ${field('Days you lift per week',chips('days',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']]))}
       ${wkMode?'':field('How often do you do this routine?',chips('freq',[[1,'Once a week'],[2,'Twice a week'],[3,'3 times a week']]),'We use this to work out your weekly sets for each muscle.')}
-      ${field('Time per workout',chips('time',[[30,'30 min'],[45,'45 min'],[60,'60 min'],[75,'75+ min']]))}
+      ${field('Time per workout',timeStepHTML(st.time,15,120))}
       ${field('Equipment',chips('equip',[['',wkMode?'Whatever these routines use':'Whatever this routine uses'],['gym','Full gym'],['mine','My equipment'],['db','Dumbbells'],['bw','No equipment']])+(st.equip==='mine'?`<div class="card kit-sum"><span>${esc(kitSummary())}</span><button class="link" data-en="kit">${kitEmpty()?'Add your equipment':'Edit'}</button></div>`:''))}
       ${field('Training for a sport? (optional)',chips('sport',[['none','No sport'],...SPORT_ORDER.map(k=>[k,PLAN_SPORTS[k].name])]))}
       ${PLAN_SPORTS[st.sport]?field('Season',chips('season',[['off','Off-season'],['in','In season']])):''}
@@ -9039,6 +9049,132 @@ function openEnhancer(routineId){
   o.addEventListener('change',e=>{const t=e.target.closest('[data-s]');if(!t)return;
     const all=st.W?st.W.days.flatMap(d=>d.res.S):st.R.S;const s=all.find(x=>x.id===t.dataset.s);if(s){s.on=t.checked;redraw()}});
   if(srcs().length)form();else pickRoutine();
+}
+
+/* ================= share a routine or workout ================= */
+// A branded image (for stories, texts or saving to Photos) or plain text, for any routine or finished workout.
+function liftSetsText(e,showW){
+  const type=exOf(e).type||e.type||'w',sets=(e.sets||[]).filter(s=>s.kind!=='w'),warm=(e.sets||[]).some(s=>s.kind==='w');
+  if(!sets.length)return warm?'Warm-up only':'';
+  let out;
+  if(type==='w'){
+    const groups=[];sets.forEach(s=>{const w=showW&&s.w!=null?s.w:null,g=groups[groups.length-1];if(g&&g.w===w)g.r.push(s.r);else groups.push({w,r:[s.r]})});
+    out=groups.map(g=>{const ws=g.w!=null?`${dispW(g.w)} ${u()}`:'',rs=g.r.map(r=>r??'—');
+      if(rs.length>1&&rs.every(r=>r===rs[0]))return`${rs.length} × ${rs[0]}${ws?` @ ${ws}`:''}`;
+      return ws?`${ws} × ${rs.join(', ')}`:`${rs.length} sets: ${rs.join(', ')} reps`}).join(' · ');
+  }else if((type==='b'||type==='a')&&!sets.some(s=>showW&&s.w)){
+    const rs=sets.map(s=>s.r??0);
+    out=rs.length>1&&rs.every(r=>r===rs[0])?`${rs.length} × ${rs[0]} reps`:`${rs.join(', ')} reps`;
+  }else{
+    const strip=s=>showW?s:Object.assign({},s,{w:null});
+    const groups=[];sets.forEach(s=>{const t=setText(type,strip(s)),g=groups[groups.length-1];if(g&&g.t===t)g.n++;else groups.push({t,n:1})});
+    out=groups.map(g=>g.n>1?`${g.n} × ${g.t}`:g.t).join(' · ');
+  }
+  return out+(warm?' + warm-up':'');
+}
+function liftShareInfo(item,kind){
+  const ex=(item.exercises||[]).filter(e=>(e.sets||[]).length);
+  const sets=ex.reduce((t,e)=>t+e.sets.filter(s=>s.kind!=='w').length,0);
+  const stats=[`${ex.length} exercise${ex.length===1?'':'s'}`,`${sets} set${sets===1?'':'s'}`];
+  if(kind==='workout'){if(item.end&&item.start)stats.push(clock((item.end-item.start)/1000));const v=volOf(item);if(v)stats.push(fmtVol(v));if(item.prs&&item.prs.length)stats.push(`${item.prs.length} PR${item.prs.length>1?'s':''}`)}
+  else{try{stats.push(`~${enMinutes(item)} min`)}catch(e){}}
+  const when=kind==='workout'?new Date(item.start).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'';
+  return{ex,stats,when,label:kind==='workout'?`WORKOUT${when?' · '+when.toUpperCase():''}`:'ROUTINE'};
+}
+function liftShareText(item,kind,showW){
+  const I=liftShareInfo(item,kind);
+  return[`${item.name}${kind==='workout'&&I.when?` (${I.when})`:''}`,I.stats.join(' · '),'',
+    ...I.ex.map((e,i)=>`${i+1}. ${exOf(e).name}${liftSetsText(e,showW)?` — ${liftSetsText(e,showW)}`:''}`),
+    '',kind==='workout'?'Logged with Brainweight · brainweight.fit':'Made with Brainweight · brainweight.fit'].join('\n');
+}
+async function drawLiftCard(item,kind,showW){
+  try{await document.fonts.ready}catch(e){}
+  const I=liftShareInfo(item,kind),W=1080,PAD=84,MAXROWS=12;
+  const rows=I.ex.slice(0,MAXROWS),more=I.ex.length-rows.length;
+  const c=document.createElement('canvas'),g=c.getContext('2d');
+  const HEAD='Unbounded, Montserrat, sans-serif',BODY='Manrope, sans-serif',MONO='"JetBrains Mono", monospace';
+  const wrap=(text,max,font,lines)=>{g.font=font;const words=String(text).split(' ');const out=[];let cur='';
+    words.forEach(w=>{const t=cur?cur+' '+w:w;if(g.measureText(t).width>max&&cur){out.push(cur);cur=w}else cur=t});if(cur)out.push(cur);
+    if(out.length>lines){out.length=lines;let l=out[lines-1];while(g.measureText(l+'…').width>max&&l.length>1)l=l.slice(0,-1);out[lines-1]=l+'…'}return out};
+  // Measure first so the card grows with the list.
+  const titleFont=`700 ${item.name.length>22?70:84}px ${HEAD}`,titleLines=wrap(item.name,W-PAD*2,titleFont,2);
+  const nameFont=`700 42px ${BODY}`,setFont=`500 32px ${MONO}`,nameMax=W-PAD*2-96;
+  const laid=rows.map(e=>({name:wrap(exOf(e).name,nameMax,nameFont,2),sets:wrap(liftSetsText(e,showW),nameMax,setFont,2)}));
+  const rowH=l=>l.name.length*52+l.sets.length*42+44;
+  const top=470+titleLines.length*96;
+  const listH=laid.reduce((t,l)=>t+rowH(l),0)+(more?70:0);
+  const H=Math.max(1350,top+listH+300);
+  c.width=W;c.height=H;
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#071019');bg.addColorStop(1,'#04060A');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const glow=(x,y,r,col)=>{const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,col);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H)};
+  glow(940,160,700,'rgba(52,227,200,.20)');glow(80,H-120,800,'rgba(47,134,255,.18)');
+  g.strokeStyle='rgba(255,255,255,.045)';g.lineWidth=2;for(let y=0;y<H;y+=96){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  // Brand row: logo + BRAINWEIGHT wordmark.
+  g.textAlign='left';g.textBaseline='alphabetic';
+  let lx=PAD;
+  try{const src=logoURL();if(src){const im=await loadImg(src),lw=128,lh=lw*im.height/im.width;g.drawImage(im,PAD,128-lh/2,lw,lh);lx=PAD+lw+22}}catch(e){}
+  g.font=`700 44px ${HEAD}`;g.fillStyle='#EEF3F8';g.fillText('BRAIN',lx,145);const bw=g.measureText('BRAIN').width;
+  g.font=`300 44px ${HEAD}`;g.fillStyle='#BFD3E6';g.fillText('WEIGHT',lx+bw,145);
+  // Label, title, stats.
+  g.fillStyle='#34E3C8';g.font=`700 34px ${MONO}`;g.fillText(I.label,PAD,330);
+  g.fillStyle='#EEF3F8';g.font=titleFont;titleLines.forEach((l,i)=>g.fillText(l,PAD,420+i*96));
+  let y=top-24;
+  g.font=`600 30px ${BODY}`;let sx=PAD;
+  I.stats.forEach(s=>{const tw=g.measureText(s).width+44;if(sx+tw>W-PAD){sx=PAD;y+=64}
+    g.fillStyle='rgba(52,227,200,.12)';g.beginPath();g.roundRect(sx,y-40,tw,56,28);g.fill();g.fillStyle='#34E3C8';g.fillText(s,sx+22,y-2);sx+=tw+14});
+  y+=80;
+  // Exercise list.
+  laid.forEach((l,i)=>{
+    g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=2;g.beginPath();g.moveTo(PAD,y);g.lineTo(W-PAD,y);g.stroke();
+    const cy=y+50;
+    g.fillStyle='rgba(47,134,255,.18)';g.beginPath();g.arc(PAD+30,cy-12,30,0,Math.PI*2);g.fill();
+    g.fillStyle='#8FC2FF';g.font=`800 30px ${BODY}`;g.textAlign='center';g.fillText(String(i+1),PAD+30,cy-1);g.textAlign='left';
+    g.fillStyle='#EEF3F8';g.font=nameFont;l.name.forEach((t,k)=>g.fillText(t,PAD+96,cy+k*52));
+    g.fillStyle='#9AA8B8';g.font=setFont;l.sets.forEach((t,k)=>g.fillText(t,PAD+96,cy+l.name.length*52-6+k*42));
+    y+=rowH(l);
+  });
+  if(more){g.fillStyle='#8693A4';g.font=`600 32px ${BODY}`;g.fillText(`+ ${more} more exercise${more>1?'s':''}`,PAD+96,y+46);y+=70}
+  // Footer.
+  const fy=H-150;
+  g.strokeStyle='rgba(255,255,255,.10)';g.beginPath();g.moveTo(PAD,fy-60);g.lineTo(W-PAD,fy-60);g.stroke();
+  const who=ME.profile&&ME.profile.username?`@${ME.profile.username}`:'';
+  g.fillStyle='#EEF3F8';g.font=`600 34px ${BODY}`;if(who)g.fillText(who,PAD,fy);
+  g.textAlign='right';g.fillStyle='rgba(52,227,200,.95)';g.font=`700 34px ${MONO}`;g.fillText('brainweight.fit',W-PAD,fy);
+  g.textAlign='left';g.fillStyle='#8693A4';g.font=`500 28px ${BODY}`;g.fillText('Lift heavy. Train your brain between sets.',PAD,fy+56);
+  return c;
+}
+async function openLiftShare(item,kind){
+  if(!item)return;
+  let showW=LS.get('shareW',true),blob=null,busy=0;
+  const fname=()=>`brainweight-${slug(item.name)||kind}.png`;
+  const o=sheet(`<div class="sheet-h"><h2>Share ${kind==='workout'?'workout':'routine'}</h2><button class="link" data-close>Close</button></div>
+    <div class="chips"><button class="chip" id="lsW" aria-pressed="${showW}">Show weights</button></div>
+    <div class="pr-prev ls-prev"><div class="spinner"></div></div>
+    <p class="muted" style="font-size:13px;margin:0;text-align:center" id="lsHint">Share it as an image or as text.</p>
+    <button class="primary" id="lsImg">Share image</button>
+    <div class="row" style="gap:10px"><button class="secondary" id="lsSave" style="flex:1">Save image</button><button class="secondary" id="lsText" style="flex:1">Share as text</button></div>
+    <button class="link" id="lsCopy" style="align-self:center">Copy text</button>`,{full:true});
+  o.querySelector('.sheet').style.overflowY='auto';
+  const prev=o.querySelector('.ls-prev'),hint=o.querySelector('#lsHint');
+  const draw=async()=>{const k=++busy;prev.innerHTML='<div class="spinner"></div>';blob=null;
+    const c=await drawLiftCard(item,kind,showW);const b=await new Promise(r=>c.toBlob(r,'image/png'));if(k!==busy)return;
+    blob=b;prev.innerHTML=`<img src="${URL.createObjectURL(b)}" alt="${esc(item.name)} ${kind} card">`};
+  const file=()=>new File([blob],fname(),{type:'image/png'});
+  const text=()=>liftShareText(item,kind,showW);
+  o.querySelector('#lsW').onclick=e=>{showW=!showW;LS.set('shareW',showW);e.currentTarget.setAttribute('aria-pressed',showW);draw()};
+  o.querySelector('#lsImg').onclick=async()=>{if(!blob)return;
+    try{if(navigator.canShare&&navigator.canShare({files:[file()]})){await navigator.share({files:[file()]});return}}catch(e){if(e&&e.name==='AbortError')return}
+    hint.textContent='Press and hold the image to save or share it.'};
+  o.querySelector('#lsSave').onclick=async()=>{if(!blob)return;
+    // iPhone: the share sheet's "Save Image" puts it in Photos. Elsewhere, download the file.
+    const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(ios){try{if(navigator.canShare&&navigator.canShare({files:[file()]})){hint.textContent='Tap “Save Image” to add it to Photos.';await navigator.share({files:[file()]});return}}catch(e){if(e&&e.name==='AbortError')return}
+      hint.textContent='Press and hold the image, then tap “Save to Photos”.';return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname();document.body.appendChild(a);a.click();a.remove();toast('Image saved')};
+  o.querySelector('#lsText').onclick=async()=>{try{if(navigator.share){await navigator.share({text:text()});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(text());toast('Copied. Paste it anywhere.')}catch(e){hint.textContent='Couldn’t open sharing. Try Copy text.'}};
+  o.querySelector('#lsCopy').onclick=async()=>{try{await navigator.clipboard.writeText(text());toast('Copied')}catch(e){toast('Couldn’t copy')}};
+  draw();
 }
 
 /* ================= free tier ================= */
