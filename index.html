@@ -962,7 +962,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 .g-daily span{font:500 12px var(--mono);color:var(--muted)}
 .set-btns{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 #enBox{display:flex;flex-direction:column;gap:14px}
-.en-pick{display:flex;flex-direction:row;align-items:center;gap:10px}.en-pick b{flex:1}
+.en-pick{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px}.en-pick .eyebrow{flex-basis:100%}.en-pick b{flex:1;min-width:0;line-height:1.4}
 .en-s{display:flex;flex-direction:row;gap:12px;align-items:flex-start;cursor:pointer}.en-s input{width:22px;height:22px;margin-top:2px;flex:0 0 auto;accent-color:var(--mind)}
 .en-s span{display:flex;flex-direction:column;gap:4px;min-width:0}.en-s .muted{font-size:14px;line-height:1.4}.en-s.off b{opacity:.55;text-decoration:line-through}
 .en-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}.en-list li b{margin-right:6px}.en-list .muted{display:block;font-size:13px}.en-list .badge{font-size:11px}
@@ -979,12 +979,17 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 .en-gn{font:700 14px var(--mono);text-align:right}.en-gn small{color:var(--muted);font-size:11px}
 .badge.warn{background:rgba(255,192,46,.14);color:var(--p15)}
 .en-r-sel{display:flex;flex-direction:row;gap:12px;align-items:center;cursor:pointer}.en-r-sel input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--mind)}.en-r-sel>span{display:flex;flex-direction:column;gap:2px;min-width:0}.en-r-sel .muted{font-size:13px}
-.en-go{position:sticky;bottom:0;padding:10px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--surface) 30%)}.en-go .primary{width:100%}
+.en-go{position:sticky;bottom:0;padding:10px 0 calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--surface) 30%)}
 .en-day{padding:14px 16px}.en-day summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer}.en-day summary::-webkit-details-marker{display:none}
 .en-day summary::after{content:'›';font-size:22px;color:var(--muted);transition:transform .2s}.en-day[open] summary::after{transform:rotate(90deg)}
 .en-dh{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.en-dh .muted{font-size:13px}
 .en-day .en-c,.en-day .en-s{background:var(--surface-2)}.en-inner{background:var(--surface-2)}
-.en-gl em.d{color:var(--muted)}.en-gn s{color:var(--muted);font-weight:500;margin-right:2px}
+.en-gl em.d{color:var(--muted)}
+.rt-links{display:flex;gap:18px;flex-wrap:wrap}
+.en-r-sel.on{border-color:var(--mind)}.en-ord{flex:0 0 28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:800 14px var(--body-font);color:var(--bg)}
+.en-r-sel.on .en-ord{background:var(--mind);border-color:var(--mind)}.en-r-sel{text-align:left}
+.en-go{display:flex;align-items:center;gap:12px}.en-go .primary{flex:1}
+.en-when{display:inline-block;min-width:22px;margin-right:8px;padding:1px 7px;border-radius:8px;background:var(--surface-2);color:var(--mind);font-size:12px;font-weight:800;text-align:center}.en-gn s{color:var(--muted);font-weight:500;margin-right:2px}
 .rt-ask{gap:8px}.rt-ask h3{margin:0}.rt-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
 .rt-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pz-backbtn{font-size:15px;padding:0 4px 0 0;white-space:nowrap}
@@ -1029,7 +1034,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='58';
+var APP_VERSION='59';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -1692,7 +1697,7 @@ function routineCard(r){
   const names=r.exercises.map(e=>EXMAP[e.exId]?.name).filter(Boolean);
   return `<div class="card"><div class="row"><h3>${esc(r.name)}</h3><button class="link" data-act="edit-routine" data-id="${r.id}">${r.template?'Customize':'Edit'}</button></div>
   <div class="lines"><span>${esc(names.slice(0,4).join(', '))}${names.length>4?` and ${names.length-4} more`:''}</span></div>
-  <button class="secondary" data-act="start-routine" data-id="${r.id}">Start ${esc(r.name)}</button><button class="link" data-act="enhance" data-id="${r.id}" style="align-self:flex-start">✨ Improve this routine</button>${LS.get('garminOn',false)&&!r.template?`<button class="link" data-act="garmin-send" data-id="${r.id}" style="align-self:flex-start">⌚ Send to Garmin</button>`:''}</div>`;
+  <button class="secondary" data-act="start-routine" data-id="${r.id}">Start ${esc(r.name)}</button><div class="rt-links"><button class="link" data-act="enhance" data-id="${r.id}">✨ Improve</button>${r.template?'':`<button class="link" data-act="dup-routine" data-id="${r.id}">⧉ Duplicate</button>`}</div>${LS.get('garminOn',false)&&!r.template?`<button class="link" data-act="garmin-send" data-id="${r.id}" style="align-self:flex-start">⌚ Send to Garmin</button>`:''}</div>`;
 }
 function startHTML(){
   const mine=ST.routines.slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -1706,7 +1711,7 @@ function startHTML(){
   ${planCardHTML()}
   ${scheduleCardHTML()}
   <div class="quick-row"><button class="secondary" data-act="swap-finder">🔁 Find a swap</button><button class="secondary" data-act="max-warmup">🎯 Max-out warm-up</button><button class="secondary" data-act="tools" data-tool="plates">🧮 Calculators</button><button class="secondary" data-act="invite">🎁 Invite</button></div>
-  <div class="stack"><div class="section-h"><h2>My routines</h2><button class="link" data-act="new-routine">+ New routine</button></div>
+  <div class="stack"><div class="section-h"><h2>My routines</h2><div style="display:flex;gap:14px">${mine.length?'<button class="link" data-act="enhance">✨ Improve</button>':''}<button class="link" data-act="new-routine">+ New</button></div></div>
   ${mine.length?mine.map(routineCard).join(''):`<button class="card" data-act="new-routine" style="text-align:left"><h3>Build your own workout</h3><span class="muted" style="font-size:14px">Pick exercises and set your target sets, weight and reps. You can also customize a template below or save any finished workout.</span></button>`}</div>
   <div class="stack"><div class="section-h"><h2>Templates</h2></div><div class="chips wrap">${[['strength','Strength'],['cardio','Cardio'],['move','Yoga and stretching']].map(([g,l])=>`<button class="chip" data-act="tpl-group" data-g="${g}" aria-pressed="${tplGroup===g}">${l}</button>`).join('')}</div>${TEMPLATES.filter(t=>(t.group||'strength')===tplGroup).map(routineCard).join('')}</div>
   <p class="muted" style="font-size:14px">Check off a set and your rest timer starts. A brain game opens while you rest and locks the moment it's time to lift again.</p>`;
@@ -6538,7 +6543,10 @@ document.addEventListener('click',e=>{
     case'plan-view':openPlanView();break;
     case'plan-start':planStart(+b.dataset.i);break;
     case'plan-next':{const p=myPlan();if(p)openPlanBuilder(nextBlockAnswers(p));break}
-    case'enhance':openEnhancer(b.dataset.id);break;
+    case'enhance':openEnhancer(b.dataset.id||null);break;
+    case'dup-routine':{const r=ST.routines.find(x=>x.id===b.dataset.id);if(!r||!canAddRoutine())break;
+      const base=r.name.replace(/ \(copy( \d+)?\)$/,''),taken=new Set(ST.routines.map(x=>x.name));let name=`${base} (copy)`,k=2;while(taken.has(name))name=`${base} (copy ${k++})`;
+      const c=Object.assign(clone(r),{id:'r-'+newId(),name});putItem('routines',c);render();toast(`Duplicated as ${name}`);openRoutineEditor(c);break}
     case'rt-update':{const r=ST.routines.find(x=>x.id===b.dataset.id);if(r&&RT_PENDING&&RT_PENDING.id===r.id){putItem('routines',Object.assign({},r,{exercises:RT_PENDING.exercises}));RT_PENDING=null;const c=b.closest('.rt-ask');if(c)c.innerHTML=`<p style="margin:0">✓ ${esc(r.name)} updated for next time.</p>`;render()}break}
     case'rt-keep':{RT_PENDING=null;const c=b.closest('.rt-ask');if(c)c.remove();break}
     case'edit-routine':{const r=ST.routines.find(x=>x.id===b.dataset.id)||TEMPLATES.find(x=>x.id===b.dataset.id);if(r)openRoutineEditor(r);break}
@@ -8785,7 +8793,11 @@ function enhanceWeek(list,a){
   const types=list.map(enDayType),C=[];
   const chk=(st,title,text)=>C.push({st,title,text});
   const [wlo,whi]=EN_WEEK[lvl],bump=goal==='muscle'?[2,4]:[0,0],target0=[wlo+bump[0],whi+bump[1]],target=target0;
-  const weekSets=g=>list.reduce((t,r)=>t+enGroupSets(r,g),0),weekDays=g=>list.filter(r=>enGroupSets(r,g)>0).length;
+  // With a schedule, a.pos[i] lists the weekdays (0 = Monday) each routine is on; a routine can be on more than one.
+  const cal=Array.isArray(a.pos)&&a.pos.length===n,mult=list.map((r,i)=>cal?Math.max(1,a.pos[i].length):1);
+  const gap=(p,q)=>{const d=Math.abs(p-q);return Math.min(d,7-d)};
+  const dist2=(i,j)=>cal?Math.min(...a.pos[i].flatMap(p=>a.pos[j].map(q=>gap(p,q)))):Math.abs(i-j);
+  const weekSets=g=>list.reduce((t,r,i)=>t+enGroupSets(r,g)*mult[i],0),weekDays=g=>list.reduce((t,r,i)=>t+(enGroupSets(r,g)>0?mult[i]:0),0);
   const dayNames=ix=>ix.map(i=>list[i].name).join(' and ');
   const wks=list.map(()=>({role:'none'}));
   const idx=list.map((r,i)=>i);
@@ -8796,16 +8808,18 @@ function enhanceWeek(list,a){
     const withL=idx.filter(i=>list[i].exercises.some(x=>match(x.exId)));
     withL.forEach((i,k)=>wks[i].role=k===0?'heavy':k===1?'volume':'keep');
     const active=()=>idx.filter(i=>['heavy','volume','addHeavy','addVolume'].includes(wks[i].role));
+    const liftDays=()=>active().reduce((t,i)=>t+mult[i],0),nL=withL.reduce((t,i)=>t+mult[i],0);
     const fit=idx.filter(i=>!withL.includes(i)&&L.days.includes(types[i]));
-    while(active().length<2&&fit.length){
-      const used=active(),dist=i=>used.length?Math.min(...used.map(u=>Math.abs(u-i))):0;
+    while(liftDays()<2&&fit.length){
+      const used=active(),dist=i=>used.length?Math.min(...used.map(u=>dist2(u,i))):0;
       const rank=i=>L.days.indexOf(types[i]);fit.sort((p,q)=>(rank(p)-rank(q))||(dist(q)-dist(p)));
       const i=fit.shift();wks[i].role=used.some(j=>['heavy','addHeavy'].includes(wks[j].role))?'addVolume':'addHeavy';
     }
     const addI=idx.filter(i=>/^add/.test(wks[i].role));
-    if(!withL.length)chk('fix',`None of your days train your ${ln}`,`To get stronger at a lift, you have to do it, ideally twice a week. We added it to ${dayNames(addI)||'your first day'}.`);
-    else if(withL.length===1)chk(addI.length?'more':'info',`Your ${ln} gets 1 day a week`,addI.length?`Most people get stronger faster doing a lift twice a week: one heavy day and one lighter day with sets of 8. We added a lighter session to ${dayNames(addI)}, a few days from your heavy one.`:`Twice a week builds a lift faster, but none of your other days is a good fit for it. Consider adding it to another day.`);
-    else chk('good',`Your ${ln} gets ${withL.length} days a week`,`${list[withL[0]].name} is your heavy day and ${list[withL[1]].name} is your lighter day with sets of 8. That mix builds a lift fastest.${withL.length>2?' The other days stay as they are.':''}`);
+    if(!nL)chk('fix',`None of your days train your ${ln}`,`To get stronger at a lift, you have to do it, ideally twice a week. We added it to ${dayNames(addI)||'your first day'}.`);
+    else if(nL===1)chk(addI.length?'more':'info',`Your ${ln} gets 1 day a week`,addI.length?`Most people get stronger faster doing a lift twice a week: one heavy day and one lighter day with sets of 8. We added a lighter session to ${dayNames(addI)}, ${cal?'':' Do it a few days after your heavy day.'}`:`Twice a week builds a lift faster, but none of your other days is a good fit for it. Consider adding it to another day.`);
+    else if(withL.length===1)chk('good',`Your ${ln} gets ${nL} days a week`,`${list[withL[0]].name} is on your schedule ${nL} times a week, so your ${ln} already gets regular practice.`);
+    else chk('good',`Your ${ln} gets ${nL} days a week`,`${list[withL[0]].name} is your heavy day and ${list[withL[1]].name} is your lighter day with sets of 8. That mix builds a lift fastest.${withL.length>2?' The other days stay as they are.':''}`);
     const best=a.lift!=='pullup'&&+a.bestW>0&&+a.bestR>0?{w:+a.bestW,r:Math.min(12,+a.bestR)}:null;
     if(best&&+a.target>0){const e1=best.w*(1+best.r/30),t=goalTimeline(e1,+a.target,lvl,a.lift);
       if(t&&t.already)chk('good',`You’re already near ${a.target} ${u()}`,`That’s at or below your estimated max of ${Math.round(e1)} ${u()}. Test it this week, then set a bigger goal.`);
@@ -8842,7 +8856,7 @@ function enhanceWeek(list,a){
 
   // Pushing and pulling across the week.
   const pat=x=>exMuscles(x.exId).pattern;
-  const push=list.reduce((t,r)=>t+enSetsFor(r,x=>EN_PUSH.includes(pat(x))),0),pull=list.reduce((t,r)=>t+enSetsFor(r,x=>EN_PULL.includes(pat(x))||exMuscles(x.exId).p.includes('rear')),0);
+  const push=list.reduce((t,r,i)=>t+enSetsFor(r,x=>EN_PUSH.includes(pat(x)))*mult[i],0),pull=list.reduce((t,r,i)=>t+enSetsFor(r,x=>EN_PULL.includes(pat(x))||exMuscles(x.exId).p.includes('rear'))*mult[i],0);
   if(push>=8&&pull<push*.6){
     const day=idx.find(i=>types[i]==='pull')??idx.find(i=>types[i]==='upper')??idx.find(i=>types[i]!=='lower');
     if(day!=null)Object.assign(wks[day],{addPull:true,push,pull});
@@ -8850,11 +8864,20 @@ function enhanceWeek(list,a){
   }else if(push>=8)chk('good','Pushing and pulling are balanced',`${push} pushing sets to ${pull} pulling across your week, which is good for your shoulders and posture.`);
 
   // Your schedule.
-  if(n>(+a.days||n))chk('info',`${n} routines, ${a.days} lifting days`,`You’ll rotate through them, so each routine comes up less than once a week. Weekly numbers here assume you do each one once a week.`);
-  const repeats=idx.filter(i=>i>0&&types[i]===types[i-1]&&['lower','push','pull'].includes(types[i]));
-  if(repeats.length)chk('info','Same muscles two days in a row',`${repeats.map(i=>`${list[i-1].name} and ${list[i].name}`).join(', ')} train the same muscles back to back. If you do them on back-to-back days, put a different day between them so those muscles can recover.`);
+  const hard=['lower','push','pull'];
+  if(cal){
+    // Real weekdays: look for the same kind of day on two days in a row, including Sunday into Monday.
+    const at={};idx.forEach(i=>a.pos[i].forEach(p=>at[p]=i));
+    const pairs=[];for(let p=0;p<7;p++){const i=at[p],j=at[(p+1)%7];if(i!=null&&j!=null&&hard.includes(types[i])&&types[i]===types[j])pairs.push([p,i,j])}
+    if(pairs.length)chk('fix','Same muscles two days in a row',`${pairs.map(([p,i,j])=>`${list[i].name} (${DOW_SHORT[WEEK_ORDER[p]]}) and ${list[j].name} (${DOW_SHORT[WEEK_ORDER[(p+1)%7]]})`).join(', ')} train the same muscles on back-to-back days. Muscles need about 48 hours to recover, so move one of them or put a different day between them.`);
+    else if(n>1)chk('good','Recovery between days','No muscle group gets hit hard on back-to-back days in your schedule.');
+  }else{
+    if(n>(+a.days||n))chk('info',`${n} routines, ${a.days} lifting days`,`You’ll rotate through them, so each routine comes up less than once a week. Weekly numbers here assume you do each one once a week.`);
+    const repeats=idx.filter(i=>i>0&&types[i]===types[i-1]&&hard.includes(types[i]));
+    if(repeats.length)chk('info','Same muscles back to back in your order',`${repeats.map(i=>`${list[i-1].name} and ${list[i].name}`).join(', ')} come one after the other and train the same muscles. If you do them on back-to-back days, put a different day between them so those muscles can recover.`);
+  }
 
-  const days=list.map((r,i)=>{const res=enhanceRoutine(r,Object.assign({},a,{freq:1,wk:wks[i]}));res.S.forEach(s=>s.id=`d${i}${s.id}`);return{r,type:types[i],role:wks[i].role,res}});
+  const days=list.map((r,i)=>{const res=enhanceRoutine(r,Object.assign({},a,{freq:1,wk:wks[i]}));res.S.forEach(s=>s.id=`d${i}${s.id}`);return{r,type:types[i],role:wks[i].role,res,mult:mult[i],when:cal?a.pos[i].map(p=>DOW_SHORT[WEEK_ORDER[p]]).join(', '):String(i+1)}});
   const focus=goal==='muscle'?[a.muscle]:goal==='size'?EN_GROUPS.map(g=>g[0]).filter(g=>!['glutes','core'].includes(g)):goal==='lift'?[EN_LIFT_GROUP[a.lift]]:[];
   const groups=EN_GROUPS.map(([g,label])=>({g,label,week:weekSets(g),days:weekDays(g),focus:focus.includes(g)})).filter(r=>r.week>0||r.focus);
   return{days,C,groups,target};
@@ -8864,7 +8887,7 @@ function openEnhancer(routineId){
   const saved=LS.get('enAns',{});
   const plan=(myPlan()&&myPlan().answers)||{};
   const st=Object.assign({goal:'lift',lift:'bench',muscle:'chest',wgoal:'none',days:plan.days||4,freq:1,time:plan.time||60,equip:plan.equip||'',sport:plan.sport||'none',season:plan.season||'off',limits:plan.limits||[],bestW:'',bestR:'',target:''},saved,
-    {ids:routineId?[routineId]:[],sel:new Set(),level:myLevel()||'',R:null,W:null,pasted:[],pasteText:'',miss:[],open:new Set([0])});
+    {ids:[],pos:null,sel:routineId?[routineId]:[],level:myLevel()||'',R:null,W:null,pasted:[],pasteText:'',miss:[],open:new Set([0])});
   if(!['lift','muscle','size','strength','lean'].includes(st.goal))st.goal='lift';
   const o=sheet(`<div class="sheet-h"><button class="link" data-close>Cancel</button><h2>Improve a routine</h2><span style="width:52px"></span></div><div id="enBox" class="stack"></div>`,{full:true});
   const sh=o.querySelector('.sheet');sh.style.overflowY='auto';
@@ -8876,17 +8899,20 @@ function openEnhancer(routineId){
   const field=(label,inner,note)=>`<div class="field"><label>${label}</label>${inner}${note?`<p class="g-note" style="text-align:left;margin:4px 0 0">${note}</p>`:''}</div>`;
   const top=()=>{sh.scrollTop=0};
   const readInputs=()=>{['bestW','bestR','target'].forEach(k=>{const i=box.querySelector(`[data-in="${k}"]`);if(i)st[k]=i.value.trim()});const t=box.querySelector('#enPaste');if(t)st.pasteText=t.value};
+  // Scheduled routines in weekday order, each with the weekdays it's on (0 = Monday).
+  const schedIds=()=>{const ids=[],pos={};WEEK_ORDER.forEach((d,p)=>{const r=schedRoutine(d);if(!r)return;if(!pos[r.id]){pos[r.id]=[];ids.push(r.id)}pos[r.id].push(p)});return{ids,pos:ids.map(id=>pos[id])}};
   const planIds=()=>{const p=myPlan();return p&&p.routineIds?p.routineIds.filter(id=>ST.routines.some(r=>r.id===id)):[]};
   function pickRoutine(){
     const mine=ST.routines.slice().sort((a,b)=>a.name.localeCompare(b.name)),tpl=TEMPLATES.filter(t=>t.exercises.some(e=>enKind(e.exId)!=='x'));
-    const row=r=>`<label class="card en-r-sel"><input type="checkbox" data-sel="${r.id}" ${st.sel.has(r.id)?'checked':''}><span><b>${esc(r.name)}</b><span class="muted">${esc(r.exercises.map(e=>enName(e.exId)).slice(0,3).join(', '))}${r.exercises.length>3?'…':''}</span></span></label>`;
-    const pi=planIds();
-    box.innerHTML=`<p class="muted" style="margin:0">Pick one routine, or tick all the days you do (like push, pull, legs) to review your whole week. Then answer a few questions, and we’ll show you what’s working, what needs more or less, and why.</p>
+    const row=r=>{const k=st.sel.indexOf(r.id);return`<button class="card en-r-sel${k>=0?' on':''}" data-sel="${r.id}"><span class="en-ord" aria-hidden="true">${k>=0?k+1:''}</span><span><b>${esc(r.name)}</b><span class="muted">${esc(r.exercises.map(e=>enName(e.exId)).slice(0,3).join(', '))}${r.exercises.length>3?'…':''}</span></span></button>`};
+    const pi=planIds(),sc=hasSchedule()?schedIds():null;
+    box.innerHTML=`<p class="muted" style="margin:0">Pick one routine, or several to review your whole week. Tap them in the order you do them (1, 2, 3…), and we’ll use that order to check recovery and spacing.</p>
+      ${sc?`<button class="card choice" data-en="sched"><b>📅 Use my weekly schedule</b><span class="muted">${esc(WEEK_ORDER.filter(d=>schedRoutine(d)).map(d=>`${DOW_SHORT[d]} ${schedRoutine(d).name}`).join(' · '))}</span></button>`:''}
       <button class="card choice" data-en="paste"><b>📋 Paste or type your lifts</b><span class="muted">From your notes or another app. One exercise per line, like “Bench press 4x8 185”. Put a day name on its own line to paste a whole week.</span></button>
-      ${pi.length>1?`<button class="card choice" data-en="plan"><b>📅 My plan (${pi.length} days)</b><span class="muted">Review every day of ${esc(myPlan().title)} together.</span></button>`:''}
+      ${pi.length>1?`<button class="card choice" data-en="plan"><b>🗂 My plan (${pi.length} days)</b><span class="muted">Review every day of ${esc(myPlan().title)} together.</span></button>`:''}
       ${mine.length?`<span class="eyebrow">Your routines</span>${mine.map(row).join('')}`:''}
       <span class="eyebrow">Templates</span>${tpl.map(row).join('')}
-      <div class="en-go"><button class="primary" data-en="pickgo" ${st.sel.size?'':'disabled'}>${st.sel.size>1?`Review these ${st.sel.size} as my week`:st.sel.size?'Review this routine':'Pick at least one'}</button></div>`;
+      <div class="en-go">${st.sel.length?'<button class="link" data-en="clearsel">Clear</button>':''}<button class="primary" data-en="pickgo" ${st.sel.length?'':'disabled'}>${st.sel.length>1?`Review these ${st.sel.length} as my week`:st.sel.length?'Review this routine':'Pick at least one'}</button></div>`;
   }
   function pasteForm(err){
     box.innerHTML=`<div class="field"><label>Your lifts</label><textarea class="input" id="enPaste" rows="12" placeholder="Push&#10;Bench press 4x8 185&#10;Incline dumbbell press 3x10 60&#10;Triceps pushdown 3x12&#10;&#10;Pull&#10;Lat pulldown 4x10 140&#10;Seated cable row 3x10&#10;Biceps curl 3x12 30">${esc(st.pasteText)}</textarea>
@@ -8897,7 +8923,7 @@ function openEnhancer(routineId){
   function form(){
     const list=srcs(),wkMode=list.length>1;
     if(st.goal==='lift'&&st.lift!=='pullup'&&!st.bestW){const L=PLAN_LIFTS[st.lift],b=L?prBestFor((PLAN_SLOTS[L.slot]||[])[0]):null;if(b&&b.r&&b.r<=12){st.bestW=String(dispW(b.w));st.bestR=String(b.r)}}
-    box.innerHTML=`<div class="card en-pick"><span class="eyebrow">${wkMode?`Your week · ${list.length} routines`:'Routine'}</span><b>${esc(wkMode?list.map(r=>r.name).join(', '):list[0].name)}</b><button class="link" data-en="change">Change</button></div>
+    box.innerHTML=`<div class="card en-pick"><span class="eyebrow">${wkMode?`Your week · ${list.length} routines`:'Routine'}</span><b>${esc(wkMode?list.map((r,i)=>st.pos&&st.pos[i]?`${st.pos[i].map(p=>DOW_SHORT[WEEK_ORDER[p]]).join('/')} ${r.name}`:`${i+1}. ${r.name}`).join(' · '):list[0].name)}</b><button class="link" data-en="change">Change</button></div>
       ${st.miss.length?`<p class="g-note" style="text-align:left;margin:0">We couldn’t match ${st.miss.map(esc).join(', ')}, so ${st.miss.length>1?'they’re':'it’s'} left out. Add ${st.miss.length>1?'them':'it'} back after saving if you want.</p>`:''}
       ${field('What’s your goal?',chips('goal',EN_GOALS))}
       ${field('Body weight goal (optional)',chips('wgoal',[['none','Not sure'],['lose','Lose weight'],['maintain','Maintain'],['gain','Gain weight']]))}
@@ -8954,7 +8980,7 @@ function openEnhancer(routineId){
     const allC=W.C.concat(...list.map(d=>d.res.C.filter(c=>c.st!=='good')));
     const issues=W.C.filter(c=>['fix','more','less'].includes(c.st)).length,good=W.C.filter(c=>c.st==='good').length;
     const nS=list.reduce((t,d)=>t+d.res.S.length,0),nOn=list.reduce((t,d)=>t+d.res.S.filter(s=>s.on).length,0);
-    const totNow=list.reduce((t,d)=>t+d.res.total,0),avgMin=Math.round(list.reduce((t,d)=>t+d.res.minsNow,0)/list.length);
+    const totNow=list.reduce((t,d)=>t+d.res.total*d.mult,0),avgMin=Math.round(list.reduce((t,d)=>t+d.res.minsNow,0)/list.length);
     const ownAll=list.every(d=>ST.routines.some(x=>x.id===d.r.id));
     const roleTxt={heavy:'Heavy',volume:'Volume',addHeavy:'Heavy',addVolume:'Volume'};
     const liftName=st.goal==='lift'?PLAN_LIFTS[st.lift].name.toLowerCase():'';
@@ -8965,7 +8991,7 @@ function openEnhancer(routineId){
       ${W.groups.length?`<span class="eyebrow">Weekly sets by muscle</span>${barsHTML(W.groups,W.target,nOn?after:null,`Hard sets a week across all your days${nOn?', now → with your changes':''}. The shaded band is the range that builds muscle for your level.`)}`:''}
       <span class="eyebrow">Day by day</span><p class="muted" style="margin:-4px 0 0;font-size:14px">Tap a day to see what to change and why. Turn off anything you don’t want.</p>
       ${list.map((d,i)=>{const R=applied[i],issues=d.res.C.filter(c=>c.st!=='good'),on=d.res.S.filter(s=>s.on).length;
-        return`<details class="card en-day" data-day="${i}" ${st.open.has(i)?'open':''}><summary><span class="en-dh"><b>${esc(d.r.name)}</b><span class="muted">${EN_TYPE_NAME[d.type]}${roleTxt[d.role]?` · ${roleTxt[d.role]} ${esc(liftName)}`:''} · ~${d.res.minsNow} min</span></span><span class="badge ${d.res.S.length?'teal':''}">${d.res.S.length?`${on}/${d.res.S.length} change${d.res.S.length===1?'':'s'}`:'Looks good'}</span></summary>
+        return`<details class="card en-day" data-day="${i}" ${st.open.has(i)?'open':''}><summary><span class="en-dh"><b><span class="en-when">${esc(d.when)}</span>${esc(d.r.name)}</b><span class="muted">${EN_TYPE_NAME[d.type]}${roleTxt[d.role]?` · ${roleTxt[d.role]} ${esc(liftName)}`:''} · ~${d.res.minsNow} min</span></span><span class="badge ${d.res.S.length?'teal':''}">${d.res.S.length?`${on}/${d.res.S.length} change${d.res.S.length===1?'':'s'}`:'Looks good'}</span></summary>
           <div class="stack" style="margin-top:12px">
           ${issues.length?checksHTML(issues):''}
           ${d.res.S.length?sugHTML(d.res.S):'<p class="muted" style="margin:0">Nothing to change on this day.</p>'}
@@ -8978,15 +9004,17 @@ function openEnhancer(routineId){
   }
   const redraw=()=>{const y=sh.scrollTop;st.W?drawWeek():draw();sh.scrollTop=y};
   o.addEventListener('click',e=>{
-    const sel=e.target.closest('[data-sel]');if(sel){const id=sel.dataset.sel;sel.checked?st.sel.add(id):st.sel.delete(id);const g=box.querySelector('[data-en="pickgo"]');if(g){g.disabled=!st.sel.size;g.textContent=st.sel.size>1?`Review these ${st.sel.size} as my week`:st.sel.size?'Review this routine':'Pick at least one'}return}
+    const sel=e.target.closest('[data-sel]');if(sel){const id=sel.dataset.sel,k=st.sel.indexOf(id);k>=0?st.sel.splice(k,1):st.sel.push(id);const y=sh.scrollTop;pickRoutine();sh.scrollTop=y;return}
     const c=e.target.closest('[data-k] [data-v]');if(c){readInputs();const k=c.closest('[data-k]').dataset.k,v=c.dataset.v;st[k]=['days','freq','time'].includes(k)?+v:v;if(k==='level')setLevel(v);if(k==='lift'){st.bestW='';st.bestR='';st.target=''}if(k==='freq'&&st.freq>st.days)st.days=st.freq;form();if(k==='equip'&&v==='mine'&&kitEmpty())openKitEditor(form);return}
     const m=e.target.closest('[data-multi] [data-v]');if(m){readInputs();const v=m.dataset.v,cur=new Set(st.limits);cur.has(v)?cur.delete(v):cur.add(v);st.limits=LIMIT_ORDER.filter(x=>cur.has(x));m.setAttribute('aria-pressed',cur.has(v));return}
     const b=e.target.closest('[data-en]');if(!b)return;const a=b.dataset.en;
-    const toWeek=ids=>{st.ids=ids;st.miss=[];if(ids.length>1)st.days=Math.min(6,Math.max(2,ids.length));st.open=new Set([0]);form();top()};
-    if(a==='change'){readInputs();st.sel=new Set(st.ids.filter(id=>!/^paste/.test(id)));pickRoutine();top();return}
+    const toWeek=(ids,pos)=>{st.ids=ids;st.pos=pos||null;st.miss=[];if(ids.length>1)st.days=Math.min(6,Math.max(2,ids.length));st.open=new Set([0]);form();top()};
+    if(a==='change'){readInputs();st.sel=st.ids.filter(id=>!/^paste/.test(id));pickRoutine();top();return}
+    if(a==='clearsel'){st.sel=[];const y=sh.scrollTop;pickRoutine();sh.scrollTop=y;return}
+    if(a==='sched'){const sc=schedIds();if(sc.ids.length===1)st.freq=Math.min(3,sc.pos[0].length);toWeek(sc.ids,sc.ids.length>1?sc.pos:null);return}
     if(a==='paste'){pasteForm();return}
     if(a==='plan'){toWeek(planIds());return}
-    if(a==='pickgo'){if(!st.sel.size)return;const order=[...ST.routines.slice().sort((p,q)=>p.name.localeCompare(q.name)),...TEMPLATES].map(r=>r.id);toWeek(order.filter(id=>st.sel.has(id)));return}
+    if(a==='pickgo'){if(!st.sel.length)return;toWeek(st.sel.slice());return}
     if(a==='read'){readInputs();const p=enParse(st.pasteText);if(!p.days.length){pasteForm('We couldn’t find any exercises. Put one per line, like “Bench press 4x8 185”.');return}
       st.pasted=p.days.map((d,i)=>({id:'paste'+i,name:d.title||(p.days.length>1?`Day ${i+1}`:'Pasted routine'),exercises:d.exercises}));
       toWeek(st.pasted.map(r=>r.id));st.miss=p.miss;form();return}
