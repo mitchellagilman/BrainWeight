@@ -1037,7 +1037,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='63';
+var APP_VERSION='64';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -8604,12 +8604,16 @@ function enhanceRoutine(src,a){
       if(!okWarm)add('more',`Add ${warm} warm-up set${warm>1?'s':''} to ${enName(cur(x.exId))}`,'Lighter sets first get your joints and nervous system ready, so your working sets are stronger and safer.',R=>{const y=enFind(R,x.exId);if(y)enScheme(y,enWork(y).length,enWork(y)[0]?.r||mr,null,warm)});
       chk(okFirst&&okScheme?'good':'fix',okFirst&&okScheme?`${L.name} is first, with ${vol?'volume':'strength'} sets`:`${L.name} needs to be first, with ${vol?'sets of 8':'heavier sets'}`,okFirst&&okScheme?`That’s the right setup for ${vol?'your lighter day':'getting stronger at it'}.`:`See the changes below for exactly what to adjust.`);
     }
-    // Your best set belongs to one exercise, so its weights only go on that exercise.
-    const bestEx=a.bestEx||liftEx,onEx=idx>=0?R0.exercises[idx].exId:null;
-    if(best&&onEx&&!swapped.has(onEx)&&(!bestEx||onEx===bestEx)){
-      const db=(EXMAP[onEx]||{}).equip==='Dumbbell',per=db?' per dumbbell':'';
-      const pw=vol?.7:.8,step=u()==='lb'?5:(db?2:2.5),top=Math.round(e1*pw/step)*step;
-      add('change',`Use ${top} ${u()}${per} on ${enName(onEx)}`,`Your best set on ${enName(onEx)} (${best.w} ${u()}${per} × ${best.r}) puts your max around ${Math.round(e1)} ${u()}${per}. About ${Math.round(pw*100)}% of that, ${top} ${u()}, is the right weight for sets of ${mr}. ${db?'Move up to the next dumbbell':'Add 5 lb (2.5 kg)'} when every rep looks clean.`,R=>{const y=enFind(R,onEx);if(!y||y.exId!==onEx||enTimed(y.exId))return;const kg=planWeight(top);let wi=0;y.sets.forEach(s=>{if(s.kind==='w'){s.w=planWeight(top*(wi===0?.5:.7));wi++}else s.w=kg})});
+    // Your best set is for the barbell version (the one people max). Barbell days get weights straight from it;
+    // dumbbell days get a starting estimate per dumbbell.
+    const bestEx=a.bestEx||(PLAN_SLOTS[L.slot]||[])[0],onEx=idx>=0?R0.exercises[idx].exId:null;
+    const onDb=onEx&&(EXMAP[onEx]||{}).equip==='Dumbbell';
+    if(best&&onEx&&!swapped.has(onEx)&&(onEx===bestEx||onDb)){
+      const pw=vol?.7:.8,bar=e1*pw,step=u()==='lb'?5:(onDb?2:2.5),top=Math.round((onDb?bar*.4:bar)/step)*step;
+      add('change',onDb?`Use about ${top} ${u()} per dumbbell on ${enName(onEx)}`:`Use ${top} ${u()} on ${enName(onEx)}`,
+        onDb?`Your barbell best (${best.w} ${u()} × ${best.r}) puts your max around ${Math.round(e1)} ${u()}, so sets of ${mr} on the barbell would be about ${Math.round(bar/step)*step} ${u()}. Each dumbbell usually lands around 40% of that, so start near ${top} ${u()} per hand. Dumbbells vary more from person to person, so adjust after your first set.`
+          :`Your best set (${best.w} ${u()} × ${best.r}) puts your max around ${Math.round(e1)} ${u()}. About ${Math.round(pw*100)}% of that, ${top} ${u()}, is the right weight for sets of ${mr}. Add 5 lb (2.5 kg) when every rep looks clean.`,
+        R=>{const y=enFind(R,onEx);if(!y||y.exId!==onEx||enTimed(y.exId))return;const kg=planWeight(top);let wi=0;y.sets.forEach(s=>{if(s.kind==='w'){s.w=planWeight(top*(wi===0?.5:.7));wi++}else s.w=kg})});
     }
     if(best&&!wk){
       const t=+a.target>0?goalTimeline(e1,+a.target,lvl,a.lift):null;
@@ -8843,15 +8847,17 @@ function enhanceWeek(list,a){
   const dist2=(i,j)=>cal?Math.min(...a.pos[i].flatMap(p=>a.pos[j].map(q=>gap(p,q)))):Math.abs(i-j);
   const weekSets=g=>list.reduce((t,r,i)=>t+enGroupSets(r,g)*mult[i],0),weekDays=g=>list.reduce((t,r,i)=>t+(enGroupSets(r,g)>0?mult[i]:0),0);
   const dayNames=ix=>ix.map(i=>list[i].name).join(' and ');
-  const wks=list.map(()=>({role:'none'}));
+  const wks=list.map(()=>({role:'none'}));let yours=null;
   const idx=list.map((r,i)=>i);
 
   // A main lift: one heavy day and one lighter day, spread apart.
   if(goal==='lift'&&PLAN_LIFTS[a.lift]){
     const L=PLAN_LIFTS[a.lift],match=EN_LIFT_RX[a.lift],ln=L.name.toLowerCase();
     const withL=idx.filter(i=>list[i].exercises.some(x=>match(x.exId)));
-    withL.forEach((i,k)=>wks[i].role=k===0?'heavy':k===1?'volume':'keep');
-    const yours=a.liftEx||(withL.length?list[withL[0]].exercises.find(x=>match(x.exId)).exId:null);
+    const barId=a.bestEx||(PLAN_SLOTS[L.slot]||[])[0],exact=withL.filter(i=>list[i].exercises.some(x=>x.exId===barId));
+    const ordered=exact.length?[exact[0],...withL.filter(i=>i!==exact[0])]:withL;
+    ordered.forEach((i,k)=>wks[i].role=k===0?'heavy':k===1?'volume':'keep');
+    yours=exact.length?barId:withL.length?list[withL[0]].exercises.find(x=>match(x.exId)).exId:null;
     const active=()=>idx.filter(i=>['heavy','volume','addHeavy','addVolume'].includes(wks[i].role));
     const liftDays=()=>active().reduce((t,i)=>t+mult[i],0),nL=withL.reduce((t,i)=>t+mult[i],0);
     const fit=idx.filter(i=>!withL.includes(i)&&L.days.includes(types[i]));
@@ -8864,7 +8870,7 @@ function enhanceWeek(list,a){
     if(!nL)chk('fix',`None of your days train your ${ln}`,`To get stronger at a lift, you have to do it, ideally twice a week. We added it to ${dayNames(addI)||'your first day'}.`);
     else if(nL===1)chk(addI.length?'more':'info',`Your ${ln} gets 1 day a week`,addI.length?`Most people get stronger faster doing a lift twice a week: one heavy day and one lighter day with sets of 8. We added a lighter session to ${dayNames(addI)}, ${cal?'':' Do it a few days after your heavy day.'}`:`Twice a week builds a lift faster, but none of your other days is a good fit for it. Consider adding it to another day.`);
     else if(withL.length===1)chk('good',`Your ${ln} gets ${nL} days a week`,`${list[withL[0]].name} is on your schedule ${nL} times a week, so your ${ln} already gets regular practice.`);
-    else chk('good',`Your ${ln} gets ${nL} days a week`,`${list[withL[0]].name} is your heavy day and ${list[withL[1]].name} is your lighter day with sets of 8. That mix builds a lift fastest.${withL.length>2?' The other days stay as they are.':''}`);
+    else chk('good',`Your ${ln} gets ${nL} days a week`,`${list[ordered[0]].name} is your heavy day and ${list[ordered[1]].name} is your lighter day with sets of 8. That mix builds a lift fastest.${withL.length>2?' The other days stay as they are.':''}`);
     const best=a.lift!=='pullup'&&+a.bestW>0&&+a.bestR>0?{w:+a.bestW,r:Math.min(12,+a.bestR)}:null;
     if(best&&+a.target>0){const e1=best.w*(1+best.r/30),t=goalTimeline(e1,+a.target,lvl,a.lift);
       if(t&&t.already)chk('good',`You’re already near ${a.target} ${u()}`,`That’s at or below your estimated max of ${Math.round(e1)} ${u()}. Test it this week, then set a bigger goal.`);
@@ -8922,7 +8928,7 @@ function enhanceWeek(list,a){
     if(repeats.length)chk('info','Same muscles back to back in your order',`${repeats.map(i=>`${list[i-1].name} and ${list[i].name}`).join(', ')} come one after the other and train the same muscles. If you do them on back-to-back days, put a different day between them so those muscles can recover.`);
   }
 
-  const days=list.map((r,i)=>{const res=enhanceRoutine(r,Object.assign({},a,{freq:1,wk:wks[i]},a.goal==='lift'&&a.lift&&EN_LIFT_RX[a.lift]?{liftEx:a.liftEx||list.flatMap(x=>x.exercises).map(x=>x.exId).find(EN_LIFT_RX[a.lift])||null}:{}));res.S.forEach(s=>s.id=`d${i}${s.id}`);return{r,type:types[i],role:wks[i].role,res,mult:mult[i],when:cal?a.pos[i].map(p=>DOW_SHORT[WEEK_ORDER[p]]).join(', '):String(i+1)}});
+  const days=list.map((r,i)=>{const res=enhanceRoutine(r,Object.assign({},a,{freq:1,wk:wks[i]},a.goal==='lift'&&EN_LIFT_RX[a.lift]?{liftEx:r.exercises.map(x=>x.exId).find(EN_LIFT_RX[a.lift])||yours}:{}));res.S.forEach(s=>s.id=`d${i}${s.id}`);return{r,type:types[i],role:wks[i].role,res,mult:mult[i],when:cal?a.pos[i].map(p=>DOW_SHORT[WEEK_ORDER[p]]).join(', '):String(i+1)}});
   const focus=goal==='muscle'?[a.muscle]:goal==='size'?EN_GROUPS.map(g=>g[0]).filter(g=>!['glutes','core'].includes(g)):goal==='lift'?[EN_LIFT_GROUP[a.lift]]:[];
   const groups=EN_GROUPS.map(([g,label])=>({g,label,week:weekSets(g),days:weekDays(g),focus:focus.includes(g)})).filter(r=>r.week>0||r.focus);
   return{days,C,groups,target};
@@ -8968,18 +8974,17 @@ function openEnhancer(routineId){
   function form(){
     const list=srcs(),wkMode=list.length>1;
     // The version of the lift in these routines (dumbbell bench, say). Your best set comes from that exercise.
-    st.liftEx=null;
-    if(st.goal==='lift'&&PLAN_LIFTS[st.lift]){const m=EN_LIFT_RX[st.lift],L=PLAN_LIFTS[st.lift];st.liftEx=list.flatMap(r=>r.exercises).map(x=>x.exId).find(id=>m(id))||(PLAN_SLOTS[L.slot]||[])[0]||null}
+    st.liftEx=null;// the barbell version: what your best set and goal weight are for
+    if(st.goal==='lift'&&PLAN_LIFTS[st.lift])st.liftEx=(PLAN_SLOTS[PLAN_LIFTS[st.lift].slot]||[])[0]||null;
     if(st.bestFor!==st.liftEx){st.bestW='';st.bestR='';st.target='';st.bestFor=st.liftEx}
-    if(st.goal==='lift'&&st.lift!=='pullup'&&!st.bestW&&st.liftEx){const b=prBestFor(st.liftEx);if(b&&b.r&&b.r<=12){st.bestW=String(dispW(b.w));st.bestR=String(b.r)}}
-    const perDb=st.liftEx&&(EXMAP[st.liftEx]||{}).equip==='Dumbbell';
+    if(st.goal==='lift'&&st.lift!=='pullup'&&!st.bestW&&st.liftEx){const b=prBestFor(st.liftEx);if(b&&b.w&&b.r&&b.r<=12){st.bestW=String(dispW(b.w));st.bestR=String(b.r)}}
     box.innerHTML=`<div class="card en-pick"><span class="eyebrow">${wkMode?`Your week · ${list.length} routines`:'Routine'}</span><b>${esc(wkMode?list.map((r,i)=>st.pos&&st.pos[i]?`${st.pos[i].map(p=>DOW_SHORT[WEEK_ORDER[p]]).join('/')} ${r.name}`:`${i+1}. ${r.name}`).join(' · '):list[0].name)}</b><button class="link" data-en="change">Change</button></div>
       ${st.miss.length?`<p class="g-note" style="text-align:left;margin:0">We couldn’t match ${st.miss.map(esc).join(', ')}, so ${st.miss.length>1?'they’re':'it’s'} left out. Add ${st.miss.length>1?'them':'it'} back after saving if you want.</p>`:''}
       ${field('What’s your goal?',chips('goal',EN_GOALS))}
       ${field('Body weight goal (optional)',chips('wgoal',[['none','Not sure'],['lose','Lose weight'],['maintain','Maintain'],['gain','Gain weight']]))}
       ${st.goal==='lift'?`${field('Which lift?',chips('lift',Object.entries(PLAN_LIFTS).map(([k,v])=>[k,v.name])))}
-        ${st.lift==='pullup'?'':field(`Your best recent set on ${esc(enName(st.liftEx||''))} (optional)`,`<div class="pb-best"><input class="input" data-in="bestW" inputmode="decimal" placeholder="Weight" value="${esc(st.bestW)}"><span>${u()}${perDb?' each':''} ×</span><input class="input" data-in="bestR" inputmode="numeric" placeholder="Reps" value="${esc(st.bestR)}"></div>`,perDb?'Weight per dumbbell. We’ll use it to suggest your working weight.':'We’ll use this to suggest your working weight.')}
-        ${st.lift==='pullup'?'':field('Goal weight (optional)',`<div class="pb-best"><input class="input" data-in="target" inputmode="decimal" placeholder="e.g. ${perDb?(u()==='lb'?'90':'40'):(u()==='lb'?'275':'125')}" value="${esc(st.target)}"><span>${u()}${perDb?' each':''}</span></div>`,'Add your best set above and we’ll tell you how long it realistically takes.')}`:''}
+        ${st.lift==='pullup'?'':field(`Your best recent set on ${esc(enName(st.liftEx||''))} (optional)`,`<div class="pb-best"><input class="input" data-in="bestW" inputmode="decimal" placeholder="Weight" value="${esc(st.bestW)}"><span>${u()} ×</span><input class="input" data-in="bestR" inputmode="numeric" placeholder="Reps" value="${esc(st.bestR)}"></div>`,'Use your barbell numbers. We’ll set your working weights from it, including a starting weight for any dumbbell version in your routines.')}
+        ${st.lift==='pullup'?'':field('Goal weight (optional)',`<div class="pb-best"><input class="input" data-in="target" inputmode="decimal" placeholder="e.g. ${u()==='lb'?'275':'125'}" value="${esc(st.target)}"><span>${u()}</span></div>`,'Add your best set above and we’ll tell you how long it realistically takes.')}`:''}
       ${st.goal==='muscle'?field('Which muscle?',chips('muscle',Object.entries(PLAN_MUSCLES).map(([k,v])=>[k,v.name]))):''}
       ${field('How long have you been lifting?',chips('level',LVL_OPTS.map(([v,,s])=>[v,s])))}
       ${field('Days you lift per week',chips('days',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']]))}
@@ -9005,7 +9010,7 @@ function openEnhancer(routineId){
       ${groups.map(g=>{const f=g.focus,t=target,now=g.week,aft=after?after[g.g]:null,v=aft??now;const tg=enTgt(t,g.g),st2=!f?'':v<tg[0]?'low':v>tg[1]?'high':'ok';
         return`<div class="en-g"><span class="en-gl">${esc(g.label)}${f?' <em>focus</em>':g.days?` <em class="d">${g.days}×/wk</em>`:''}</span><div class="en-bar">${f?`<i class="band" style="left:${enPct(tg[0],maxW)}%;width:${enPct(tg[1]-tg[0],maxW)}%"></i>`:''}<i class="fill ${st2}" style="width:${Math.max(2,enPct(v,maxW))}%"></i></div><span class="en-gn">${aft!=null&&aft!==now?`<s>${now}</s> ${aft}`:now}${f?`<small>/${tg[0]}–${tg[1]}</small>`:''}</span></div>`}).join('')}</div>`};
   const goalText=()=>st.goal==='lift'?`Get stronger at ${PLAN_LIFTS[st.lift].name.toLowerCase()}`:st.goal==='muscle'?`Build your ${PLAN_MUSCLES[st.muscle].name.toLowerCase()}`:PLAN_GOALS[st.goal];
-  const answers=()=>Object.assign({},st,{equip:st.equip||null,bestEx:st.liftEx});
+  const answers=()=>Object.assign({},st,{equip:st.equip||null,bestEx:st.liftEx,liftEx:null});
   function results(){if(isWeek()){st.W=enhanceWeek(srcs(),answers());st.R=null;drawWeek()}else{st.R=enhanceRoutine(srcs()[0],answers());st.W=null;draw()}}
   function draw(){
     const r=srcs()[0],{S,C,groups,target,total,minsNow,freq}=st.R,R=enApply(r,S),own=ST.routines.some(x=>x.id===r.id);
