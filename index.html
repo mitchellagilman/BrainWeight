@@ -1022,6 +1022,48 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 .dm-pc>.pips:first-child{border-top-right-radius:2px;border-bottom-right-radius:2px;border-right:1px solid #c9c4b8}.dm-pc>.pips:last-child{border-top-left-radius:2px;border-bottom-left-radius:2px}
 .dm-pc.v>.pips:first-child{border-radius:8px 8px 2px 2px;border-right:none;border-bottom:1px solid #c9c4b8}.dm-pc.v>.pips:last-child{border-radius:2px 2px 8px 8px}
 .dm-pc.sel{outline:3px solid var(--mind);outline-offset:3px;border-radius:9px}
+
+/* games 4 */
+.g-cats{margin-bottom:-4px}
+.qz-p{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font:600 22px/1.3 var(--body-font,inherit);padding-block:8px}
+.qz-p b{color:var(--mind)}.qz-sm{font-size:20px}.qz-word{font:700 clamp(30px,9vw,42px) var(--mono);letter-spacing:.08em}.qz-word u{text-decoration:none;color:var(--mind);border-bottom:3px solid var(--mind);padding:0 .1em}
+.qz-x{font:500 14px var(--body-font,inherit);color:var(--muted);margin:0}
+.qz-c .choice{align-items:center;justify-content:center;text-align:center;font-size:19px;min-height:60px;padding:8px}
+.qz-c.c1{grid-template-columns:1fr}.qz-c.c1 .choice{font-size:22px}
+.qz-codes code{display:block;font:700 clamp(24px,7.5vw,34px) var(--mono);letter-spacing:.14em;padding:6px 12px;border-radius:10px;background:var(--surface-2)}
+.qz-mirror{flex-direction:row;gap:48px}.qz-mirror span{display:inline-block;font:800 64px var(--mono);color:var(--fg)}
+.qz-clock{width:150px;height:150px}.qz-clock .f{fill:var(--surface-2);stroke:var(--line);stroke-width:2}.qz-clock line{stroke:var(--fg)}.qz-clock circle:last-child{fill:var(--mind)}
+.qz-shapes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;max-width:300px;font-size:24px;line-height:1}
+.sh0{color:#2F86FF}.sh1{color:#FF4D5E}.sh2{color:#34E3C8}.sh3{color:#FFC02E}.sh4{color:#A86BFF}
+.qz-nums{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:320px}.qz-nums i{font:700 17px var(--mono);font-style:normal;min-width:34px;padding:5px 0;border-radius:8px;background:var(--surface-2)}
+.qz-dice{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:300px}
+.qz-die{width:52px;height:52px;border-radius:11px;background:#F4F6F9;display:grid;grid-template-columns:repeat(3,1fr);padding:6px;gap:2px}.qz-die i{border-radius:50%}.qz-die i.p{background:#10151C}
+.qz-eq{display:flex;flex-direction:column;gap:6px;font:700 22px var(--mono)}
+.qz-sw{width:min(260px,80vw);border:2px solid var(--line);border-radius:14px;overflow:hidden}.qz-sw>div{height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.45}
+.qz-sw>div+div{border-top:2px solid var(--line)}.qz-sw>div.on{opacity:1;background:var(--surface-2)}.qz-sw em{font:600 12px var(--body-font,inherit);font-style:normal;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.qz-sw b{font:800 30px var(--mono);color:var(--fg)}
+.hm-stage{position:relative;height:190px;margin-top:10px}
+.hm{position:absolute;bottom:14px;transform:translate(-50%,0);background:none;border:0;padding:0;z-index:2;transition:bottom .25s ease}
+.hm.up{bottom:84px}.hm-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.hm-ball{position:absolute;bottom:16px;transform:translateX(-50%);font-size:40px;opacity:0;transition:opacity .2s;z-index:1}.hm-ball.on{opacity:1}
+.sm-pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(300px,82vw);margin:12px auto 0;aspect-ratio:1}
+.sm-pad{border:0;border-radius:22px;opacity:.38;transition:opacity .12s,transform .12s}.sm-pad.lit{opacity:1;transform:scale(1.04)}
+.sm-pad.p0{background:#34DD8A}.sm-pad.p1{background:#FF4D5E}.sm-pad.p2{background:#FFC02E}.sm-pad.p3{background:#2F86FF}
+.wh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(300px,82vw);margin:12px auto 0}.wh-grid button{aspect-ratio:1;border-radius:18px;border:1px solid var(--line);background:var(--surface)}
+.wh-grid button.on{background:var(--mind);box-shadow:0 0 24px var(--mind)}
+.ch-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(320px,86vw);margin:10px auto 0}.ch-grid>*{aspect-ratio:1}
+.ch-grid button{border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font:800 20px var(--mono);color:var(--fg)}
+.ch-grid.hide button:not(.done){color:transparent;background:var(--fg)}.ch-grid button.done{visibility:hidden}.ch-grid button.bad{background:var(--bad);color:#fff;visibility:visible}
+.pf-wrap{display:flex;flex-direction:column;gap:8px;touch-action:manipulation}
+.pf-track{position:relative;height:240px;width:90px;margin:8px auto 0;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.pf-zone{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--good) 45%,transparent);border-block:2px solid var(--good)}
+.pf-mark{position:absolute;left:-2px;right:-2px;height:6px;border-radius:3px;background:var(--fg);box-shadow:0 0 10px var(--fg)}
+.gn-pad{display:grid;place-items:center;width:min(260px,74vw);aspect-ratio:1;margin:12px auto 0;border-radius:50%;border:2px solid var(--line);background:var(--surface);font:800 28px var(--body-font,inherit);color:var(--muted)}
+.gn-pad.go{background:#34DD8A;border-color:#34DD8A;color:#04210F}.gn-pad.no{background:#FF4D5E;border-color:#FF4D5E;color:#2A0509}.gn-pad.fail{border-color:var(--bad);color:var(--bad)}
+.nb-row{display:flex;justify-content:center;gap:10px;min-height:30px;margin-top:8px}.nb-row i{font:700 20px var(--mono);font-style:normal;color:var(--muted);opacity:.6}
+.nb-cur{text-align:center;font:800 76px var(--mono);min-height:96px}.nb-cur.miss{color:var(--bad)}.nb-btn{width:100%}.nb-btn.on{background:var(--good)}
+.wc-grid{display:grid;grid-template-columns:repeat(var(--c,3),1fr);gap:10px;width:min(320px,86vw);margin:12px auto 0}
+.wc-grid button{aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:var(--surface);font-size:34px;transition:opacity .2s}
+.wc-grid.hide button{opacity:0}.wc-grid button.right{border-color:var(--good);box-shadow:0 0 0 3px var(--good)}
 </style>
 <div id="splash" role="status" aria-label="Loading Brainweight">
   <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -1037,7 +1079,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='64';
+var APP_VERSION='66';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -1757,7 +1799,8 @@ function gamesHTML(){
   return `${puzzlesHTML()}<section class="hero"><span class="eyebrow">Brain gym</span><h2>Train your <span class="m">mind</span>,<br>no barbell needed.</h2>
     <p class="muted" style="font-size:14px">Play any game as long as you like. Your best scores carry over to your rest breaks.</p><button class="primary" data-act="leaderboard">🏆 Leaderboards and challenges</button></section>
     ${ST.active?'<p class="muted" style="font-size:14px">You have a workout going, so games unlock only while you rest. Finish it to free-play.</p>':''}
-    <div class="gamegrid">${GAMES.map(g=>{const v=bestG(g.id);return `<button class="gcard" data-act="free-play" data-game="${g.id}"><span class="gi">${g.icon}</span><div><b>${g.name}</b><br><span>${g.skill}</span></div><span class="best">${gameLocked(g.id)?'🔒 Member':v!=null?g.best(v):'Not played yet'}</span></button>`}).join('')}</div>`;
+    ${(()=>{const c=LS.get('gameCat','all');return`<div class="chips scroll g-cats">${GAME_CATS.map(([k,n])=>`<button class="chip" data-act="game-cat" data-c="${k}" aria-pressed="${k===c}">${n}${k==='all'?` · ${GAMES.length}`:''}</button>`).join('')}</div>`})()}
+    <div class="gamegrid">${GAMES.filter(g=>{const c=LS.get('gameCat','all');return c==='all'||g.cat===c}).map(g=>{const v=bestG(g.id);return `<button class="gcard" data-act="free-play" data-game="${g.id}"><span class="gi">${g.icon}</span><div><b>${g.name}</b><br><span>${g.skill}</span></div><span class="best">${gameLocked(g.id)?'🔒 Member':v!=null?g.best(v):'Not played yet'}</span></button>`}).join('')}</div>`;
 }
 function historyHTML(){
   const W=ST.workouts;
@@ -2375,6 +2418,348 @@ function mountDots(root){
   return{pause(){clearTimeout(tm)},resume(){if(state!=='input')round()},destroy(){clearTimeout(tm)}};
 }
 
+/* ================= games 4: 33 more rest games ================= */
+// Most of these are quick-answer games run by one shared engine (quizGame): a prompt, choices, a timer
+// bar and a streak. The rest (Helmet shuffle, Echo, Spot tap, Number order, Perfect rep, Go / no-go,
+// 2-back, What changed) have their own play. All randomness goes through GR, so challenge runs are fair.
+const gR=n=>Math.floor(GR()*n),gPick=a=>a[gR(a.length)];
+const gHead=(id,label)=>`<div class="g-head"><span>${label||'Streak'} <b data-s>0</b></span><span>Best <b data-b>${bestG(id)??0}</b></span></div>`;
+const qOpts=(right,wrong)=>shuffle([{h:right,ok:true},...wrong.map(h=>({h,ok:false}))]);
+// Four number choices near the answer. "spread" is the largest step away; "step" keeps them on round numbers.
+function numOpts(ans,spread,fmt,step,min,max){fmt=fmt||String;step=step||1;min=min??0;max=max??Infinity;const s=new Set([ans]);let g=0;
+  while(s.size<4&&g++<300){const d=(1+gR(spread))*step*(GR()<.5?-1:1);if(ans+d>=min&&ans+d<=max)s.add(ans+d)}
+  return qOpts(fmt(ans),[...s].filter(v=>v!==ans).map(fmt))}
+const gPickN=(a,n,not)=>shuffle(a.filter(x=>!(not||[]).includes(x))).slice(0,n);
+
+// The shared engine. cfg: {id, hint, time(score) ms, gen(score) -> {q, opts:[{h,ok}], seq?, show?, explain?}, cols, cls}
+// "seq" shows a few things one after another (each [html, ms]) before the question; "show" shows one thing.
+function quizGame(root,cfg){
+  let score=0,cur=null,lock=true,tm=null,phase='q';
+  root.innerHTML=`${gHead(cfg.id)}<div class="qz-p ${cfg.cls||''}" data-q></div><div class="choices qz-c${cfg.cols?' c'+cfg.cols:''}" data-a></div><p class="hint">${cfg.hint}</p>`;
+  const Q=root.querySelector('[data-q]'),A=root.querySelector('[data-a]'),sEl=root.querySelector('[data-s]'),bEl=root.querySelector('[data-b]');
+  const T=qTimer(root,()=>cfg.time(score),()=>miss(null));
+  function ask(){phase='q';Q.innerHTML=cur.q;A.innerHTML=cur.opts.map((o,i)=>`<button class="choice qz-o" data-i="${i}">${o.h}</button>`).join('');lock=false;if(!isPaused())T.start()}
+  function play(items,k){if(k>=items.length){ask();return}phase='show';Q.innerHTML=items[k][0];tm=setTimeout(()=>play(items,k+1),items[k][1])}
+  function next(){clearTimeout(tm);T.stop();cur=cfg.gen(score);lock=true;A.innerHTML='';
+    if(cur.seq)play(cur.seq,0);else if(cur.show)play([[cur.show,cur.showMs||1500]],0);else ask()}
+  function miss(b){lock=true;T.stop();score=0;sEl.textContent=0;if(b)b.classList.add('wrong');else pulse(Q,'shake');
+    const r=A.querySelector(`[data-i="${cur.opts.findIndex(o=>o.ok)}"]`);r&&r.classList.add('right');
+    if(cur.explain)Q.insertAdjacentHTML('beforeend',`<p class="qz-x">${cur.explain}</p>`);clearTimeout(tm);tm=setTimeout(next,cur.explain?2200:1500)}
+  A.onclick=e=>{const b=e.target.closest('[data-i]');if(!b||lock||isPaused())return;const o=cur.opts[+b.dataset.i];
+    if(o.ok){lock=true;T.stop();score++;sEl.textContent=score;bEl.textContent=bestG(cfg.id,score);b.classList.add('right');clearTimeout(tm);tm=setTimeout(next,450)}else miss(b)};
+  next();
+  return{pause(){T.stop();if(phase==='show')clearTimeout(tm)},resume(){if(phase==='show')next();else if(!lock)T.start()},destroy(){T.stop();clearTimeout(tm)}};
+}
+const qzTime=(start,end,per)=>s=>Math.max(end,start-s*per);
+
+/* ---------- word lists (stable, everyday words) ---------- */
+const GW_WORDS=['GARDEN','PLANET','CAPTAIN','HARBOR','BASKET','CANDLE','DRAGON','FOREST','GUITAR','HAMMER','ISLAND','JACKET','KITTEN','LADDER','MARBLE','NAPKIN','ORANGE','PEPPER','RABBIT','SADDLE','TICKET','VELVET','WALNUT','WINDOW','ANCHOR','BUTTER','CASTLE','DESERT','ENGINE','FABRIC','GOBLIN','HELMET','INSECT','JUNGLE','KETTLE','LEMONS','MAGNET','NEEDLE','OYSTER','PENCIL','QUIVER','RIBBON','SILVER','TURTLE','UMPIRE','VALLEY','WAFFLE','YELLOW','ZIPPER','BALLOON','BLANKET','CABINET','DOLPHIN','FEATHER','HISTORY','KITCHEN','LANTERN','MONSTER','PUMPKIN','RAINBOW','SHOWER','THUNDER','VOLCANO','WHISTLE','BARBELL','PROTEIN','STRETCH','TRAINER','STAMINA','BICYCLE','TROPHY','CHAMPION','MOUNTAIN','SANDWICH','DIAMOND','BLOSSOM','COMPASS','HORIZON'];
+const GW_SPELL=[['definitely','definately'],['separate','seperate'],['receive','recieve'],['necessary','neccessary'],['occurrence','occurence'],['accommodate','accomodate'],['embarrass','embarass'],['rhythm','rythm'],['calendar','calender'],['tomorrow','tommorow'],['beginning','begining'],['believe','beleive'],['business','buisness'],['conscious','concious'],['existence','existance'],['foreign','foriegn'],['government','goverment'],['guarantee','garantee'],['harass','harrass'],['immediately','immediatly'],['independent','independant'],['knowledge','knowlege'],['library','libary'],['maintenance','maintainance'],['millennium','millenium'],['noticeable','noticable'],['occasion','occassion'],['persistent','persistant'],['privilege','priviledge'],['publicly','publically'],['recommend','reccomend'],['restaurant','restaraunt'],['schedule','schedual'],['successful','succesful'],['surprise','suprise'],['truly','truely'],['until','untill'],['weird','wierd'],['Wednesday','Wensday'],['February','Febuary'],['achieve','acheive'],['argument','arguement'],['address','adress'],['apparent','apparant'],['category','catagory'],['committee','comittee'],['environment','enviroment'],['exercise','excercise'],['grateful','greatful'],['height','heighth'],['medieval','midevil'],['mischievous','mischievious'],['occurred','occured'],['possession','posession'],['questionnaire','questionaire'],['referred','refered'],['relevant','relevent'],['sincerely','sincerly'],['vacuum','vaccum'],['threshold','threshhold'],['twelfth','twelth'],['pronunciation','pronounciation'],['tendency','tendancy'],['bureaucracy','beaurocracy']];
+const GW_OPP=[['hot','cold'],['heavy','light'],['early','late'],['empty','full'],['ancient','modern'],['brave','cowardly'],['generous','stingy'],['expand','contract'],['victory','defeat'],['rough','smooth'],['shallow','deep'],['increase','decrease'],['accept','refuse'],['arrive','depart'],['include','exclude'],['maximum','minimum'],['frequent','rare'],['temporary','permanent'],['rigid','flexible'],['timid','bold'],['sharp','dull'],['guilty','innocent'],['ascend','descend'],['artificial','natural'],['vertical','horizontal'],['wide','narrow'],['loose','tight'],['push','pull'],['strong','weak'],['simple','complex'],['praise','criticize'],['borrow','lend'],['ally','enemy'],['junior','senior'],['majority','minority'],['import','export'],['offense','defense'],['scarce','plentiful'],['cautious','reckless'],['transparent','opaque'],['optimist','pessimist'],['absent','present'],['vacant','occupied'],['entrance','exit'],['inhale','exhale'],['flexion','extension'],['concentric','eccentric'],['agonist','antagonist'],['sunrise','sunset'],['asleep','awake']];
+const GW_SYN=[['big','large'],['quick','fast'],['begin','start'],['happy','glad'],['smart','clever'],['tired','weary'],['brave','courageous'],['rich','wealthy'],['quiet','silent'],['huge','enormous'],['small','tiny'],['buy','purchase'],['end','finish'],['help','assist'],['show','display'],['strong','powerful'],['calm','peaceful'],['odd','strange'],['rare','uncommon'],['mistake','error'],['answer','reply'],['choose','select'],['gather','collect'],['hard','difficult'],['fix','repair'],['shout','yell'],['speak','talk'],['near','close'],['under','beneath'],['story','tale'],['gift','present'],['hurry','rush'],['damp','moist'],['gloomy','dismal'],['loyal','faithful'],['eager','keen'],['vital','essential'],['swift','rapid'],['sturdy','robust'],['vast','immense'],['brief','short'],['careful','cautious'],['grin','smile'],['sick','ill'],['angry','irate'],['honest','truthful'],['funny','amusing'],['shy','bashful'],['tidy','neat'],['wrong','incorrect']];
+const GW_CAP=[['France','Paris'],['Germany','Berlin'],['Italy','Rome'],['Spain','Madrid'],['Portugal','Lisbon'],['Netherlands','Amsterdam'],['Belgium','Brussels'],['Switzerland','Bern','Zurich'],['Austria','Vienna'],['Sweden','Stockholm'],['Norway','Oslo'],['Denmark','Copenhagen'],['Finland','Helsinki'],['Ireland','Dublin'],['Poland','Warsaw'],['Greece','Athens'],['Hungary','Budapest'],['Czechia','Prague'],['Russia','Moscow'],['Ukraine','Kyiv'],['Turkey','Ankara','Istanbul'],['Egypt','Cairo'],['Kenya','Nairobi'],['Nigeria','Abuja','Lagos'],['Morocco','Rabat','Casablanca'],['Ethiopia','Addis Ababa'],['Ghana','Accra'],['Japan','Tokyo'],['China','Beijing','Shanghai'],['South Korea','Seoul'],['India','New Delhi','Mumbai'],['Pakistan','Islamabad','Karachi'],['Thailand','Bangkok'],['Vietnam','Hanoi','Ho Chi Minh City'],['Philippines','Manila'],['Malaysia','Kuala Lumpur'],['Australia','Canberra','Sydney'],['New Zealand','Wellington','Auckland'],['Canada','Ottawa','Toronto'],['Mexico','Mexico City'],['Cuba','Havana'],['Brazil','Brasília','Rio de Janeiro'],['Argentina','Buenos Aires'],['Chile','Santiago'],['Peru','Lima'],['Colombia','Bogotá'],['Venezuela','Caracas'],['Ecuador','Quito'],['Saudi Arabia','Riyadh'],['Iran','Tehran'],['Iraq','Baghdad'],['Jordan','Amman'],['Afghanistan','Kabul'],['Nepal','Kathmandu'],['Bangladesh','Dhaka'],['Iceland','Reykjavík'],['United Kingdom','London'],['United States','Washington, D.C.','New York City'],['Jamaica','Kingston'],['Romania','Bucharest'],['Bulgaria','Sofia'],['Serbia','Belgrade'],['Croatia','Zagreb'],['Mongolia','Ulaanbaatar'],['Qatar','Doha'],['United Arab Emirates','Abu Dhabi','Dubai'],['Scotland','Edinburgh','Glasgow']];
+const GW_CATS=[['fruit',['Apple','Banana','Mango','Grape','Pear','Peach','Cherry','Plum','Kiwi','Pineapple']],['vegetable',['Carrot','Broccoli','Spinach','Onion','Celery','Lettuce','Cabbage','Zucchini','Kale']],['leg exercise',['Squat','Lunge','Leg press','Step-up','Leg curl','Calf raise','Split squat','Hip thrust']],['upper-body exercise',['Bench press','Push-up','Pull-up','Barbell row','Biceps curl','Dip','Shoulder press','Lat pulldown']],['sport',['Soccer','Tennis','Golf','Hockey','Baseball','Rugby','Cricket','Volleyball','Lacrosse']],['bird',['Eagle','Robin','Owl','Parrot','Penguin','Hawk','Crow','Flamingo']],['fish',['Salmon','Tuna','Trout','Cod','Bass','Halibut','Catfish','Snapper']],['color',['Red','Blue','Green','Purple','Yellow','Teal','Magenta','Indigo']],['planet',['Mars','Venus','Earth','Jupiter','Saturn','Mercury','Neptune','Uranus']],['instrument',['Guitar','Piano','Violin','Drums','Trumpet','Flute','Cello','Saxophone']],['kind of weather',['Rain','Snow','Hail','Fog','Sleet','Thunder','Drizzle','Blizzard']],['kitchen tool',['Spatula','Whisk','Ladle','Tongs','Grater','Peeler','Colander']],['country',['France','Japan','Brazil','Kenya','Canada','Mexico','Egypt','Norway']],['protein food',['Chicken','Beef','Turkey','Tofu','Eggs','Lentils','Pork','Shrimp']],['muscle',['Biceps','Triceps','Glutes','Quads','Hamstrings','Lats','Deltoids','Calves']]];
+
+/* ---------- quiz games ---------- */
+function mountSum(root){return quizGame(root,{id:'sum',time:qzTime(7000,3000,150),hint:'Find the pair that adds up to the target. A miss resets your streak.',cols:2,
+  gen(s){const T=10+gR(Math.min(10+s*2,60));const a=1+gR(T-1),b=T-a;const wrong=new Set();let g=0;while(wrong.size<3&&g++<200){const x=1+gR(T),y=Math.max(1,T+(GR()<.5?-1:1)*(1+gR(3))-x);const k=`${Math.min(x,y)} + ${Math.max(x,y)}`;if(x+y!==T&&k!==`${Math.min(a,b)} + ${Math.max(a,b)}`)wrong.add(k)}
+    return{q:`Which pair adds up to <b>${T}</b>?`,opts:qOpts(`${Math.min(a,b)} + ${Math.max(a,b)}`,[...wrong])}}})}
+function mountBigger(root){return quizGame(root,{id:'bigger',time:qzTime(5000,2000,100),hint:'Tap the bigger one. A miss resets your streak.',cols:2,
+  gen(s){const lvl=Math.min(4,Math.floor(s/5));let A,B,va,vb;
+    do{const mk=()=>{const t=gR(lvl<1?1:lvl<3?2:3);if(t===0){const a=2+gR(8+lvl*4),b=2+gR(8+lvl*4);return[`${a} + ${b}`,a+b]}if(t===1){const a=2+gR(9),b=2+gR(9+lvl);return[`${a} × ${b}`,a*b]}const a=20+gR(60),b=2+gR(19);return[`${a} − ${b}`,a-b]};[A,va]=mk();[B,vb]=mk()}while(va===vb);
+    return{q:'Which is bigger?',opts:[{h:A,ok:va>vb},{h:B,ok:vb>va}]}}})}
+function mountPct(root){return quizGame(root,{id:'pct',time:qzTime(10000,5000,150),hint:'Work out the percentage. Handy for percent-of-max training. A miss resets your streak.',cols:2,
+  gen(s){const p=gPick(s<4?[10,20,25,50]:[5,10,15,20,25,30,40,50,60,70,75,80,85,90]);const base=gPick(s<4?[40,60,80,100,120,200]:[100,135,150,185,200,225,245,275,315,365,405]);
+    const ans=Math.round(base*p/100*2)/2;const f=v=>String(v);const step=ans>=50?5:1;return{q:`${p}% of <b>${base}</b>`,opts:numOpts(ans,3,f,step)}}})}
+function mountConvert(root){return quizGame(root,{id:'convert',time:qzTime(9000,5000,120),hint:'Pick the closest. 1 kg is about 2.2 lb. A miss resets your streak.',cols:2,
+  gen(){const toLb=GR()<.5;if(toLb){const kg=gPick([20,25,40,50,60,70,80,90,100,120,140,150,160,180,200]),lb=Math.round(kg*2.20462/5)*5;return{q:`${kg} kg is about…`,opts:numOpts(lb,3,v=>v+' lb',10),explain:`${kg} × 2.2 ≈ ${lb} lb`}}
+    const lb=gPick([45,95,135,185,225,275,315,365,405,495]),kg=Math.round(lb/2.20462/2.5)*2.5;return{q:`${lb} lb is about…`,opts:numOpts(kg,3,v=>v+' kg',5),explain:`${lb} ÷ 2.2 ≈ ${kg} kg`}}})}
+function gClock(h,m){return`${((h+11)%12)+1}:${String(m).padStart(2,'0')}`}
+function mountClockMath(root){return quizGame(root,{id:'clockmath',time:qzTime(10000,5000,150),hint:'Add the time. A miss resets your streak.',cols:2,
+  gen(s){const h=1+gR(12),m=gR(12)*5,add=gPick(s<5?[15,30,45,60,90]:[25,35,40,50,65,75,85,95,105,110,125,135,150]);const t=h*60+m+add;
+    const f=v=>gClock(Math.floor(v/60)%12||12,v%60);const right=f(t);const w=new Set();[t+60,t-60,t+10,t-10,t+15,t-15,t+30].forEach(v=>{if(f(v)!==right)w.add(f(v))});
+    return{q:`<span class="qz-sm">${gClock(h,m)} plus ${add} minutes</span>`,opts:qOpts(right,gPickN([...w],3))}}})}
+function mountNextNum(root){return quizGame(root,{id:'nextnum',time:qzTime(12000,6000,150),hint:'What comes next? A miss resets your streak.',cols:2,
+  gen(s){const lvl=Math.min(5,Math.floor(s/3));let seq;const t=gR(2+lvl);
+    if(t===0){const a=1+gR(20),d=2+gR(9);seq=[0,1,2,3,4].map(i=>a+d*i)}
+    else if(t===1){const a=60+gR(40),d=3+gR(8);seq=[0,1,2,3,4].map(i=>a-d*i)}
+    else if(t===2){const a=1+gR(3),r=gPick([2,3]);seq=[0,1,2,3,4].map(i=>a*r**i)}
+    else if(t===3){const o=1+gR(3);seq=[0,1,2,3,4].map(i=>(i+o)**2)}
+    else if(t===4){const a=gR(5)+1,b=gR(5)+2;seq=[a,b];for(let i=2;i<5;i++)seq.push(seq[i-1]+seq[i-2])}
+    else{const a=2+gR(10),p=2+gR(5),q=1+gR(4);seq=[a];for(let i=1;i<5;i++)seq.push(seq[i-1]+(i%2?p:-q))}
+    const ans=seq.pop();return{q:`<span class="qz-sm">${seq.join(', ')}, ?</span>`,opts:numOpts(ans,Math.max(3,Math.round(ans/10)))}}})}
+function mountOddOut(root){return quizGame(root,{id:'oddout',time:qzTime(8000,4000,120),hint:'Which one doesn’t belong? A miss resets your streak.',cols:2,
+  gen(){const A=gPick(GW_CATS);let B;do{B=gPick(GW_CATS)}while(B===A);const three=gPickN(A[1],3),odd=gPick(B[1].filter(x=>!A[1].includes(x)));
+    return{q:'Which one doesn’t belong?',opts:qOpts(odd,three),explain:`The others are each a ${A[0]}. ${odd} is a ${B[0]}.`}}})}
+function mountLetter(root){return quizGame(root,{id:'letter',time:qzTime(8000,4000,120),hint:'Fill in the missing letter. A miss resets your streak.',cols:2,
+  gen(){const w=gPick(GW_WORDS),i=1+gR(w.length-2),c=w[i];const pool='ABCDEFGHIKLMNOPRSTUVWY'.split('').filter(x=>x!==c);
+    return{q:`<span class="qz-word">${w.slice(0,i)}<u>_</u>${w.slice(i+1)}</span>`,opts:qOpts(c,gPickN(pool,3)),explain:w}}})}
+function mountSpell(root){return quizGame(root,{id:'spell',time:qzTime(6000,3000,100),hint:'Tap the word that’s spelled right. A miss resets your streak.',cols:1,
+  gen(){const [r,w]=gPick(GW_SPELL);return{q:'Which is spelled right?',opts:qOpts(r,[w])}}})}
+function mountOpposite(root){return quizGame(root,{id:'opposite',time:qzTime(7000,3500,100),hint:'Pick the opposite. A miss resets your streak.',cols:2,
+  gen(){const p=gPick(GW_OPP),k=gR(2),w=p[k],r=p[1-k];const others=gPickN(GW_OPP.filter(x=>x!==p).map(x=>x[gR(2)]),3);return{q:`Opposite of <b>${w}</b>`,opts:qOpts(r,others)}}})}
+function mountSynonym(root){return quizGame(root,{id:'synonym',time:qzTime(7000,3500,100),hint:'Pick the word that means the same. A miss resets your streak.',cols:2,
+  gen(){const p=gPick(GW_SYN),k=gR(2),w=p[k],r=p[1-k];const others=gPickN(GW_SYN.filter(x=>x!==p).map(x=>x[gR(2)]),3);return{q:`Same as <b>${w}</b>`,opts:qOpts(r,others)}}})}
+function mountCapital(root){return quizGame(root,{id:'capital',time:qzTime(8000,4000,100),hint:'Pick the capital city. A miss resets your streak.',cols:2,
+  gen(){const c=gPick(GW_CAP);const pool=GW_CAP.filter(x=>x!==c).map(x=>x[1]);const wrong=c[2]?[c[2],...gPickN(pool,2)]:gPickN(pool,3);return{q:`Capital of <b>${c[0]}</b>`,opts:qOpts(c[1],wrong)}}})}
+const GW_LOOK={B:'8',8:'B',S:'5',5:'S',Z:'2',2:'Z',O:'Q',Q:'O',E:'F',F:'E',M:'N',N:'M',V:'W',W:'V',P:'R',R:'P',G:'C',C:'G',I:'1',1:'I',U:'V',D:'O',K:'X',X:'K',H:'N',T:'Y',Y:'T'};
+function mountSameDiff(root){return quizGame(root,{id:'samediff',time:qzTime(4000,1800,60),hint:'Are the two codes exactly the same? A miss resets your streak.',cols:2,cls:'qz-codes',
+  gen(s){const n=Math.min(10,4+Math.floor(s/3)),ch='ABCDEFGHKMNPRSTUVWXYZ2345689';let a='';for(let i=0;i<n;i++)a+=ch[gR(ch.length)];let b=a;const same=GR()<.5;
+    if(!same){const i=gR(n),c=a[i];const r=GW_LOOK[c]||ch[(ch.indexOf(c)+1+gR(ch.length-1))%ch.length];b=a.slice(0,i)+r+a.slice(i+1)}
+    return{q:`<code>${a}</code><code>${b}</code>`,opts:[{h:'Same',ok:same},{h:'Different',ok:!same}]}}})}
+function mountMirror(root){return quizGame(root,{id:'mirror',time:qzTime(6000,2500,100),hint:'Turn it in your head: is the right one the same letter, or a mirror image? A miss resets your streak.',cols:2,cls:'qz-mirror',
+  gen(s){const L=gPick('FGJLPRZ4K7'.split('')),r1=gR(8)*45,r2=s<4?gR(4)*90:gR(8)*45,mir=GR()<.5;
+    return{q:`<span style="transform:rotate(${r1}deg)">${L}</span><span style="transform:rotate(${r2}deg)${mir?' scaleX(-1)':''}">${L}</span>`,opts:[{h:'Same',ok:!mir},{h:'Mirrored',ok:mir}]}}})}
+function gClockSVG(h,m){const ma=m*6,ha=(h%12)*30+m/2;const hand=(a,l,w)=>`<line x1="50" y1="50" x2="${50+l*Math.sin(a*Math.PI/180)}" y2="${50-l*Math.cos(a*Math.PI/180)}" stroke-width="${w}" stroke-linecap="round"/>`;
+  return`<svg viewBox="0 0 100 100" class="qz-clock"><circle cx="50" cy="50" r="46" class="f"/>${Array.from({length:12},(_,i)=>{const a=i*30*Math.PI/180;return`<line x1="${50+38*Math.sin(a)}" y1="${50-38*Math.cos(a)}" x2="${50+44*Math.sin(a)}" y2="${50-44*Math.cos(a)}" stroke-width="${i%3?1.5:3}"/>`}).join('')}${hand(ha,24,4.5)}${hand(ma,36,2.5)}<circle cx="50" cy="50" r="3"/></svg>`}
+function mountClockRead(root){return quizGame(root,{id:'clockread',time:qzTime(7000,3500,100),hint:'What time does the clock show? A miss resets your streak.',cols:2,
+  gen(s){const h=1+gR(12),m=s<4?gR(4)*15:gR(12)*5;const r=gClock(h,m);const w=new Set();
+    [[h,(m+5)%60],[h,(m+55)%60],[h%12+1,m],[(h+10)%12+1,m],[Math.max(1,Math.round(m/5))%12||12,h*5%60]].forEach(([a,b])=>{const t=gClock(a,b);if(t!==r)w.add(t)});
+    return{q:gClockSVG(h,m),opts:qOpts(r,gPickN([...w],3))}}})}
+function mountShapes(root){return quizGame(root,{id:'shapes',time:qzTime(7000,3000,120),hint:'Count the shape asked for. A miss resets your streak.',cols:2,
+  gen(s){const S=['●','▲','■','★','◆'],t=gR(S.length),n=Math.min(30,10+s*2),k=2+gR(Math.min(8,3+Math.floor(s/2)));const arr=Array(k).fill(t);while(arr.length<n){const o=gR(S.length);if(o!==t)arr.push(o)}
+    return{q:`<span class="qz-sm">How many <b class="sh${t}">${S[t]}</b>?</span><div class="qz-shapes">${shuffle(arr).map(i=>`<i class="sh${i}">${S[i]}</i>`).join('')}</div>`,opts:numOpts(k,2,null,1,1)}}})}
+function mountSwitch(root){return quizGame(root,{id:'switch',time:qzTime(3500,1500,60),hint:'Top: is the number even? Bottom: is the letter a vowel? The rule switches with the card. A miss resets your streak.',cols:2,
+  gen(){const top=GR()<.5,n=1+gR(9),L=gPick('AEIUKMRSTGP'.split('')),yes=top?n%2===0:'AEIU'.includes(L);
+    return{q:`<div class="qz-sw"><div class="${top?'on':''}"><em>Number even?</em>${top?`<b>${n}${L}</b>`:''}</div><div class="${top?'':'on'}"><em>Letter a vowel?</em>${top?'':`<b>${n}${L}</b>`}</div></div>`,opts:[{h:'Yes',ok:yes},{h:'No',ok:!yes}]}}})}
+function mountMissing(root){return quizGame(root,{id:'missing',time:qzTime(9000,4000,150),hint:'One number is missing. Which one? A miss resets your streak.',cols:2,
+  gen(s){const N=Math.min(25,9+s);const miss=1+gR(N);const nums=shuffle(Array.from({length:N},(_,i)=>i+1).filter(x=>x!==miss));
+    return{q:`<span class="qz-sm">1 to ${N}: which is missing?</span><div class="qz-nums">${nums.map(x=>`<i>${x}</i>`).join('')}</div>`,opts:numOpts(miss,3,null,1,1,N)}}})}
+function mountDice(root){return quizGame(root,{id:'dice',time:qzTime(5000,2000,100),hint:'Add up the dice. A miss resets your streak.',cols:2,
+  gen(s){const n=Math.min(6,2+Math.floor(s/3)),d=Array.from({length:n},()=>1+gR(6));const pips=v=>{const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v];return`<span class="qz-die">${Array.from({length:9},(_,i)=>`<i class="${P.includes(i)?'p':''}"></i>`).join('')}</span>`};
+    return{q:`<div class="qz-dice">${d.map(pips).join('')}</div>`,opts:numOpts(d.reduce((a,b)=>a+b,0),3,null,1,n,n*6)}}})}
+let GW_MUSCLE_POOL=null;
+function mountMuscle(root){
+  if(!GW_MUSCLE_POOL)GW_MUSCLE_POOL=Object.keys(EXMAP).filter(id=>{const e=EXMAP[id];if(!e||!['w','b','a'].includes(e.type||'w'))return false;try{const m=exMuscles(id);return m.p&&m.p[0]&&MM_LABEL[m.p[0]]&&!/stretch|pose|mobility/.test(id)}catch(x){return false}});
+  const labels=Object.entries(MM_LABEL);
+  return quizGame(root,{id:'muscle',time:qzTime(8000,4000,100),hint:'Which muscle does it mainly work? A miss resets your streak.',cols:2,
+    gen(){const id=gPick(GW_MUSCLE_POOL),m=exMuscles(id),k=m.p[0];const wrong=gPickN(labels.filter(([x])=>!m.p.includes(x)&&!(m.s||[]).includes(x)).map(x=>x[1]),3);
+      return{q:`<span class="qz-sm">${esc(EXMAP[id].name)}</span>`,opts:qOpts(MM_LABEL[k],wrong),explain:`Mainly works: ${m.p.map(x=>MM_LABEL[x]).filter(Boolean).join(', ')}`}}})}
+function mountMacro(root){return quizGame(root,{id:'macro',time:qzTime(14000,7000,200),hint:'Protein and carbs are 4 calories a gram, fat is 9. A miss resets your streak.',cols:2,
+  gen(s){const P=gPick([10,15,20,25,30,40,50]),C=s<3?0:gPick([0,10,20,30,40,50,60]),F=s<6?(s<3?gPick([5,10,15]):0):gPick([5,10,15,20,25]);
+    const parts=[P&&`${P} g protein`,C&&`${C} g carbs`,F&&`${F} g fat`].filter(Boolean);const ans=P*4+C*4+F*9;
+    return{q:`<span class="qz-sm">${parts.join(' + ')}</span>`,opts:numOpts(ans,4,v=>v+' cal',5),explain:[P&&`${P}×4`,C&&`${C}×4`,F&&`${F}×9`].filter(Boolean).join(' + ')+` = ${ans}`}}})}
+function mountSymbol(root){return quizGame(root,{id:'symbol',time:qzTime(12000,6000,150),hint:'Each shape stands for a number. Work out the one asked for. A miss resets your streak.',cols:2,
+  gen(s){const a=2+gR(9),b=2+gR(9),c=1+gR(9),lvl=Math.min(2,Math.floor(s/4));let lines,ask,ans;
+    if(lvl===0){lines=[`▲ + ▲ = ${2*a}`,`▲ + ● = ${a+b}`];ask='●';ans=b}
+    else if(lvl===1){lines=[`● + ● + ● = ${3*b}`,`● − ▲ = ${b-a}`];ask='▲';ans=a}
+    else{lines=[`▲ + ▲ = ${2*a}`,`▲ × ● = ${a*b}`,`● + ■ = ${b+c}`];ask='■';ans=c}
+    return{q:`<div class="qz-eq">${lines.map(l=>`<span>${l}</span>`).join('')}<span><b>${ask} = ?</b></span></div>`,opts:numOpts(ans,3)}}})}
+function gRoman(n){const M=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let o='';for(const [v,s] of M)while(n>=v){o+=s;n-=v}return o}
+function mountRoman(root){return quizGame(root,{id:'roman',time:qzTime(9000,4500,120),hint:'I 1, V 5, X 10, L 50, C 100, D 500, M 1000. A miss resets your streak.',cols:2,
+  gen(s){const n=1+gR(Math.min(2026,20+s*25));if(GR()<.5)return{q:`<span class="qz-word">${gRoman(n)}</span>`,opts:numOpts(n,Math.max(2,Math.round(n/20)))};
+    const o=numOpts(n,Math.max(2,Math.round(n/20)));o.forEach(x=>x.h=gRoman(+x.h));return{q:`<span class="qz-word">${n}</span>`,opts:o}}})}
+function mountRecall(root){return quizGame(root,{id:'recall',time:qzTime(8000,4000,100),hint:'Watch the words, then pick the one that was on the list. A miss resets your streak.',cols:2,
+  gen(s){const n=Math.min(8,3+Math.floor(s/2)),list=gPickN(GW_WORDS,n),right=gPick(list),wrong=gPickN(GW_WORDS,3,list);const ms=Math.max(600,1000-s*25);
+    return{seq:[['<span class="qz-sm">Remember these…</span>',800],...list.map(w=>[`<span class="qz-word">${w}</span>`,ms])],q:'Which word was on the list?',opts:qOpts(right,wrong)}}})}
+function mountTally(root){return quizGame(root,{id:'tally',time:qzTime(8000,4000,100),hint:'Keep a running total in your head. A miss resets your streak.',cols:2,
+  gen(s){const steps=Math.min(8,3+Math.floor(s/2)),ms=Math.max(650,1100-s*30);let v=1+gR(10);const seq=[[`<span class="qz-word">${v}</span>`,ms]];
+    for(let i=0;i<steps;i++){const up=v<5||GR()<.6,d=1+gR(s<5?5:9);v+=up?d:-d;seq.push([`<span class="qz-word">${up?'+':'−'} ${d}</span>`,ms])}
+    return{seq,q:'What’s the total?',opts:numOpts(v,3)}}})}
+
+/* ---------- Helmet shuffle ---------- */
+// The ball goes under a helmet, the helmets swap around (faster and more each round), and you pick the one with the ball.
+const GW_HELMET=c=>`<svg viewBox="0 0 130 92" class="hm-svg"><path d="M12 72 C12 30 36 10 64 10 C92 10 112 30 112 62 L112 72 Z" fill="${c}"/><path d="M104 60 L128 62 C129 68 126 72 120 72 L104 72 Z" fill="${c}"/><path d="M38 18 C26 26 20 40 19 56" stroke="rgba(255,255,255,.45)" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="10" y="68" width="104" height="9" rx="4.5" fill="rgba(0,0,0,.28)"/><path d="M22 72 L22 86 C22 90 26 92 30 92 L46 92 C52 92 54 88 54 84 L54 72 Z" fill="${c}"/><circle cx="38" cy="80" r="5" fill="rgba(0,0,0,.35)"/><circle cx="72" cy="22" r="2.5" fill="rgba(0,0,0,.25)"/><circle cx="84" cy="26" r="2.5" fill="rgba(0,0,0,.25)"/></svg>`;
+function mountHelmet(root){
+  let score=0,n=3,ball=0,pos=[],state='idle',tm=null,anims=[],run=0;
+  root.innerHTML=`${gHead('helmet')}<div class="hm-stage" data-st></div><p class="status" data-msg></p><p class="hint">Watch the ball, follow its helmet, then tap it. A miss resets your streak.</p>`;
+  const st=root.querySelector('[data-st]'),msg=root.querySelector('[data-msg]'),sEl=root.querySelector('[data-s]'),bEl=root.querySelector('[data-b]');
+  const colors=['#2F86FF','#FF4D5E','#34E3C8','#FFC02E','#A86BFF'];
+  const left=slot=>`${(slot+.5)*100/n}%`;
+  const clear=()=>{clearTimeout(tm);anims.forEach(a=>{try{a.cancel()}catch(e){}});anims=[]};
+  function build(){
+    n=score>=12?5:score>=6?4:3;pos=Array.from({length:n},(_,i)=>i);ball=gR(n);
+    st.innerHTML=`<div class="hm-ball" data-ball>⚾</div>`+pos.map((p,i)=>`<button class="hm" data-h="${i}" style="left:${left(p)};width:${Math.min(30,88/n)}%">${GW_HELMET(colors[0])}</button>`).join('');
+  }
+  const H=i=>st.querySelector(`[data-h="${i}"]`),B=()=>st.querySelector('[data-ball]');
+  function showBall(up){const b=B();b.style.left=left(pos[ball]);b.classList.toggle('on',up);H(ball).classList.toggle('up',up)}
+  async function round(){
+    clear();const my=++run;build();state='show';msg.textContent='Watch the ball…';
+    const wait=ms=>new Promise(r=>{tm=setTimeout(r,ms)});
+    await wait(300);if(my!==run)return;showBall(true);await wait(1300);if(my!==run)return;showBall(false);await wait(450);if(my!==run)return;
+    msg.textContent='';state='shuffle';
+    const swaps=Math.min(18,4+score),dur=Math.max(190,620-score*30);
+    for(let k=0;k<swaps;k++){
+      if(my!==run)return;
+      const a=gR(n);let b=gR(n-1);if(b>=a)b++;const ia=pos.indexOf(a),ib=pos.indexOf(b);
+      const ea=H(ia),eb=H(ib);
+      const go=(el,from,to,up)=>{const an=el.animate([{left:left(from),transform:'translate(-50%,0)'},{left:`${(from+to+1)*50/n}%`,transform:`translate(-50%,${up?-22:18}px)`},{left:left(to),transform:'translate(-50%,0)'}],{duration:dur,easing:'ease-in-out'});anims.push(an);el.style.left=left(to);return an.finished.catch(()=>{})};
+      pos[ia]=b;pos[ib]=a;
+      await Promise.all([go(ea,a,b,true),go(eb,b,a,false)]);anims=[];
+      if(my!==run)return;
+    }
+    state='pick';msg.textContent='Where’s the ball?';
+  }
+  st.onclick=e=>{const h=e.target.closest('[data-h]');if(!h||state!=='pick'||isPaused())return;state='reveal';const i=+h.dataset.h;
+    h.classList.add('up');const ok=i===ball;const b=B();b.style.left=left(pos[ball]);b.classList.add('on');if(!ok)H(ball).classList.add('up');
+    if(ok){score++;sEl.textContent=score;bEl.textContent=bestG('helmet',score);msg.textContent=score===6?'Got it! Now 4 helmets.':score===12?'Got it! Now 5 helmets.':'Got it!';pulse(h,'good')}
+    else{score=0;sEl.textContent=0;msg.textContent='Not that one. Back to the start.';pulse(h,'shake')}
+    tm=setTimeout(round,ok?1000:1700)};
+  round();
+  return{pause(){run++;clear();state='idle'},resume(){round()},destroy(){run++;clear()}};
+}
+
+/* ---------- Echo ---------- */
+// Four pads light up in a pattern. Repeat it. One more step each round.
+function mountSimon(root){
+  let seq=[],k=0,state='idle',tm=null,run=0;
+  root.innerHTML=`${gHead('simon','Length')}<div class="sm-pads" data-p>${[0,1,2,3].map(i=>`<button class="sm-pad p${i}" data-i="${i}"></button>`).join('')}</div><p class="status" data-msg></p><p class="hint">Watch the pads light up, then tap them in the same order.</p>`;
+  const P=root.querySelector('[data-p]'),msg=root.querySelector('[data-msg]'),sEl=root.querySelector('[data-s]'),bEl=root.querySelector('[data-b]');
+  const tones=[330,415,494,659];
+  const flash=(i,ms)=>{const b=P.querySelector(`[data-i="${i}"]`);b.classList.add('lit');try{beep(tones[i],Math.min(.3,ms/1000))}catch(e){}setTimeout(()=>b.classList.remove('lit'),ms)};
+  function playSeq(){const my=++run;state='show';msg.textContent='Watch…';const ms=Math.max(260,560-seq.length*18);let j=0;
+    const step=()=>{if(my!==run)return;if(j>=seq.length){state='input';k=0;msg.textContent='Your turn';return}flash(seq[j++],ms);tm=setTimeout(step,ms+140)};tm=setTimeout(step,600)}
+  function start(){seq=[gR(4)];sEl.textContent=0;playSeq()}
+  P.onclick=e=>{const b=e.target.closest('[data-i]');if(!b||state!=='input'||isPaused())return;const i=+b.dataset.i;flash(i,180);
+    if(i!==seq[k]){state='idle';msg.textContent=`Missed at step ${k+1}. Starting over.`;pulse(P,'shake');tm=setTimeout(start,1500);return}
+    k++;if(k===seq.length){sEl.textContent=seq.length;bEl.textContent=bestG('simon',seq.length);state='idle';msg.textContent='Nice!';seq.push(gR(4));tm=setTimeout(playSeq,700)}};
+  start();
+  return{pause(){run++;clearTimeout(tm);state='idle'},resume(){playSeq()},destroy(){run++;clearTimeout(tm)}};
+}
+
+/* ---------- Spot tap ---------- */
+// A light pops up somewhere on the grid. Tap it before it goes out. Three misses and the run ends.
+function mountWhack(root){
+  let hits=0,lives=3,cur=-1,tm=null,state='idle';
+  root.innerHTML=`<div class="g-head"><span>Hits <b data-s>0</b></span><span>Lives <b data-l>♥♥♥</b></span><span>Best <b data-b>${bestG('whack')??0}</b></span></div><div class="wh-grid" data-g>${Array.from({length:9},(_,i)=>`<button data-i="${i}"></button>`).join('')}</div><p class="status" data-msg></p><p class="hint">Tap each light before it goes out. It gets faster. Three misses ends the run.</p>`;
+  const Gd=root.querySelector('[data-g]'),msg=root.querySelector('[data-msg]'),sEl=root.querySelector('[data-s]'),lEl=root.querySelector('[data-l]'),bEl=root.querySelector('[data-b]');
+  const win=()=>Math.max(420,1100-hits*18);
+  function pop(){clearTimeout(tm);if(cur>=0)Gd.children[cur].classList.remove('on');let i;do{i=gR(9)}while(i===cur);cur=i;Gd.children[i].classList.add('on');state='on';
+    tm=setTimeout(()=>{Gd.children[cur].classList.remove('on');cur=-1;miss()},win())}
+  function miss(){lives--;lEl.textContent='♥'.repeat(Math.max(0,lives))+'♡'.repeat(3-Math.max(0,lives));pulse(Gd,'shake');
+    if(lives<=0){state='over';msg.innerHTML=`Run over: ${hits} hits. <button class="link" data-again>Play again</button>`;return}tm=setTimeout(pop,500)}
+  function start(){hits=0;lives=3;sEl.textContent=0;lEl.textContent='♥♥♥';msg.textContent='';tm=setTimeout(pop,700)}
+  Gd.onclick=e=>{const b=e.target.closest('[data-i]');if(!b||state!=='on'||isPaused())return;const i=+b.dataset.i;
+    if(i===cur){clearTimeout(tm);b.classList.remove('on');pulse(b,'good');cur=-1;hits++;sEl.textContent=hits;bEl.textContent=bestG('whack',hits);state='wait';tm=setTimeout(pop,Math.max(120,300-hits*4))}
+    else{clearTimeout(tm);Gd.children[cur].classList.remove('on');cur=-1;state='wait';miss()}};
+  msg.onclick=e=>{if(e.target.closest('[data-again]'))start()};
+  start();
+  return{pause(){clearTimeout(tm);if(cur>=0){Gd.children[cur].classList.remove('on');cur=-1}if(state==='on')state='wait'},resume(){if(state!=='over')tm=setTimeout(pop,600)},destroy(){clearTimeout(tm)}};
+}
+
+/* ---------- Number order ---------- */
+// Numbers appear around the grid. Tap them 1, 2, 3… After your first tap the rest hide.
+function mountChimp(root){
+  let N=4,next=1,state='idle',tm=null;
+  root.innerHTML=`${gHead('chimp','Numbers')}<div class="ch-grid" data-g></div><p class="status" data-msg></p><p class="hint">Remember where each number is, then tap them in order. After your first tap the rest hide.</p>`;
+  const Gd=root.querySelector('[data-g]'),msg=root.querySelector('[data-msg]'),sEl=root.querySelector('[data-s]'),bEl=root.querySelector('[data-b]');
+  function round(){clearTimeout(tm);next=1;state='input';sEl.textContent=N;const cells=shuffle(Array.from({length:25},(_,i)=>i)).slice(0,N);
+    Gd.innerHTML=Array.from({length:25},(_,i)=>{const k=cells.indexOf(i);return k>=0?`<button data-n="${k+1}">${k+1}</button>`:'<span></span>'}).join('');msg.textContent=`${N} numbers`}
+  Gd.onclick=e=>{const b=e.target.closest('[data-n]');if(!b||state!=='input'||isPaused()||b.classList.contains('done'))return;
+    if(+b.dataset.n===next){b.classList.add('done');if(next===1)Gd.classList.add('hide');next++;
+      if(next>N){Gd.classList.remove('hide');bEl.textContent=bestG('chimp',N);msg.textContent='All right! One more number.';N=Math.min(25,N+1);state='idle';tm=setTimeout(round,800)}}
+    else{state='idle';Gd.classList.remove('hide');b.classList.add('bad');msg.textContent=`That was ${b.dataset.n}. Back to 4 numbers.`;N=4;tm=setTimeout(round,1700)}};
+  round();
+  return{pause(){},resume(){},destroy(){clearTimeout(tm)}};
+}
+
+/* ---------- Perfect rep ---------- */
+// The marker bounces up and down. Tap when it's inside the green zone. The zone shrinks and the marker speeds up.
+function mountPerfect(root){
+  let score=0,y=0,dir=1,zone={lo:40,hi:60},raf=0,last=0,lock=false,paused=false;
+  root.innerHTML=`<div class="pf-wrap" data-w>${gHead('perfect')}<div class="pf-track" data-t><i class="pf-zone" data-z></i><i class="pf-mark" data-m></i></div><p class="status" data-msg>Tap anywhere when the marker is in the green.</p><p class="hint">Tap when the marker is in the green zone. A miss resets your streak.</p></div>`;
+  const Tk=root.querySelector('[data-t]'),Z=root.querySelector('[data-z]'),Mk=root.querySelector('[data-m]'),msg=root.querySelector('[data-msg]'),sEl=root.querySelector('[data-s]'),bEl=root.querySelector('[data-b]');
+  function newZone(){const h=Math.max(7,26-score*1.2),lo=5+GR()*(90-h);zone={lo,hi:lo+h};Z.style.bottom=lo+'%';Z.style.height=h+'%'}
+  function frame(t){if(paused){raf=0;return}const dt=last?Math.min(50,t-last):16;last=t;const sp=(45+score*6)/1000;y+=dir*sp*dt;if(y>=100){y=100;dir=-1}if(y<=0){y=0;dir=1}Mk.style.bottom=`calc(${y}% - 3px)`;raf=requestAnimationFrame(frame)}
+  function tap(){if(lock||isPaused())return;const ok=y>=zone.lo&&y<=zone.hi;
+    if(ok){score++;sEl.textContent=score;bEl.textContent=bestG('perfect',score);msg.textContent=['Clean rep!','Perfect!','Nice!','Locked in!'][score%4];pulse(Z,'good');newZone()}
+    else{score=0;sEl.textContent=0;msg.textContent='Missed it. Streak reset.';pulse(Tk,'shake');lock=true;setTimeout(()=>{lock=false;newZone()},700)}}
+  root.querySelector('[data-w]').addEventListener('pointerdown',e=>{if(e.target.closest('.hint,.g-head'))return;tap()});
+  newZone();
+  return{pause(){paused=true;cancelAnimationFrame(raf);raf=0},resume(){paused=false;last=0;if(!raf)raf=requestAnimationFrame(frame)},destroy(){paused=true;cancelAnimationFrame(raf)}};
+}
+
+/* ---------- Go / no-go ---------- */
+// Green: tap fast. Red: hold back. Tests speed and self-control.
+function mountGoNoGo(root){
+  let score=0,cur=null,tm=null,state='idle';
+  root.innerHTML=`${gHead('gonogo')}<button class="gn-pad" data-p><span data-t>Get ready</span></button><p class="hint">Tap when it turns green. Don’t tap when it’s red. Too slow, or a tap on red, resets your streak.</p>`;
+  const Pd=root.querySelector('[data-p]'),Tx=root.querySelector('[data-t]'),sEl=root.querySelector('[data-s]'),bEl=root.querySelector('[data-b]');
+  const win=()=>Math.max(420,900-score*15);
+  function show(){clearTimeout(tm);const go=GR()<.7;cur=go;state='on';Pd.className='gn-pad '+(go?'go':'no');Tx.textContent=go?'Tap!':'Wait';
+    tm=setTimeout(()=>{if(go)fail('Too slow');else ok()},go?win():1100)}
+  function gap(){state='gap';Pd.className='gn-pad';Tx.textContent='';tm=setTimeout(show,500+gR(900))}
+  function ok(){score++;sEl.textContent=score;bEl.textContent=bestG('gonogo',score);gap()}
+  function fail(t){score=0;sEl.textContent=0;state='fail';Pd.className='gn-pad fail';Tx.textContent=t;clearTimeout(tm);tm=setTimeout(gap,1100)}
+  Pd.onpointerdown=()=>{if(isPaused())return;if(state==='on'){clearTimeout(tm);cur?ok():fail('That was red')}else if(state==='gap'){clearTimeout(tm);fail('Too early')}};
+  tm=setTimeout(gap,600);
+  return{pause(){clearTimeout(tm);state='idle';Pd.className='gn-pad';Tx.textContent='Paused'},resume(){gap()},destroy(){clearTimeout(tm)}};
+}
+
+/* ---------- 2-back ---------- */
+// Letters come one at a time. Tap "Match" when the letter is the same as the one two before it.
+function mountNBack(root){
+  let hist=[],score=0,tm=null,tapped=false,state='idle';
+  root.innerHTML=`${gHead('nback')}<div class="nb-row" data-h></div><div class="nb-cur" data-c></div><button class="primary nb-btn" data-m>Match</button><p class="hint">Tap Match when the letter is the same as the one 2 letters back. Missing a match, or tapping when it isn’t one, resets your streak.</p>`;
+  const Cur=root.querySelector('[data-c]'),Hs=root.querySelector('[data-h]'),Mb=root.querySelector('[data-m]'),sEl=root.querySelector('[data-s]'),bEl=root.querySelector('[data-b]');
+  const L='BCDFHKLMNPRST';
+  function judge(){if(hist.length<3)return;const match=hist[hist.length-1]===hist[hist.length-3];
+    if(match===tapped){score++;sEl.textContent=score;bEl.textContent=bestG('nback',score)}
+    else{score=0;sEl.textContent=0;pulse(Cur,'shake');Cur.classList.add('miss');setTimeout(()=>Cur.classList.remove('miss'),400)}}
+  function step(){clearTimeout(tm);if(state==='run'&&hist.length)judge();state='run';tapped=false;Mb.classList.remove('on');
+    const c=hist.length>=2&&GR()<.33?hist[hist.length-2]:L[gR(L.length)];hist.push(c);if(hist.length>40)hist.shift();
+    Cur.textContent=c;pulse(Cur,'pop');Hs.innerHTML=hist.slice(-4,-1).map(x=>`<i>${x}</i>`).join('');tm=setTimeout(step,Math.max(1300,2300-score*25))}
+  Mb.onclick=()=>{if(state!=='run'||isPaused()||tapped)return;tapped=true;Mb.classList.add('on')};
+  tm=setTimeout(step,600);
+  return{pause(){clearTimeout(tm);state='idle';hist=[];Cur.textContent='';Hs.innerHTML=''},resume(){tm=setTimeout(step,500)},destroy(){clearTimeout(tm)}};
+}
+
+/* ---------- What changed ---------- */
+// Study the icons. They hide for a moment, then one of them is different. Tap it.
+function mountChanged(root){
+  const ICONS=['🏋️','⚽','🍎','🚲','🎧','⏱️','🔥','💧','🌙','⭐','🎯','🧠','🥇','🍌','🧢','🎸','🚀','🌵','🐢','🎲','🍩','🏀','🎾','🥑'];
+  let score=0,state='idle',tm=null,changed=-1;
+  root.innerHTML=`${gHead('changed')}<div class="wc-grid" data-g></div><p class="status" data-msg></p><p class="hint">Remember the icons. When they come back, tap the one that changed. A miss resets your streak.</p>`;
+  const Gd=root.querySelector('[data-g]'),msg=root.querySelector('[data-msg]'),sEl=root.querySelector('[data-s]'),bEl=root.querySelector('[data-b]');
+  function round(){clearTimeout(tm);const n=Math.min(12,4+Math.floor(score/2)),set=gPickN(ICONS,n);changed=gR(n);const repl=gPick(ICONS.filter(x=>!set.includes(x)));
+    Gd.style.setProperty('--c',n<=4?2:n<=9?3:4);Gd.innerHTML=set.map(x=>`<button>${x}</button>`).join('');state='show';msg.textContent='Remember these…';
+    tm=setTimeout(()=>{Gd.classList.add('hide');msg.textContent='';tm=setTimeout(()=>{Gd.children[changed].textContent=repl;Gd.classList.remove('hide');state='input';msg.textContent='Which one changed?'},700)},Math.max(1200,2400-score*60))}
+  Gd.onclick=e=>{const b=e.target.closest('button');if(!b||state!=='input'||isPaused())return;state='idle';const i=[...Gd.children].indexOf(b);
+    if(i===changed){score++;sEl.textContent=score;bEl.textContent=bestG('changed',score);pulse(b,'good');msg.textContent='Spotted it!'}
+    else{score=0;sEl.textContent=0;pulse(b,'bad');Gd.children[changed].classList.add('right');msg.textContent='That one changed.'}
+    tm=setTimeout(round,i===changed?700:1600)};
+  round();
+  return{pause(){clearTimeout(tm);Gd.classList.remove('hide');state='idle'},resume(){round()},destroy(){clearTimeout(tm)}};
+}
+
+/* ---------- the list ---------- */
+// cat: memory, focus, speed, math, words, gym. Shown as filters on the Brain gym page.
+const GAMES4=[
+  {id:'helmet',name:'Helmet shuffle',skill:'Visual tracking',cat:'focus',icon:'⛑',mount:mountHelmet,best:v=>`Best streak ${v}`},
+  {id:'simon',name:'Echo',skill:'Sequence memory',cat:'memory',icon:'◰',mount:mountSimon,best:v=>`Best length ${v}`},
+  {id:'whack',name:'Spot tap',skill:'Reaction speed',cat:'speed',icon:'◉',mount:mountWhack,best:v=>`Best ${v} hits`},
+  {id:'chimp',name:'Number order',skill:'Spatial memory',cat:'memory',icon:'123',mount:mountChimp,best:v=>`Best ${v} numbers`},
+  {id:'perfect',name:'Perfect rep',skill:'Timing',cat:'speed',icon:'↕',mount:mountPerfect,best:v=>`Best streak ${v}`},
+  {id:'gonogo',name:'Go / no-go',skill:'Self-control',cat:'speed',icon:'●',mount:mountGoNoGo,best:v=>`Best streak ${v}`},
+  {id:'nback',name:'2-back',skill:'Working memory',cat:'memory',icon:'2↩',mount:mountNBack,best:v=>`Best streak ${v}`},
+  {id:'changed',name:'What changed',skill:'Visual memory',cat:'memory',icon:'⇄',mount:mountChanged,best:v=>`Best streak ${v}`},
+  {id:'recall',name:'Word recall',skill:'Verbal memory',cat:'memory',icon:'≣',mount:mountRecall,best:v=>`Best streak ${v}`},
+  {id:'tally',name:'Running total',skill:'Mental math',cat:'math',icon:'Σ',mount:mountTally,best:v=>`Best streak ${v}`},
+  {id:'sum',name:'Target sum',skill:'Mental math',cat:'math',icon:'+',mount:mountSum,best:v=>`Best streak ${v}`},
+  {id:'bigger',name:'Bigger one',skill:'Number sense',cat:'math',icon:'>',mount:mountBigger,best:v=>`Best streak ${v}`},
+  {id:'pct',name:'Percent of max',skill:'Percentages',cat:'gym',icon:'%',mount:mountPct,best:v=>`Best streak ${v}`},
+  {id:'convert',name:'Pounds and kilos',skill:'Unit conversion',cat:'gym',icon:'kg',mount:mountConvert,best:v=>`Best streak ${v}`},
+  {id:'clockmath',name:'Clock math',skill:'Time math',cat:'math',icon:'+⏱',mount:mountClockMath,best:v=>`Best streak ${v}`},
+  {id:'nextnum',name:'What comes next',skill:'Patterns',cat:'math',icon:'…',mount:mountNextNum,best:v=>`Best streak ${v}`},
+  {id:'symbol',name:'Shape math',skill:'Logic',cat:'math',icon:'▲',mount:mountSymbol,best:v=>`Best streak ${v}`},
+  {id:'roman',name:'Roman numerals',skill:'Number codes',cat:'math',icon:'XV',mount:mountRoman,best:v=>`Best streak ${v}`},
+  {id:'dice',name:'Dice total',skill:'Quick adding',cat:'speed',icon:'⚄',mount:mountDice,best:v=>`Best streak ${v}`},
+  {id:'missing',name:'Missing number',skill:'Visual scanning',cat:'focus',icon:'?#',mount:mountMissing,best:v=>`Best streak ${v}`},
+  {id:'shapes',name:'Shape count',skill:'Attention to detail',cat:'focus',icon:'★',mount:mountShapes,best:v=>`Best streak ${v}`},
+  {id:'samediff',name:'Same or different',skill:'Visual precision',cat:'focus',icon:'=≠',mount:mountSameDiff,best:v=>`Best streak ${v}`},
+  {id:'mirror',name:'Mirror or not',skill:'Mental rotation',cat:'focus',icon:'Я',mount:mountMirror,best:v=>`Best streak ${v}`},
+  {id:'clockread',name:'Read the clock',skill:'Clock reading',cat:'focus',icon:'◷',mount:mountClockRead,best:v=>`Best streak ${v}`},
+  {id:'switch',name:'Rule switch',skill:'Task switching',cat:'focus',icon:'⇅',mount:mountSwitch,best:v=>`Best streak ${v}`},
+  {id:'oddout',name:'Odd one out',skill:'Categories',cat:'words',icon:'◇',mount:mountOddOut,best:v=>`Best streak ${v}`},
+  {id:'letter',name:'Missing letter',skill:'Spelling',cat:'words',icon:'_',mount:mountLetter,best:v=>`Best streak ${v}`},
+  {id:'spell',name:'Spelled right?',skill:'Spelling',cat:'words',icon:'✓a',mount:mountSpell,best:v=>`Best streak ${v}`},
+  {id:'opposite',name:'Opposites',skill:'Vocabulary',cat:'words',icon:'↔',mount:mountOpposite,best:v=>`Best streak ${v}`},
+  {id:'synonym',name:'Same meaning',skill:'Vocabulary',cat:'words',icon:'≈',mount:mountSynonym,best:v=>`Best streak ${v}`},
+  {id:'capital',name:'Capitals',skill:'Geography',cat:'words',icon:'◎',mount:mountCapital,best:v=>`Best streak ${v}`},
+  {id:'muscle',name:'Name the muscle',skill:'Gym knowledge',cat:'gym',icon:'💪',mount:mountMuscle,best:v=>`Best streak ${v}`},
+  {id:'macro',name:'Macro math',skill:'Nutrition math',cat:'gym',icon:'g',mount:mountMacro,best:v=>`Best streak ${v}`},
+];
+
 const GAMES=[
   {id:'math',name:'Quick math',skill:'Arithmetic speed',icon:'±',mount:mountMath,best:v=>`Best streak ${v}`},
   {id:'plates',name:'Plate sequence',skill:'Working memory',icon:'◎',mount:mountSeq,best:v=>`Best length ${v}`},
@@ -2394,13 +2779,20 @@ const GAMES=[
   {id:'digits',name:'Number memory',skill:'Working memory',icon:'#',mount:mountDigits,best:v=>`Best ${v} digits`},
   {id:'dots',name:'Dot flash',skill:'Quick counting',icon:'⁘',mount:mountDots,best:v=>`Best streak ${v}`},
 ];
+// Skill groups for the Brain gym filters.
+const GAME_CAT={math:'math',plates:'memory',stroop:'focus',hunt:'speed',scramble:'words',odd:'focus',react:'speed',pairs:'memory',bar:'gym',hrdrop:'gym',hilo:'gym',grid:'memory',arrows:'focus',tensec:'speed',trivia:'words',digits:'memory',dots:'focus'};
+GAMES.forEach(g=>g.cat=GAME_CAT[g.id]||'focus');GAMES.push(...GAMES4);
+const GAME_CATS=[['all','All'],['memory','Memory'],['focus','Focus'],['speed','Speed'],['math','Math'],['words','Words'],['gym','Fitness']];
 function mountGame(id){
   if(G.game&&G.game.destroy)G.game.destroy();
   const g=GAMES.find(x=>x.id===id)||GAMES[0];G.id=g.id;ST.settings.game=g.id;saveSettings();
   GR=CH&&CH.g===g.id?pzRand(CH.s):Math.random;
   $('#gameRoot').innerHTML='';G.paused=true;G.game=g.mount($('#gameRoot'))||{};G.game.pause&&G.game.pause();
   $('#gFreeName').textContent=g.name;
-  $('#gChips').innerHTML=GAMES.map(x=>`<button class="chip" data-game="${x.id}" aria-pressed="${x.id===g.id}">${gameLocked(x.id)?'🔒 ':''}${x.name}</button>`).join('');
+  // With 50 games, put the current one and the ones you played most recently first.
+  const recent=[];[g.id,...scoreLog().slice().reverse().map(x=>x.g)].forEach(id=>{if(!recent.includes(id)&&GAMES.some(x=>x.id===id))recent.push(id)});
+  const order=[...recent.slice(0,8).map(id=>GAMES.find(x=>x.id===id)),...GAMES.filter(x=>!recent.slice(0,8).includes(x.id))];
+  $('#gChips').innerHTML=order.map(x=>`<button class="chip" data-game="${x.id}" aria-pressed="${x.id===g.id}">${gameLocked(x.id)?'🔒 ':''}${x.name}</button>`).join('');
   $('#gChNew').hidden=!!(CH&&CH.g===g.id)||!API.live;chBanner();
   try{const rows=puzzleRows();$('#gDailyN').textContent=`${rows.filter(x=>x.done).length}/${rows.length} done`}catch(e){}
   syncPause();
@@ -3120,7 +3512,7 @@ async function loadAccountData(){
   }else{
     ST.workouts=by.workout;ST.routines=by.routine;ST.custom=by.exercise;
     if(settings)ST.settings=Object.assign({},DEF_SETTINGS,settings);
-    if(active&&(!ST.active||(active.updated||0)>(ST.active.updated||0)))ST.active=active;
+    if(active&&(!ST.active||(active.updated||0)>(ST.active.updated||0))){ST.active=active;setTimeout(adoptRest,0)}
     if(!active&&owner===uid&&ST.active){/* keep the workout in progress on this phone */}
     // Finished or discarded on the watch while this app was closed: close it here too.
     if(endedMark&&ST.active&&ST.active.id===endedMark.id){if(endedMark.ended!=='discarded')rtRemember(ST.active);ST.active=null;setTimeout(rtAskLater,1400);setTimeout(()=>toast(endedMark.ended==='discarded'?'Workout discarded on your watch':'Workout finished on your watch'),600)}
@@ -3198,7 +3590,7 @@ function paywallHTML(msg){
   return `${GATE_LOGO}${!API.live?'<span class="preview-tag">Preview mode</span>':''}<h1>Choose your plan</h1>
     <div class="seg wide" style="grid-template-columns:1fr 1fr"><button data-int="month" aria-pressed="${!y}">Monthly</button><button data-int="year" aria-pressed="${y}">Yearly · save 33%</button></div>
     <div class="plans">
-      ${card('member','Member',['All 17 brain games between sets','Every daily puzzle: Mini grid, Hive, Sudoku, Queens, Dominoes and Mate in 1','Unlimited routines','Plans built for your goal','Recommended programs','Progress charts and leaderboards'])}
+      ${card('member','Member',['All 50 brain games between sets','Every daily puzzle: Mini grid, Hive, Sudoku, Queens, Dominoes and Mate in 1','Unlimited routines','Plans built for your goal','Recommended programs','Progress charts and leaderboards'])}
       ${card('pro','Pro',['Everything in Member',`${COACH}’s detailed Pro programs`,'New Pro programs as they’re added'])}
     </div>
     <p class="g-err" id="gErr">${esc(msg||'')}</p>
@@ -6595,6 +6987,7 @@ document.addEventListener('click',e=>{
     case'play':openGame();break;
     case'game-close':{const wasFree=G.free;closeGame();if(wasFree){softRender();break}if(ST.tab!=='workout')setTab('workout');const ns=nextSet();if(ns&&A&&A.restOver)goToRow(ns.i,ns.j);break}
     case'free-play':if(gameLocked(b.dataset.game)){openMember('games');break}openGame(true,b.dataset.game);break;
+    case'game-cat':LS.set('gameCat',b.dataset.c);softRender();break;
     case'member':openMember(b.dataset.why);break;
     case'daily':openDaily();break;
     case'puzzle':document.querySelectorAll('.pz-pick').forEach(o=>o.remove());openPuzzle(b.dataset.pz);break;
@@ -6992,6 +7385,7 @@ function mergeActive(a,b){
   (out.exercises||[]).forEach(e=>{const o=(older.exercises||[]).find(x=>x.uid===e.uid);if(!o)return;
     e.sets=(e.sets||[]).map(s=>{const os=(o.sets||[]).find(x=>x.id===s.id);return os&&(os.at||0)>(s.at||0)?os:s})});
   if(((older.restSync&&older.restSync.at)||0)>((out.restSync&&out.restSync.at)||0))out.restSync=older.restSync;
+  if(((older.lastWatchSet&&older.lastWatchSet.at)||0)>((out.lastWatchSet&&out.lastWatchSet.at)||0))out.lastWatchSet=older.lastWatchSet;
   // The exercise order follows whichever side reordered last, even if the other side saved after.
   if((older.orderAt||0)>(out.orderAt||0)){const pos=new Map((older.exercises||[]).map((e,i)=>[e.uid,i]));
     out.exercises=(out.exercises||[]).map((e,i)=>[e,pos.has(e.uid)?pos.get(e.uid):1e6+i]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);out.orderAt=older.orderAt}
@@ -6999,6 +7393,24 @@ function mergeActive(a,b){
 }
 // Record a rest timer change so a linked watch follows it.
 function markRest(){const A=ST.active;if(A)A.restSync={end:A.restEnd||0,at:Date.now(),by:'phone'}}
+// The rest the workout is really in, from the shared doc: the last set logged on the watch starts one,
+// and any later skip or extend (on either device) replaces it. Null if no rest is running.
+function remoteRest(A){
+  if(!A||!A.exercises)return null;
+  let end=0,at=0,after=null,total=0;
+  const ws=A.lastWatchSet;
+  if(ws&&ws.at){const i=A.exercises.findIndex(e=>e.uid===ws.e);if(i>=0){const x=A.exercises[i],sn=ssAfter(A.exercises,i),rest=sn&&!sn.rest?0:(x.rest??ST.settings.rest);
+    end=rest>0?ws.at+rest*1000:0;at=ws.at;total=rest*1000;after={i,j:Math.max(0,x.sets.findIndex(s=>s.id===ws.s))}}}
+  const rs=A.restSync;if(rs&&(rs.at||0)>=at){end=rs.end||0;at=rs.at;total=Math.max(total,end-at)}
+  return end>Date.now()+1000?{end,after,total:Math.max(total,end-Date.now())}:null;
+}
+// Pick up a rest that's running on the watch when this phone opens or catches up.
+function adoptRest(){
+  const A=ST.active;if(!A)return;const r=remoteRest(A);if(!r)return;
+  if(A.restEnd>Date.now()&&Math.abs(A.restEnd-r.end)<1500)return;
+  A.restEnd=r.end;A.restTotal=Math.max(A.restTotal||0,r.total);if(r.after)A.restAfter=r.after;A.restOver=false;restFired=false;warned=false;
+  N('restStart',A.restEnd,restLabel());LS.set('active',A);try{renderDock();syncPause();updateLock()}catch(e){}
+}
 const watchLinked=()=>API.live&&LS.get('watchLinked',false);
 function watchApplyRemote(R){
   if(!R||!R.id)return;
@@ -7014,7 +7426,7 @@ function watchApplyRemote(R){
   if(!L){
     // A workout started on the watch: open it here too.
     if(R.watch&&!LS.get('watchSeen',[]).includes(R.id)&&Date.now()-(R.updated||0)<6*3600e3){
-      ST.active=Object.assign({restEnd:0,restTotal:0,restAfter:null,restOver:false},R);LS.set('active',ST.active);
+      ST.active=Object.assign({restEnd:0,restTotal:0,restAfter:null,restOver:false},R);LS.set('active',ST.active);adoptRest();
       LS.set('watchSeen',[R.id,...LS.get('watchSeen',[])].slice(0,20));
       toast('Workout started on your watch');setTab('workout');wake();renderDock();
     }
@@ -7025,7 +7437,7 @@ function watchApplyRemote(R){
   let fresh=null;
   (M.exercises||[]).forEach((e,i)=>(e.sets||[]).forEach((s,j)=>{const le=L.exercises.find(x=>x.uid===e.uid),ls=le&&le.sets.find(x=>x.id===s.id);if(s.done&&!(ls&&ls.done))fresh={i,j}}));
   const restNew=!!(R.restSync&&R.restSync.by==='watch'&&R.restSync.at>((L.restSync&&L.restSync.at)||0));
-  if(!restNew&&JSON.stringify(M.exercises)===JSON.stringify(L.exercises)&&M.name===L.name)return;
+  if(!restNew&&JSON.stringify(M.exercises)===JSON.stringify(L.exercises)&&M.name===L.name){if(!(L.restEnd>Date.now())){['lastWatchSet','restSync'].forEach(k=>{if(R[k])L[k]=R[k]});adoptRest()}return}
   ['restEnd','restTotal','restAfter','restOver'].forEach(k=>M[k]=L[k]);
   if(restNew){
     // Rest skipped or extended on the watch.
@@ -7033,6 +7445,7 @@ function watchApplyRemote(R){
     if(M.restEnd){M.restTotal=Math.max(M.restTotal||0,M.restEnd-Date.now());restFired=false;N('restStart',M.restEnd,restLabel())}
     else{M.restOver=false;restFired=true;N('restCancel')}
   }
+  if(R.lastWatchSet&&(!M.lastWatchSet||(R.lastWatchSet.at||0)>(M.lastWatchSet.at||0)))M.lastWatchSet=R.lastWatchSet;
   ST.active=M;LS.set('active',M);orderSeen=orderSig(M);
   if(restNew){renderDock();syncPause();updateLock()}
   // A set logged on the watch starts the rest timer here too, counted from when it was logged on the
@@ -7040,6 +7453,7 @@ function watchApplyRemote(R){
   // (skipped or extended) after that set, or if the rest is already over.
   const ws=R.lastWatchSet,watchRestLater=R.restSync&&R.restSync.by==='watch'&&ws&&R.restSync.at>=ws.at;
   if(fresh&&ws&&!watchRestLater)startRest(fresh.i,fresh.j,ws.at);
+  else if(!(ST.active.restEnd>Date.now()))adoptRest();
   softRender();try{updateLock()}catch(e){}
 }
 function onDocChange(p){
@@ -7090,7 +7504,7 @@ function syncWatchCache(now){
   clearTimeout(wcTimer);
   wcTimer=setTimeout(()=>{
     const doc={unit:u(),rest:ST.settings.rest,schedule:{days:(ST.settings.schedule&&ST.settings.schedule.days)||{}},
-      routines:ST.routines.filter(r=>!r.template).slice(0,30).map(r=>({id:r.id,name:r.name,ex:r.exercises.filter(e=>EXMAP[e.exId]).slice(0,20).map(e=>({exId:e.exId,name:exOf(e).name,type:EXMAP[e.exId].type||'w',rest:e.rest??null,note:e.note||'',ss:e.ss||null,
+      routines:ST.routines.filter(r=>!r.template).slice(0,30).map(r=>({id:r.id,name:r.name,ex:r.exercises.filter(e=>EXMAP[e.exId]).slice(0,20).map(e=>({exId:e.exId,name:exOf(e).name,type:EXMAP[e.exId].type||'w',rest:e.rest??null,note:e.note||'',ss:e.ss||null,each:isEach(e),
         sets:e.sets.slice(0,12).map(s=>({kind:s.kind||'n',w:s.w??null,r:s.r??null,t:s.t??null,d:s.d??null}))}))}))};
     const key=JSON.stringify(doc);if(key===LS.get('watchCacheKey',''))return;
     API.putDoc('watch','cache',doc).then(()=>LS.set('watchCacheKey',key)).catch(()=>{});
@@ -9240,7 +9654,7 @@ const MEMBER_WHY={
   readiness:['Train for how you recovered','Member adds your Garmin sleep, HRV, resting heart rate and stress to your daily readiness, and adjusts today’s workout for you.'],
   plan_more:['Upgrade to Member','Unlock everything Brainweight has to offer.'],
 };
-const MEMBER_LIST=['All 17 brain games','Every daily puzzle','Unlimited routines','Plans built for your goal','Recommended programs','Progress charts and PR history','Daily readiness from your Garmin data','Leaderboards and challenges'];
+const MEMBER_LIST=['All 50 brain games','Every daily puzzle','Unlimited routines','Plans built for your goal','Recommended programs','Progress charts and PR history','Daily readiness from your Garmin data','Leaderboards and challenges'];
 function openMember(reason){
   const w=MEMBER_WHY[reason]||MEMBER_WHY.plan_more,had=!!ME.access?.subscription?.had_trial;let iv='month';
   const o=sheet(`<span class="badge teal" style="align-self:flex-start">Member</span><h2>${esc(w[0])}</h2><p class="muted">${esc(w[1])}</p>
