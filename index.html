@@ -281,6 +281,8 @@ button.card:hover{border-color:#2D3746}
 .pz-time{font-size:14px;color:var(--muted);margin-left:auto;margin-right:12px}
 .pz-tools{display:flex;gap:6px;margin-top:4px}
 .pz-tools button{flex:1;min-height:42px;font-size:13px;padding:0 8px}
+.pz-give.sure{background:var(--bad);color:#fff;border-color:transparent}
+.dw-give{display:flex;justify-content:center;margin-top:10px}.dw-give button{min-height:38px;font-size:13px;padding:0 16px}
 /* mini grid */
 .mn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:min(100%,330px);margin:0 auto;aspect-ratio:1}
 .mn-c{position:relative;background:var(--surface-2);border-radius:6px;display:grid;place-items:center;font:700 min(7vw,26px) var(--display);text-transform:uppercase;border:2px solid transparent;padding:0}
@@ -310,6 +312,9 @@ button.card:hover{border-color:#2D3746}
 .hv-found summary{cursor:pointer;font-size:14px;font-weight:700}
 .hv-found div{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:14px;text-transform:capitalize}
 .hv-found .pg{color:var(--p15);font-weight:800}
+.hv-all{margin-bottom:10px}.hv-all>div{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:14px;text-transform:capitalize;color:var(--muted)}
+.hv-all .got{color:var(--fg);font-weight:800}.hv-all .pg{color:var(--p15)}
+.hv-done .hv-comb,.hv-done .hv-tools,.hv-done .hv-input{opacity:.45;pointer-events:none}
 /* groups */
 .gp-board{display:flex;flex-direction:column;gap:6px}
 .gp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -1025,6 +1030,16 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 
 /* games 4 */
 .g-cats{margin-bottom:-4px}
+.g-groups{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-group{text-align:left;border-radius:18px;padding:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0;min-height:132px}
+.g-group:hover{border-color:rgba(52,227,200,.5)}
+.g-group .gg-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--mind-dim);color:var(--mind);font:800 17px var(--display);margin-bottom:6px}
+.g-group b{font:800 17px/1.2 var(--body-font)}
+.g-group .gg-sub{font-size:13px;color:var(--muted);line-height:1.3}
+.g-group .gg-n{margin-top:auto;padding-top:6px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mind)}
+.g-group.gg-all{background:var(--mind-dim);border-color:rgba(52,227,200,.35)}
+.g-recent{display:flex;flex-direction:column;gap:8px}
+.g-back{display:flex;align-items:center;gap:10px}.g-back h3{margin:0;flex:1;font:800 20px var(--body-font)}.g-back .link{font-size:15px;padding:6px 0}
 .qz-p{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font:600 22px/1.3 var(--body-font,inherit);padding-block:8px}
 .qz-p b{color:var(--mind)}.qz-sm{font-size:20px}.qz-word{font:700 clamp(30px,9vw,42px) var(--mono);letter-spacing:.08em}.qz-word u{text-decoration:none;color:var(--mind);border-bottom:3px solid var(--mind);padding:0 .1em}
 .qz-x{font:500 14px var(--body-font,inherit);color:var(--muted);margin:0}
@@ -1079,7 +1094,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='66';
+var APP_VERSION='69';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -1464,6 +1479,19 @@ Burpee|Full body|Bodyweight
 Box jump|Full body|Bodyweight
 Broad jump|Full body|Bodyweight
 Depth jump|Full body|Bodyweight
+Vertical jump|Full body|Bodyweight
+Tuck jump|Full body|Bodyweight
+Seated box jump|Full body|Bodyweight
+Pogo hops|Full body|Bodyweight
+Single-leg hop|Full body|Bodyweight
+Lateral bound|Full body|Bodyweight
+Hurdle hop|Full body|Bodyweight
+Trap bar jump|Full body|Trap bar
+Medicine ball chest pass|Full body|Medicine ball
+Medicine ball scoop toss|Full body|Medicine ball
+Rotational medicine ball throw|Full body|Medicine ball
+Overhead medicine ball throw|Full body|Medicine ball
+Single-leg balance|Full body|Bodyweight|t
 Wall ball|Full body|Medicine ball
 Ball slam|Full body|Medicine ball
 Farmer's walk|Full body|Dumbbell,Kettlebell,Trap bar,Farmer handles|c
@@ -1483,6 +1511,11 @@ Incline walk|Cardio|Cardio machine|d
 Walking|Cardio|Bodyweight|d
 Hiking|Cardio|Bodyweight|d
 Sprints|Cardio|Bodyweight|d
+Acceleration sprint|Cardio|Bodyweight
+Flying sprint|Cardio|Bodyweight
+Pro agility shuttle|Cardio|Bodyweight
+A-skip|Cardio|Bodyweight|t
+Lateral shuffle|Cardio|Bodyweight|t
 Shuttle run|Cardio|Bodyweight|d
 Cycling|Cardio|Bike|d
 Stationary bike|Cardio|Cardio machine|d
@@ -1799,8 +1832,23 @@ function gamesHTML(){
   return `${puzzlesHTML()}<section class="hero"><span class="eyebrow">Brain gym</span><h2>Train your <span class="m">mind</span>,<br>no barbell needed.</h2>
     <p class="muted" style="font-size:14px">Play any game as long as you like. Your best scores carry over to your rest breaks.</p><button class="primary" data-act="leaderboard">🏆 Leaderboards and challenges</button></section>
     ${ST.active?'<p class="muted" style="font-size:14px">You have a workout going, so games unlock only while you rest. Finish it to free-play.</p>':''}
-    ${(()=>{const c=LS.get('gameCat','all');return`<div class="chips scroll g-cats">${GAME_CATS.map(([k,n])=>`<button class="chip" data-act="game-cat" data-c="${k}" aria-pressed="${k===c}">${n}${k==='all'?` · ${GAMES.length}`:''}</button>`).join('')}</div>`})()}
-    <div class="gamegrid">${GAMES.filter(g=>{const c=LS.get('gameCat','all');return c==='all'||g.cat===c}).map(g=>{const v=bestG(g.id);return `<button class="gcard" data-act="free-play" data-game="${g.id}"><span class="gi">${g.icon}</span><div><b>${g.name}</b><br><span>${g.skill}</span></div><span class="best">${gameLocked(g.id)?'🔒 Member':v!=null?g.best(v):'Not played yet'}</span></button>`}).join('')}</div>`;
+    ${gameGroupsHTML()}`;
+}
+function gameCardHTML(g){const v=bestG(g.id);return `<button class="gcard" data-act="free-play" data-game="${g.id}"><span class="gi">${g.icon}</span><div><b>${g.name}</b><br><span>${g.skill}</span></div><span class="best">${gameLocked(g.id)?'🔒 Member':v!=null?g.best(v):'Not played yet'}</span></button>`}
+function gameGroupsHTML(){
+  let c=LS.get('gameGrp','');if(c&&c!=='all'&&!GAME_CAT_INFO[c])c='';
+  if(!c){
+    // The groups first. Recently played games sit above them so you can jump straight back in.
+    const recent=[];scoreLog().slice().reverse().forEach(x=>{if(!recent.includes(x.g)&&GAMES.some(g=>g.id===x.g))recent.push(x.g)});
+    return `${recent.length?`<div class="g-recent"><span class="eyebrow">Played recently</span><div class="chips scroll">${recent.slice(0,6).map(id=>{const g=GAMES.find(x=>x.id===id);return `<button class="chip" data-act="free-play" data-game="${id}">${g.icon} ${esc(g.name)}</button>`}).join('')}</div></div>`:''}
+      <div class="g-groups">${GAME_CATS.filter(([k])=>k!=='all').map(([k,n])=>{const gs=GAMES.filter(g=>g.cat===k),played=gs.filter(g=>bestG(g.id)!=null).length;
+        return `<button class="g-group gg-${k}" data-act="game-cat" data-c="${k}"><span class="gg-ic">${GAME_CAT_INFO[k][0]}</span><b>${n}</b><span class="gg-sub">${GAME_CAT_INFO[k][1]}</span><span class="gg-n">${gs.length} games${played?` · ${played} played`:''}</span></button>`}).join('')}
+        <button class="g-group gg-all" data-act="game-cat" data-c="all"><span class="gg-ic">✦</span><b>All games</b><span class="gg-sub">Every game in one list</span><span class="gg-n">${GAMES.length} games</span></button></div>`;
+  }
+  const name=c==='all'?'All games':GAME_CATS.find(x=>x[0]===c)[1],list=GAMES.filter(g=>c==='all'||g.cat===c);
+  return `<div class="g-back"><button class="link" data-act="game-cat" data-c="">‹ Groups</button><h3>${name}</h3><span class="muted mono" style="font-size:12px">${list.length} games</span></div>
+    <div class="chips scroll g-cats">${GAME_CATS.map(([k,n])=>`<button class="chip" data-act="game-cat" data-c="${k}" aria-pressed="${k===c}">${n}</button>`).join('')}</div>
+    <div class="gamegrid">${list.map(gameCardHTML).join('')}</div>`;
 }
 function historyHTML(){
   const W=ST.workouts;
@@ -2782,7 +2830,18 @@ const GAMES=[
 // Skill groups for the Brain gym filters.
 const GAME_CAT={math:'math',plates:'memory',stroop:'focus',hunt:'speed',scramble:'words',odd:'focus',react:'speed',pairs:'memory',bar:'gym',hrdrop:'gym',hilo:'gym',grid:'memory',arrows:'focus',tensec:'speed',trivia:'words',digits:'memory',dots:'focus'};
 GAMES.forEach(g=>g.cat=GAME_CAT[g.id]||'focus');GAMES.push(...GAMES4);
-const GAME_CATS=[['all','All'],['memory','Memory'],['focus','Focus'],['speed','Speed'],['math','Math'],['words','Words'],['gym','Fitness']];
+// Game groups: the Brain gym shows these first, then the games inside the one you pick.
+const GAME_GROUP={
+  reaction:['react','whack','perfect','gonogo','tensec','hunt'],
+  memory:['plates','pairs','grid','digits','simon','chimp','nback','changed','recall'],
+  focus:['stroop','odd','arrows','dots','helmet','missing','shapes','samediff','mirror','clockread','switch'],
+  math:['math','tally','sum','bigger','clockmath','nextnum','symbol','roman','dice'],
+  words:['scramble','oddout','letter','spell','opposite','synonym'],
+  trivia:['trivia','capital','hilo','muscle'],
+  gym:['bar','pct','convert','macro','hrdrop']};
+Object.entries(GAME_GROUP).forEach(([c,ids])=>ids.forEach(id=>{const g=GAMES.find(x=>x.id===id);if(g)g.cat=c}));
+const GAME_CATS=[['all','All'],['reaction','Reaction'],['memory','Memory'],['focus','Focus'],['math','Math'],['words','Words'],['trivia','Trivia'],['gym','Gym math']];
+const GAME_CAT_INFO={reaction:['ϟ','Speed and timing'],memory:['◫','Hold it in your head'],focus:['◎','Spot it, track it'],math:['÷','Numbers in your head'],words:['Aa','Spelling and vocabulary'],trivia:['?','Know your stuff'],gym:['kg','Plates, percents and macros']};
 function mountGame(id){
   if(G.game&&G.game.destroy)G.game.destroy();
   const g=GAMES.find(x=>x.id===id)||GAMES[0];G.id=g.id;ST.settings.game=g.id;saveSettings();
@@ -4082,7 +4141,7 @@ const PLAN_MUSCLES={
   glutes:{name:'Glutes',slots:['hipThrust','glute2','singleLeg','rdl','glute3'],days:['lower','full']},
   core:{name:'Core',slots:['abs','core2','obliques'],days:['lower','pull','full','upper','push']},
 };
-const PLAN_GOALS={lift:'Get stronger at a lift',muscle:'Hit a muscle hard',size:'Build muscle',strength:'Get stronger overall',lean:'Get lean and fit',cardio:'Build conditioning',mobility:'Get loose and mobile'};
+const PLAN_GOALS={athletic:'Get faster or more explosive',lift:'Get stronger at a lift',muscle:'Hit a muscle hard',size:'Build muscle',strength:'Get stronger overall',lean:'Get lean and fit',cardio:'Build conditioning',mobility:'Get loose and mobile'};
 
 function planPick(slot,equip,avoid,barOK){
   const allowed=PLAN_EQUIP[equip],lim=PLAN_LIM,sp=PLAN_SPORT;
@@ -4133,10 +4192,15 @@ function buildSets(exId,sets,reps,opts={}){
   }
   return out;
 }
-function generatePlan(a){
-  PLAN_LIM=planLimits(a);PLAN_SPORT=planSport(a,PLAN_LIM);PLAN_EXP=isMoveGoal(a.goal)?null:a.exp;
-  if(isMoveGoal(a.goal)){PLAN_LIM=null;PLAN_SPORT=null;return planWeightGoal(generateMovePlan(a),a)}
-  try{const p=generatePlanInner(a);return planWeightGoal(a.equip==='mine'?kitAdjustPlan(p):p,a)}finally{PLAN_LIM=null;PLAN_SPORT=null;PLAN_EXP=null}
+function generatePlan(a0){
+  // Age caps the days and time, and kids and young teens don't work from a max.
+  const AR=ageRule(a0),a=Object.assign({},a0),capped=AR.maxDays&&+a.days>AR.maxDays;
+  if(capped)a.days=AR.maxDays;if(AR.maxTime&&+a.time>AR.maxTime)a.time=AR.maxTime;
+  if(AR.noMax){a.bestW='';a.target='';a.targetBy=0}
+  const fin=p=>{p=ageAdjustPlan(p,a);if(capped)p.notes.push(`For ages ${ageName(a.age)}, ${AR.maxDays} days a week is plenty. Play sports or stay active on the other days.`);p.answers=a0;return p};
+  PLAN_LIM=ageLimits(planLimits(a),a);PLAN_SPORT=a.goal==='athletic'?null:planSport(a,PLAN_LIM);PLAN_EXP=isMoveGoal(a.goal)?null:(AR.youth||AR.easy)&&a.exp!=='adv'?'new':a.exp;
+  if(isMoveGoal(a.goal)){PLAN_LIM=null;PLAN_SPORT=null;return fin(planWeightGoal(generateMovePlan(a),a))}
+  try{const p=a.goal==='athletic'?generateAthPlan(a):generatePlanInner(a);return fin(planWeightGoal(a.equip==='mine'?kitAdjustPlan(p):p,a))}finally{PLAN_LIM=null;PLAN_SPORT=null;PLAN_EXP=null}
 }
 // Lose, maintain or gain weight: a little easy cardio to finish lifting days when losing, and a pointer to Meals.
 function planWeightGoal(p,a){
@@ -4318,7 +4382,7 @@ function timeStepHTML(val,min,max,key){
   key=key||'time';const v=Math.min(max,Math.max(min,Math.round((+val||45)/5)*5));
   return`<div class="tstep" data-k="${key}"><button class="chip" data-v="${v-5}" ${v<=min?'disabled':''} aria-label="5 minutes less">−</button><b aria-live="polite">${v}${v>=max?'+':''} min</b><button class="chip" data-v="${v+5}" ${v>=max?'disabled':''} aria-label="5 minutes more">+</button></div>`;
 }
-const PLAN_DEF={goal:'lift',lift:'bench',muscle:'chest',exp:'mid',days:4,time:60,equip:'gym',bestW:'',bestR:'',target:'',targetBy:0,limits:[],sport:'none',season:'off',wgoal:'none'};
+const PLAN_DEF={goal:'lift',lift:'bench',muscle:'chest',ath:'speed',age:'',exp:'mid',days:4,time:60,equip:'gym',bestW:'',bestR:'',target:'',targetBy:0,limits:[],sport:'none',season:'off',wgoal:'none'};
 const myPlan=()=>ST.settings.plan||null;
 function planNextIndex(p){
   if(!p)return 0;const names=p.days.map(d=>`${p.title} · ${d.name}`);
@@ -4349,6 +4413,7 @@ function openPlanBuilder(prefill){
   const a=Object.assign({},PLAN_DEF,ST.settings.level?{exp:ST.settings.level}:{},(myPlan()&&myPlan().answers)||{},prefill||{});
   if(ST.settings.level&&!(prefill&&prefill.exp)&&!isMoveGoal(a.goal))a.exp=ST.settings.level;
   if((!a.wgoal||a.wgoal==='none')&&ST.settings.body&&ST.settings.body.goal)a.wgoal=ST.settings.body.goal;
+  if(!a.age&&ST.settings.age)a.age=ST.settings.age;
   const o=sheet(`<div class="sheet-h"><button class="link" data-close>Cancel</button><h2>Build my plan</h2><span style="width:52px"></span></div><div id="pbBox"></div>`,{full:true});
   o.querySelector('.sheet').style.overflowY='auto';
   const box=o.querySelector('#pbBox');
@@ -4357,7 +4422,9 @@ function openPlanBuilder(prefill){
     // Fill in the best set from the PR board when there's one with reps.
     if(a.goal==='lift'&&a.lift!=='pullup'&&!a.bestW){const L=PLAN_LIFTS[a.lift],b=L?prBestFor((PLAN_SLOTS[L.slot]||[])[0]):null;if(b&&b.r&&b.r<=12){a.bestW=dispW(b.w);a.bestR=String(b.r)}}
     box.innerHTML=`<div class="stack">
-      <div class="field"><label>What’s your goal?</label>${chips('goal',[['lift','Get stronger at a lift'],['muscle','Hit a muscle hard'],['size','Build muscle'],['strength','Get stronger overall'],['lean','Get lean and fit'],['cardio','Build conditioning'],['mobility','Get loose and mobile']])}</div>
+      <div class="field"><label>What’s your goal?</label>${chips('goal',[['lift','Get stronger at a lift'],['muscle','Hit a muscle hard'],['size','Build muscle'],['strength','Get stronger overall'],['athletic','Get faster or more explosive'],['lean','Get lean and fit'],['cardio','Build conditioning'],['mobility','Get loose and mobile']])}</div>
+      ${a.goal==='athletic'?`<div class="field"><label>What do you want most?</label>${chips('ath',ATH_GOALS)}<p class="g-note" style="text-align:left;margin:4px 0 0">${{speed:'Sprints, sprint drills and the strength that drives them: hamstrings, hips and single-leg power.',jump:'Jumps that build up as you improve, plus squats, hips and springy calves.',power:'Explosive lifts, jumps and medicine ball throws, plus heavy strength work.'}[a.ath]||''}</p></div>`:''}
+      <div class="field"><label>Age</label>${chips('age',AGE_OPTS)}<p class="g-note" style="text-align:left;margin:4px 0 0">${a.age&&ageRule(a).note?esc(ageRule(a).note):'We adjust the exercises, reps, rest and jumps for your age.'}</p></div>
       <div class="field"><label>Body weight goal (optional)</label>${chips('wgoal',[['none','Not sure'],['lose','Lose weight'],['maintain','Maintain'],['gain','Gain weight']])}</div>
       ${a.goal==='lift'?`<div class="field"><label>Which lift?</label>${chips('lift',[['bench','Bench press'],['squat','Squat'],['deadlift','Deadlift'],['ohp','Overhead press'],['pullup','Pull-ups']])}</div>
         <div class="field"><label>${a.lift==='pullup'?'Most pull-ups you can do in a row (optional)':'Your best recent set (optional)'}</label>
@@ -4372,7 +4439,7 @@ function openPlanBuilder(prefill){
       <div class="field"><label>Time per workout</label>${isMoveGoal(a.goal)?timeStepHTML(a.time,10,90):timeStepHTML(a.time,15,120)}</div>
       ${a.goal==='mobility'?'':`<div class="field"><label>Equipment</label>${chips('equip',[['gym','Full gym'],['mine','My equipment'],['db','Dumbbells'],['bw','No equipment']])}
         ${a.equip==='mine'?`<div class="card kit-sum"><span>${esc(kitSummary())}</span><button class="link" id="pbKit">${kitEmpty()?'Add your equipment':'Edit'}</button></div>`:''}</div>
-      `}${isMoveGoal(a.goal)?'':`<div class="field"><label>Training for a sport? (optional)</label>${chips('sport',[['none','No sport'],...SPORT_ORDER.map(k=>[k,PLAN_SPORTS[k].name])])}
+      `}${isMoveGoal(a.goal)||a.goal==='athletic'?'':`<div class="field"><label>Training for a sport? (optional)</label>${chips('sport',[['none','No sport'],...SPORT_ORDER.map(k=>[k,PLAN_SPORTS[k].name])])}
         <p class="g-note" style="text-align:left;margin:4px 0 0">We’ll add explosive work and exercises built for your sport.</p></div>
       ${PLAN_SPORTS[a.sport]?`<div class="field"><label>Season</label>${chips('season',[['off','Off-season'],['in','In season']])}</div>`:''}`}
       <div class="field"><label>Any limitations or sore spots? (optional)</label>
@@ -4389,7 +4456,7 @@ function openPlanBuilder(prefill){
     const had=myPlan();
     box.innerHTML=`<div class="stack">
       <section class="hero plan-hero"><span class="eyebrow">${esc(p.goal)}</span><h2>${esc(p.title)}</h2>
-        <div class="prog-meta"><span class="badge teal">4 weeks</span><span class="badge">${p.days.length} days a week</span><span class="badge">~${p.minutes} min</span>${p.sport?`<span class="badge teal">For ${esc(p.sport.name.toLowerCase())}${p.sport.inSeason?' · in season':''}</span>`:''}${(p.limits||[]).map(k=>`<span class="badge">Easy on ${esc(PLAN_LIMITS[k].name.toLowerCase())}</span>`).join('')}</div>${p.target?goalCardHTML(p):''}</section>
+        <div class="prog-meta"><span class="badge teal">4 weeks</span><span class="badge">${p.days.length} days a week</span><span class="badge">~${p.minutes} min</span>${p.sport?`<span class="badge teal">For ${esc(p.sport.name.toLowerCase())}${p.sport.inSeason?' · in season':''}</span>`:''}${p.age?`<span class="badge">Ages ${esc(ageName(p.age))}</span>`:''}${(p.limits||[]).map(k=>`<span class="badge">Easy on ${esc(PLAN_LIMITS[k].name.toLowerCase())}</span>`).join('')}</div>${p.target?goalCardHTML(p):''}</section>
       ${p.notes.map(n=>`<p class="muted" style="font-size:14px;margin:0">${esc(n)}</p>`).join('')}
       <div class="card"><h3>How the 4 weeks go</h3><ol class="plan-weeks">${p.weekly.map(w=>`<li>${esc(w)}</li>`).join('')}</ol></div>
       ${p.days.map(planDayHTML).join('')}
@@ -4400,7 +4467,7 @@ function openPlanBuilder(prefill){
       <p class="g-note" style="text-align:left">General guidance only, not medical or professional advice. Check with a doctor before starting a new program.</p></div>`;
     o.querySelector('.sheet').scrollTop=0;
     const save=start=>{
-      if(!isMoveGoal(a.goal))setLevel(a.exp);
+      if(!isMoveGoal(a.goal))setLevel(a.exp);if(a.age&&ST.settings.age!==a.age)ST.settings.age=a.age;
       const rep=box.querySelector('#pbReplace');
       if(had&&(!rep||rep.checked))(had.routineIds||[]).forEach(id=>{if(ST.routines.some(r=>r.id===id))delItem('routines',id)});
       p.routineIds=p.days.map(d=>{const r={id:'r-'+newId(),name:`${p.title} · ${d.name}`,exercises:clone(d.exercises)};putItem('routines',r);return r.id});
@@ -4558,6 +4625,179 @@ function planSport(a,lim){
   const power=S.power.map(safe).filter(l=>l.length);
   if(!power.length)power.push(SP_ANTI); // nothing explosive is safe, so use anti-rotation core work instead
   return{key:a.sport,name:S.name,power,add:S.add.map(safe).filter(l=>l.length),swap:S.swap,avoid:new Set(S.avoid),inSeason:a.season==='in',note:S.note};
+}
+
+/* ---------- age ---------- */
+// Age ranges change what's safe and what works: kids learn movements with light loads, teens build
+// technique before heavy singles, and older lifters get more warm-up, more rest and gentler versions.
+// Rules follow common youth and older-adult strength guidelines (NSCA, ACSM).
+const AGE_OPTS=[['a8','8–12'],['a13','13–15'],['a16','16–18'],['a19','19–34'],['a35','35–49'],['a50','50–64'],['a65','65+']];
+const AGE_RULES={
+  a8:{name:'8 to 12',youth:true,minReps:10,maxRest:90,maxDays:3,maxTime:60,noBar:true,noOly:true,noDepth:true,noMax:true,plyo:1,maxSets:3,
+    note:'Ages 8 to 12: light weights and bodyweight moves with 10 to 15 smooth reps. Learning good form comes first. Add reps before weight, and have an adult or coach watch. No max lifts.'},
+  a13:{name:'13 to 15',youth:true,minReps:6,maxRest:120,maxDays:4,noOly:true,noDepth:true,noMax:true,plyo:2,maxSets:4,
+    note:'Ages 13 to 15: build good technique with moderate weights, 6 or more reps a set and 2 or 3 reps left in the tank. A coach should teach the barbell lifts first. No max lifts yet.'},
+  a16:{name:'16 to 18',minReps:3,maxDays:5,plyo:3,
+    note:'Ages 16 to 18: you can train much like an adult. Keep heavy sets at 3 reps or more, and sleep 8 to 10 hours. That’s when you recover and grow.'},
+  a19:{},a35:{note:'35 to 49: warm up a little longer, and take an easy week every 4 to 6 weeks.'},
+  a50:{name:'50 to 64',minReps:6,warm:1,restPlus:30,noDepth:true,plyo:2,maxDays:5,maxSets:5,
+    note:'Ages 50 to 64: a little more warm-up and rest, sets of 6 or more instead of very heavy singles, and low-impact jumps. Strength and power training is one of the best things you can do at this age.'},
+  a65:{name:'65 and up',minReps:8,warm:1,restPlus:30,noDepth:true,noOly:true,noJump:true,maxDays:4,maxSets:4,balance:true,easy:true,
+    note:'65 and up: steady sets of 8 to 12, machines and dumbbells over heavy barbells, and power work like fast step-ups and ball throws instead of jumps. Balance work is built in. Check with your doctor before you start.'},
+};
+const ageRule=a=>AGE_RULES[a&&a.age]||{};
+const ageName=k=>(AGE_OPTS.find(x=>x[0]===k)||[])[1]||'';
+const ATH_JUMP=/jump|hop|bound|depth|tuck|pogo|hurdle|burpee|sprint|shuttle|skip|shuffle/;
+// Exercises an age range should skip, and the safer versions to try first.
+function ageLimits(lim,a){
+  const R=ageRule(a);if(!R.name&&!R.note)return lim;
+  const avoid=new Set(lim.avoid),swap=Object.assign({},lim.swap);
+  EX.forEach(e=>{const id=e.id;
+    if(R.noBar&&['Barbell','Trap bar','Smith machine'].includes(e.equip))avoid.add(id);
+    if(R.noOly&&(e.muscle==='Olympic'||/clean|snatch|jerk/.test(id)))avoid.add(id);
+    if(R.noJump&&ATH_JUMP.test(id)&&e.muscle!=='Mobility')avoid.add(id);
+  });
+  if(R.noDepth)['depth-jump','hurdle-hop'].forEach(id=>avoid.add(id));
+  const pre=(s,l)=>{swap[s]=l.concat(swap[s]||[])};
+  if(R.noBar){pre('squatMain',['goblet-squat-dumbbell','bodyweight-squat']);pre('hinge',['romanian-deadlift-dumbbell','deadlift-dumbbell']);pre('benchMain',['push-up','bench-press-dumbbell']);pre('ohp',['overhead-press-dumbbell','pike-push-up']);pre('rowMain',['inverted-row-bodyweight','single-arm-row-dumbbell'])}
+  if(R.easy){pre('squatMain',['leg-press','goblet-squat-dumbbell']);pre('hinge',['romanian-deadlift-dumbbell','back-extension-machine']);pre('benchMain',['chest-press-machine','bench-press-dumbbell']);pre('ohp',['seated-overhead-press-dumbbell']);pre('rowMain',['seated-row-cable','chest-supported-row-dumbbell']);pre('singleLeg',['step-up-dumbbell','split-squat-dumbbell']);pre('frontSquat',['goblet-squat-dumbbell','leg-press']);pre('verticalPull',['lat-pulldown-cable','lat-pulldown-machine']);pre('abs',['dead-bug','reverse-crunch'])}
+  return Object.assign({},lim,{avoid,swap});
+}
+// After a plan is built: rep floors, set caps, extra warm-ups and rest, no prefilled weights for kids, and balance work.
+// Explosive work keeps its low reps and full rest: it's light and fast, not heavy.
+const athFast=(p,x)=>(p.fastIds?p.fastIds.includes(x.exId):ATH_JUMP.test(x.exId))||/^Explosive/.test(x.note||'');
+function ageAdjustPlan(p,a){
+  const R=ageRule(a);if(!R.name&&!R.note)return p;
+  const step=u()==='lb'?5/KG_LB:2.5,round=kg=>Math.max(step,Math.round(kg/step)*step);
+  p.days.forEach((d,di)=>{
+    d.exercises.forEach(x=>{const e=EXMAP[x.exId];if(!e||athFast(p,x))return;
+      if(e.equip==='Bodyweight')x.sets=x.sets.filter(s=>s.kind!=='w');
+      const work=x.sets.filter(s=>s.kind!=='w');
+      if(e.type==='w'&&R.minReps)work.forEach(s=>{if(s.r&&s.r<R.minReps){if(s.w)s.w=round(s.w*(1+s.r/30)/(1+R.minReps/30));s.r=R.minReps}});
+      if(R.youth)x.sets.forEach(s=>{s.w=null});
+      if(R.maxSets&&work.length>R.maxSets){let n=work.length-R.maxSets;for(let i=x.sets.length-1;i>=0&&n>0;i--)if(x.sets[i].kind!=='w'){x.sets.splice(i,1);n--}}
+      if(R.warm&&x.sets.some(s=>s.kind==='w')){const f=x.sets[0];x.sets.unshift({kind:'w',w:f.w?round(f.w*.6):null,r:10,t:null,d:null})}
+      if(R.restPlus&&(x.rest||0)>=90)x.rest+=R.restPlus;
+      if(R.maxRest&&(x.rest||0)>R.maxRest)x.rest=R.maxRest;
+    });
+    if(R.balance&&!d.exercises.some(x=>/balance|single-leg|step-up/.test(x.exId))&&EXMAP['single-leg-balance'])
+      d.exercises.push({exId:'single-leg-balance',rest:30,note:'Each leg. Hold something nearby if you need to.',sets:[1,2,3].map(()=>({kind:'n',w:null,r:null,t:30,d:null}))});
+  });
+  if(R.noMax){p.target=null;p.e1rm=null;p.weekly=p.weekly.map(w=>w.replace(/,? ?then test (?:a new best set|your max reps)[^.]*/i,'. Then repeat the plan with a little more weight or reps'))}
+  // Week-by-week percentages and low-rep heavy days don't fit a rep floor, so use simple rep-then-weight steps.
+  if(R.minReps>=6&&['lift','strength'].includes(a.goal))p.weekly=[`Week 1: pick weights you could lift 2 or 3 more times than the target, ${R.minReps} reps or more a set`,'Week 2: add a rep to each set if every rep looked clean','Week 3: once you hit the top of your reps on every set, add a little weight','Week 4: lighter week. Then repeat the plan with a little more weight or reps'];
+  if(R.noJump&&p.ath)p.weekly=['Week 1: light weights and a light ball. Make every rep as fast as you can','Week 2: add a rep, or a little weight where the speed stays','Week 3: a little heavier on your strength lifts','Week 4: lighter week. Then repeat the plan a little heavier'];
+  if(R.note)p.notes.unshift(R.note);
+  p.age=a.age;return p;
+}
+
+/* ---------- get faster, jump higher, more explosive ---------- */
+// Speed and power: explosive work first while you're fresh (sprints, jumps or throws), then heavy-but-fast
+// strength, then the muscles that matter most for the goal (hamstrings for speed, calves and hips for jumping).
+// Jumps scale with experience and age: 1 = low-impact basics, 2 = adds higher and single-leg jumps, 3 = depth and hurdle jumps.
+const ATH_GOALS=[['speed','Get faster'],['jump','Jump higher'],['power','More explosive']];
+const ATH_LVL={'pogo-hops':1,'box-jump':1,'seated-box-jump':1,'broad-jump':1,'jump-squat-bodyweight':1,'vertical-jump':2,'tuck-jump':2,'single-leg-hop':2,'lateral-bound':2,'jump-squat-dumbbell':2,'depth-jump':3,'hurdle-hop':3,
+  'hang-clean-dumbbell':2,'hang-power-clean':3,'trap-bar-jump':2,'flying-sprint':2,'pro-agility-shuttle':2};
+// One explosive block per day: each entry is a list of fallbacks, best first.
+const ATH_DAYS={
+  speed:[
+    {name:'Acceleration and legs',fast:[['a-skip','high-knees'],['acceleration-sprint','sprints'],['broad-jump','lateral-bound','pogo-hops']],slots:['squatMain','singleLeg','ham','calf','abs']},
+    {name:'Upper body and core',fast:[['medicine-ball-chest-pass','ball-slam','push-up']],slots:['benchMain','rowMain','ohp','latPulldown','obliques']},
+    {name:'Top speed and hips',fast:[['a-skip','high-knees'],['flying-sprint','acceleration-sprint','sprints'],['single-leg-hop','pogo-hops','broad-jump']],slots:['hinge','hipThrust','ham','shin','core2']},
+    {name:'Agility and full body',fast:[['lateral-shuffle','high-knees'],['pro-agility-shuttle','acceleration-sprint'],['lateral-bound','box-jump']],slots:['frontSquat','inclinePress','row2','groin','abs']},
+    {name:'Upper body and core B',fast:[['rotational-medicine-ball-throw','woodchop-medicine-ball','ball-slam']],slots:['inclinePress','latPulldown','row3','lateral','core2']},
+  ],
+  jump:[
+    {name:'Jump and squat',fast:[['pogo-hops','jump-squat-bodyweight'],['depth-jump','box-jump','jump-squat-bodyweight']],slots:['squatMain','singleLeg','calf','abs']},
+    {name:'Upper body and core',fast:[['medicine-ball-chest-pass','ball-slam','push-up']],slots:['benchMain','rowMain','ohp','latPulldown','obliques']},
+    {name:'Jump and hips',fast:[['vertical-jump','box-jump'],['single-leg-hop','broad-jump']],slots:['hinge','hipThrust','ham','calf','core2']},
+    {name:'Reactive jumps and legs',fast:[['pogo-hops','jump-squat-bodyweight'],['hurdle-hop','tuck-jump','box-jump'],['lateral-bound','broad-jump']],slots:['frontSquat','singleLeg','shin','calf','abs']},
+    {name:'Upper body and core B',fast:[['overhead-medicine-ball-throw','ball-slam']],slots:['inclinePress','latPulldown','row3','lateral','core2']},
+  ],
+  power:[
+    {name:'Power and lower body',fast:[['hang-power-clean','hang-clean-dumbbell','kettlebell-swing-kettlebell','kettlebell-swing-dumbbell'],['box-jump','jump-squat-bodyweight']],slots:['squatMain','rdl','singleLeg','abs']},
+    {name:'Upper body power',fast:[['overhead-medicine-ball-throw','medicine-ball-chest-pass','ball-slam'],['push-press-dumbbell','push-up']],slots:['benchMain','rowMain','verticalPull','obliques']},
+    {name:'Power and hips',fast:[['trap-bar-jump','jump-squat-dumbbell','jump-squat-bodyweight'],['rotational-medicine-ball-throw','woodchop-medicine-ball','ball-slam']],slots:['hinge','hipThrust','ham','core2']},
+    {name:'Full body power',fast:[['medicine-ball-scoop-toss','kettlebell-swing-kettlebell','kettlebell-swing-dumbbell'],['broad-jump','box-jump']],slots:['frontSquat','inclinePress','row2','calf']},
+    {name:'Upper body power B',fast:[['medicine-ball-chest-pass','ball-slam'],['push-up']],slots:['ohp','latPulldown','row3','core2']},
+  ]};
+// Extra slots for this goal, on top of the normal plan slots.
+const ATH_SLOTS={ham:['nordic-hamstring-curl','lying-leg-curl','slider-leg-curl','single-leg-romanian-deadlift-dumbbell'],shin:['tibialis-raise-bodyweight','tibialis-raise-machine','single-leg-calf-raise-bodyweight'],groin:['copenhagen-plank','hip-adduction-machine','lateral-lunge-dumbbell','side-plank']};
+// Low-impact fill-ins when jumping or sprinting is off the table (sore knees or ankles, or 65+).
+const ATH_SAFE=['medicine-ball-chest-pass','rotational-medicine-ball-throw','overhead-medicine-ball-throw','ball-slam','kettlebell-swing-dumbbell','sled-push','step-up-dumbbell','step-up-bodyweight','push-up'];
+const ATH_ALL=new Set([...Object.values(ATH_DAYS).flatMap(l=>l.flatMap(d=>d.fast.flat())),...ATH_SAFE]);
+function athScheme(id,exp,ath){
+  // [sets, reps or seconds, rest, note]
+  const e=EXMAP[id]||{},n=exp==='new'?0:exp==='mid'?1:2;
+  if(e.type==='t')return[3,20,30,/shuffle/.test(id)?'Drill. Stay low and quick, 10 yards each way.':'Drill. Quick feet, tall posture. About 15 yards.'];
+  if(/sprint|shuttle/.test(id))return[3,[2,3,4][n],120,/flying/.test(id)?'Jog in for 20 yards, then sprint 10 to 20 yards at top speed. Walk back and rest fully between reps.':/shuttle/.test(id)?'5 yards, 10 back, 5 to the finish. Touch each line. Rest fully between reps.':'From a standing start, sprint 10 to 20 yards all-out. Walk back and rest fully between reps.'];
+  if(/clean|snatch/.test(id))return[4,3,120,'Explosive. Light enough that every rep is fast and crisp.'];
+  if(/swing/.test(id))return[3,10,75,'Snap your hips hard. The bell floats; your arms don’t lift it.'];
+  if(/throw|toss|pass|slam|chop/.test(id))return[3,/rotational|chop/.test(id)?5:6,60,`Throw it as hard as you can${/rotational|chop/.test(id)?' on each side':''}. Light ball, max speed.`];
+  if(/pogo/.test(id))return[3,10,60,'Stiff ankles, bounce off the balls of your feet, spend as little time on the ground as you can.'];
+  if(/single-leg|bound/.test(id))return[3,[3,4,5][n],75,'Each leg. Stick every landing for a second before the next rep.'];
+  if(/depth|hurdle/.test(id))return[3,4,90,'Off the ground as fast as you touch it. Stop the set if your landings get slow or loud.'];
+  if(id==='trap-bar-jump'||id==='jump-squat-dumbbell')return[3,4,90,'Light weight. Jump as high as you can and land softly.'];
+  if(/step-up/.test(id))return[3,6,60,'Each leg. Drive up as fast as you can, then lower slowly.'];
+  if(id==='sled-push')return[4,1,90,'Short, hard pushes of about 10 to 15 yards.'];
+  if(id==='push-up')return[3,6,60,'As fast as you can push. Explode up every rep.'];
+  return[[3,3,4][n],5,90,'Max effort every rep. Land softly and reset between jumps.'];
+}
+function generateAthPlan(a){
+  const lim=PLAN_LIM,R=ageRule(a),equip=a.equip||'gym',exp=a.exp||'mid',ath=ATH_DAYS[a.ath]?a.ath:'speed';
+  const days=Math.min(5,Math.max(2,+a.days||3)),per=Math.max(3,Math.min(8,Math.round((+a.time||60)/15)));
+  // Jump level: experience sets it, age can only lower it.
+  const lvl=Math.min(exp==='new'?1:exp==='mid'?2:3,R.plyo||3);
+  const noImpact=R.noJump||lim.keys.some(k=>['knees','ankles','hips'].includes(k));
+  const okFast=id=>EXMAP[id]&&!lim.avoid.has(id)&&equipOK(id,equip,false)&&(ATH_LVL[id]||1)<=lvl&&!(noImpact&&ATH_JUMP.test(id))&&!(lim.keys.includes('back')&&/clean|snatch|slam/.test(id))&&!(exp==='new'&&/clean|snatch/.test(id));
+  const tpl=ATH_DAYS[ath],order=days===2?[0,2]:[0,1,2,3,4].slice(0,days);
+  const usedAll=new Set(),notes=[];
+  const out=order.map((ti,di)=>{
+    const T=tpl[ti],avoid=new Set(),ex=[];
+    // Explosive block first.
+    T.fast.forEach(list=>{let id=list.find(x=>okFast(x)&&!avoid.has(x));if(!id&&noImpact)id=ATH_SAFE.find(x=>okFast(x)&&!avoid.has(x)&&!usedAll.has(x))||ATH_SAFE.find(x=>okFast(x)&&!avoid.has(x));if(id){avoid.add(id);ex.push({fast:true,id})}});
+    // Then strength. Two-day plans add upper body work to each day.
+    const slots=T.slots.slice();if(days===2)slots.splice(2,0,di===0?'benchMain':'rowMain');
+    for(const s of slots){if(ex.length>=per+(ex.filter(x=>x.fast).length>1?1:0))break;
+      let id=ATH_SLOTS[s]?ATH_SLOTS[s].find(x=>EXMAP[x]&&!lim.avoid.has(x)&&!avoid.has(x)&&equipOK(x,equip,false)&&!(exp==='new'&&x==='nordic-hamstring-curl')):planPick(s,equip,avoid,false);
+      if(!id)continue;if(usedAll.has(id)&&SLOT_KIND[s]!=='m'){const alt=planPick(s,equip,new Set([...avoid,id]),false);if(alt&&!usedAll.has(alt))id=alt}
+      avoid.add(id);ex.push({slot:s,id})}
+    // Strengthening work for sore spots, one a day.
+    const pre=lim.add.find(it=>EXMAP[it.id]&&!avoid.has(it.id)&&!lim.avoid.has(it.id)&&equipOK(it.id,equip,false));
+    if(pre){avoid.add(pre.id);ex.push({slot:'prehab',id:pre.id,k:pre.k})}
+    ex.forEach(x=>usedAll.add(x.id));
+    const exercises=ex.map(x=>{
+      if(x.fast){const [sets,reps,rest,note]=athScheme(x.id,exp,ath);const t=EXMAP[x.id].type==='t';
+        return{exId:x.id,rest,note,fast:true,sets:Array.from({length:sets},()=>t?{kind:'n',w:null,r:null,t:reps,d:null}:{kind:'n',w:null,r:reps,t:null,d:null})}}
+      const kind=SLOT_KIND[x.slot]||(x.slot==='ham'||x.slot==='shin'||x.slot==='groin'?'i':'c');
+      let sets,reps,rest,note='',opts={};
+      if(x.slot==='prehab'){sets=3;reps=12;rest=45;opts.secs=30;note=`Strengthens your ${PLAN_LIMITS[x.k].name.toLowerCase()}. Slow and controlled.`}
+      else if(kind==='m'){sets=exp==='new'?3:4;reps=exp==='new'?6:exp==='mid'?5:4;rest=exp==='new'?120:180;opts.warmups=EXMAP[x.id]&&EXMAP[x.id].equip==='Bodyweight'?0:exp==='new'?1:2;note='Heavy but fast: lower under control, then drive every rep up as fast as you can.'}
+      else if(kind==='c'){sets=3;reps=x.slot==='hipThrust'?8:6;rest=120;note=x.slot==='hipThrust'?'Drive your hips up hard and squeeze at the top.':''}
+      else if(kind==='k'){sets=3;reps=12;rest=45}
+      else{sets=3;reps=x.id==='nordic-hamstring-curl'?5:x.slot==='shin'?15:10;rest=60;
+        note=x.id==='nordic-hamstring-curl'?'Lower yourself as slowly as you can and catch yourself with your hands. Strong hamstrings are the best protection for sprinting.':x.slot==='calf'?'Pause at the top. Strong calves and ankles push you off the ground.':x.slot==='shin'?'Protects your shins and ankles from all the running and landing.':''}
+      if(EXMAP[x.id]&&EXMAP[x.id].type==='t')opts.secs=x.id==='copenhagen-plank'?20:30;
+      if(EXMAP[x.id]&&EXMAP[x.id].equip==='Bodyweight'&&EXMAP[x.id].type!=='t'&&reps<8&&x.id!=='nordic-hamstring-curl')reps=10;
+      return{exId:x.id,rest,note,sets:buildSets(x.id,sets,reps,opts)};
+    });
+    return{name:`Day ${di+1} · ${T.name}`,exercises};
+  });
+  const title={speed:'Get faster',jump:'Jump higher',power:'More explosive'}[ath];
+  const weekly={
+    speed:['Week 1: learn the drills. Sprints at about 90% effort with full rest between reps','Week 2: sprints all-out. Add a rep to each sprint set if every rep felt fast','Week 3: add a little weight to your strength lifts and one more sprint rep','Week 4: lighter week. Half the sprints, lighter lifts, then test a 20-yard sprint or 40-yard dash'],
+    jump:['Week 1: learn to land. Stick every jump, soft and quiet','Week 2: jump higher. Raise the box a little or add a rep if your landings are clean','Week 3: add a little weight to your strength lifts and one more jump set','Week 4: lighter week. Half the jumps, then test your vertical jump at the end of the week'],
+    power:['Week 1: pick light weights for the explosive moves so every rep is fast','Week 2: add a little weight to the explosive moves, but only if the speed stays','Week 3: heavier on your strength lifts, same speed on everything else','Week 4: lighter week. Then test a broad jump or a med ball throw for distance']}[ath];
+  notes.push({speed:'Speed comes from sprinting fast, not from getting tired. Rest fully between sprints, and stop a set when you start to slow down. Strong hamstrings and hips push you forward.',
+    jump:'You get better at jumping by jumping high, not by jumping a lot. Full rest between sets, and stop when your jumps get lower. Strong legs and stiff, springy calves make you take off higher.',
+    power:'Power is strength used fast. Explosive moves go first, with light weights and full rest, and your strength lifts stay heavy so there’s more strength to use.'}[ath]);
+  notes.push(`Warm up for 10 minutes first: easy jog, leg swings, skips and a few build-up sprints or jumps. Explosive work on tired legs builds less and raises the chance of a tweak.`);
+  if(noImpact&&!R.noJump)notes.push('Because of your sore spots, jumps and sprints are swapped for low-impact power moves like ball throws and fast step-ups.');
+  if(lvl===1&&!R.noJump)notes.push('We kept the jumps simple to start. Higher and single-leg jumps come in as you get stronger.');
+  if(+a.days>5)notes.push('Speed and power need recovery, so this plan uses 5 days. Do easy cardio or mobility on the other days.');
+  if(equip==='db'||equip==='bw')notes.push('Sprints and jumps need a bit of open space, like a field, track, gym floor or parking lot.');
+  lim.keys.forEach(k=>notes.push(PLAN_LIMITS[k].note));
+  return{id:'plan-'+newId(),title,goal:PLAN_GOALS.athletic,answers:a,created:Date.now(),weeks:4,days:out,weekly,notes,minutes:+a.time||60,e1rm:null,target:null,limits:lim.keys,sport:null,ath,fastIds:[...new Set(out.flatMap((d,i)=>d.exercises.filter(x=>x.fast).map(x=>x.exId)))]};
 }
 
 /* ---------- goal timelines ---------- */
@@ -5370,7 +5610,7 @@ function openDaily(){
   function keyStates(){const k={},rank={g:3,y:2,x:1};st.guesses.forEach(g=>{const s=dailyScore(g,ans);[...g].forEach((c,i)=>{if(!k[c]||rank[s[i]]>rank[k[c]])k[c]=s[i]})});return k}
   function drawKeys(){
     const k=keyStates();
-    bottom.innerHTML=`<div class="dw-kb">${['QWERTYUIOP','ASDFGHJKL','+ZXCVBNM-'].map(row=>`<div>${[...row].map(c=>c==='+'?'<button class="dw-k wide" data-k="enter">Enter</button>':c==='-'?'<button class="dw-k wide" data-k="back" aria-label="Delete">⌫</button>':`<button class="dw-k ${k[c]?'dt-'+k[c]:''}" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}</div>`;
+    bottom.innerHTML=`<div class="dw-kb">${['QWERTYUIOP','ASDFGHJKL','+ZXCVBNM-'].map(row=>`<div>${[...row].map(c=>c==='+'?'<button class="dw-k wide" data-k="enter">Enter</button>':c==='-'?'<button class="dw-k wide" data-k="back" aria-label="Delete">⌫</button>':`<button class="dw-k ${k[c]?'dt-'+k[c]:''}" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}</div><div class="dw-give">${PZ_GIVEUP()}</div>`;
   }
   async function drawDone(){
     const s=dailyStats(),mx=Math.max(1,...s.dist),k=dailyStreakNow();
@@ -5411,6 +5651,7 @@ function openDaily(){
     drawGrid();
   }
   bottom.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)});
+  pzGiveUp(bottom,()=>{if(st.done||busy)return;st.done=true;st.won=false;st.gaveUp=true;cur='';LS.set('daily_state',st);dailyFinish(st);drawGrid();msg.textContent=`The word was ${ans}`;drawDone();try{softRender()}catch(e){}});
   const onKey=e=>{if(!o.isConnected){document.removeEventListener('keydown',onKey);return}
     if(e.metaKey||e.ctrlKey||e.altKey||(e.target.closest&&e.target.closest('input,textarea')))return;
     if(e.key==='Enter'){e.preventDefault();press('enter')}else if(e.key==='Backspace')press('back');else if(/^[a-z]$/i.test(e.key))press(e.key.toUpperCase())};
@@ -5491,6 +5732,11 @@ async function pzLoadBoard(box,id,n){
   }catch(e){const x=box.querySelector('.pz-board');if(x)x.innerHTML='<p class="muted" style="font-size:14px">Couldn’t load friends right now.</p>'}
 }
 // A running clock that only counts while the sheet is open.
+// Give up: a two-tap button that reveals the answer. Wired once per sheet.
+const PZ_GIVEUP=(label)=>`<button class="secondary pz-give" data-giveup>${label||'Give up'}</button>`;
+function pzGiveUp(o,fn){o.addEventListener('click',e=>{const b=e.target.closest('[data-giveup]');if(!b)return;e.stopPropagation();
+  if(b.dataset.sure){fn();return}b.dataset.sure=1;b.dataset.was=b.textContent;b.textContent='Tap again to reveal';b.classList.add('sure');
+  clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=b.dataset.was;b.classList.remove('sure')}},3500)},true)}
 function pzClock(o,st,id,el){let last=Date.now();const t=setInterval(()=>{if(!o.isConnected){clearInterval(t);return}if(st.done)return;const now=Date.now();if(o.classList.contains('pz-locked')){last=now;return}st.secs+=Math.round((now-last)/1000);last=now;pzSave(id,st);if(el())el().textContent=fmtSecs(st.secs)},1000);return()=>clearInterval(t)}
 function pzKeys(o,handler){const on=e=>{if(!o.isConnected){document.removeEventListener('keydown',on);return}if(e.metaKey||e.ctrlKey||e.altKey||(e.target.closest&&e.target.closest('input,textarea')))return;handler(e)};document.addEventListener('keydown',on);const c=o.close;o.close=()=>{document.removeEventListener('keydown',on);c();try{softRender()}catch(e){}}}
 function pzKeyboard(extra=''){return `<div class="dw-kb">${['QWERTYUIOP','ASDFGHJKL','ZXCVBNM-'].map(row=>`<div>${[...row].map(c=>c==='-'?'<button class="dw-k wide" data-k="back" aria-label="Delete">⌫</button>':`<button class="dw-k" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}${extra}</div>`}
@@ -5648,11 +5894,15 @@ function openHive(){
     $o('#hvComb').innerHTML=[P.center,...outer].map((c,j)=>`<button class="hv-cell ${j?'':'center'}" style="--i:${j}" data-l="${c}">${c.toUpperCase()}</button>`).join('');
     $o('#hvCount').textContent=`You’ve found ${st.found.length} word${st.found.length===1?'':'s'}${next?` · ${Math.round(next[1]*P.max)-sc} points to ${next[0]}`:''}`;
     $o('#hvList').innerHTML=st.found.slice().sort().map(w=>`<span class="${new Set(w).size===7?'pg':''}">${w}</span>`).join('')||'<span class="muted">No words yet</span>';
-    $o('#hvBottom').innerHTML=`<div style="display:flex;gap:8px"><button class="secondary" data-h="share" style="flex:1">Share rank</button><button class="secondary" data-h="friends" style="flex:1">Friends today</button></div><div id="hvBoard"></div>`;
+    const miss=P.words.filter(w=>!st.found.includes(w)).sort();
+    $o('#hvBottom').innerHTML=(st.revealed?`<div class="card hv-all"><span class="eyebrow">Today’s answers · ${P.words.length} words</span><p class="muted" style="margin:4px 0 0;font-size:13px">Words you found are bold. Pangrams use all 7 letters.</p><div>${P.words.slice().sort().map(w=>`<span class="${st.found.includes(w)?'got':''}${new Set(w).size===7?' pg':''}">${w}</span>`).join('')}</div></div>`:'')
+      +`<div style="display:flex;gap:8px"><button class="secondary" data-h="share" style="flex:1">Share rank</button><button class="secondary" data-h="friends" style="flex:1">Friends today</button></div>${st.revealed?'':`<div class="dw-give">${PZ_GIVEUP(`Show all ${miss.length?'answers':'words'}`)}</div>`}<div id="hvBoard"></div>`;
+    o.classList.toggle('hv-done',!!st.revealed);
   }
   let msgT;function say(t){$o('#hvMsg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{if(o.isConnected)$o('#hvMsg').textContent=''},1600)}
   const shareText=()=>`Brainweight hive #${st.n} 🐝 ${hiveRank(score(),P.max)[0]} · ${score()} pts · ${st.found.length} words\n\nbrainweight.fit`;
   function submit(){
+    if(st.revealed){cur='';say('Answers are showing. New letters tomorrow.');draw();return}
     const w=cur;cur='';
     if(w.length<4)say('Too short');else if(!w.includes(P.center))say('Missing center letter');else if(st.found.includes(w))say('Already found');
     else if(!P.words.includes(w))say('Not in word list');
@@ -5669,6 +5919,9 @@ function openHive(){
     if(h.dataset.h==='friends'){const b=$o('#hvBoard');b.innerHTML='<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between"><span class="eyebrow">Friends today</span><span class="muted pz-count" style="font-size:13px"></span></div><div class="stack pz-board" style="gap:8px"><p class="muted" style="font-size:14px">Loading…</p></div></div>';pzLoadBoard(b,'hive',st.n);return}
     press(h.dataset.h)});
   pzKeys(o,e=>{if(e.key==='Enter'){e.preventDefault();press('enter')}else if(e.key==='Backspace')press('back');else if(e.key===' '){e.preventDefault();press('shuffle')}else if(/^[a-z]$/i.test(e.key))press(e.key.toLowerCase())});
+  pzGiveUp(o,()=>{if(st.revealed)return;st.revealed=true;pzSave('hive',st);
+    if(pzStats('hive').lastPlayed<st.n)pzRecord('hive',st,{solved:st.found.length>0,score:score(),detail:`${hiveRank(score(),P.max)[0]}|${st.found.length}`,lowerBetter:false,final:true});
+    draw();setTimeout(()=>{const a=$o('.hv-all');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},50)});
   draw();
 }
 
@@ -5702,7 +5955,7 @@ function openGroups(){
     $o('#gpBoard').innerHTML=st.solvedG.map(l=>{const g=P.G[l];return `<div class="gp-solved l${l}"><b>${esc(g.label)}</b><span>${g.words.map(esc).join(', ')}</span></div>`}).join('')
       +`<div class="gp-grid">${left.map(w=>`<button class="gp-t${pick.includes(w)?' on':''}${w.length>8?' sm':''}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
     if(!st.done)$o('#gpBottom').innerHTML=`<div class="gp-miss">Mistakes left: ${[0,1,2,3].map(i=>`<i class="${i<4-st.miss?'on':''}"></i>`).join('')}</div>
-      <div class="pz-tools"><button class="secondary" data-g="shuffle">Shuffle</button><button class="secondary" data-g="clear" ${pick.length?'':'disabled'}>Deselect</button><button class="primary" data-g="submit" ${pick.length===4?'':'disabled'}>Submit</button></div>`;
+      <div class="pz-tools"><button class="secondary" data-g="shuffle">Shuffle</button><button class="secondary" data-g="clear" ${pick.length?'':'disabled'}>Deselect</button><button class="primary" data-g="submit" ${pick.length===4?'':'disabled'}>Submit</button></div><div class="dw-give">${PZ_GIVEUP()}</div>`;
   }
   const shareText=()=>`Brainweight groups #${st.n}\n${st.guesses.map(g=>g.map(l=>GROUP_EMOJI[l]).join('')).join('\n')}\n\nbrainweight.fit`;
   function finish(){
@@ -5710,8 +5963,8 @@ function openGroups(){
     if(!solved){P.G.forEach(g=>{if(!st.solvedG.includes(g.lvl))st.solvedG.push(g.lvl)})}
     pzSave('groups',st);draw();
     const s=pzRecord('groups',st,{solved,score:st.miss,detail:st.guesses.map(g=>g.join('')).join(',')});
-    $o('#gpMsg').textContent=solved?(st.miss?'Nice work':'Perfect!'):'Next time';
-    pzDonePanel(o,$o('#gpBottom'),'groups',{title:solved?'Solved':'Out of mistakes',big:solved?(st.miss?`${st.miss} mistake${st.miss>1?'s':''}`:'Perfect'):'Tomorrow',
+    $o('#gpMsg').textContent=solved?(st.miss?'Nice work':'Perfect!'):st.gaveUp?'Here are the groups':'Next time';
+    pzDonePanel(o,$o('#gpBottom'),'groups',{title:solved?'Solved':st.gaveUp?'Revealed':'Out of mistakes',big:solved?(st.miss?`${st.miss} mistake${st.miss>1?'s':''}`:'Perfect'):'Tomorrow',
       stats:[[s.played,'Played'],[s.played?Math.round(s.solved/s.played*100)+'%':'0%','Solved'],[pzStreakNow('groups'),'Streak'],[s.max,'Best streak']],shareText});
   }
   function submit(){
@@ -5729,6 +5982,7 @@ function openGroups(){
   o.addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t&&!st.done){const w=t.dataset.w;pick=pick.includes(w)?pick.filter(x=>x!==w):pick.length<4?pick.concat(w):pick;draw();return}
     const b=e.target.closest('[data-g]');if(!b||st.done)return;
     if(b.dataset.g==='shuffle'){order=pzShuffle(order,Math.random);draw()}else if(b.dataset.g==='clear'){pick=[];draw()}else if(b.dataset.g==='submit')submit()});
+  pzGiveUp(o,()=>{if(st.done)return;st.gaveUp=true;pick=[];finish()});
   draw();if(st.done)finish();
 }
 
@@ -5758,15 +6012,15 @@ function openSudoku(){
       const nt=st.notes[i]||[];
       return `<button class="sd-c${P.puzzle[i]?' given':''}${i===sel?' sel':''}${peer&&i!==sel?' peer':''}${sv&&v===sv&&i!==sel?' same':''}${!P.puzzle[i]&&conflict(i)?' bad':''}${c%3===2&&c<8?' br':''}${r%3===2&&r<8?' bb':''}" data-i="${i}">${v||(nt.length?`<span class="sd-n">${[1,2,3,4,5,6,7,8,9].map(n=>`<i>${nt.includes(n)?n:''}</i>`).join('')}</span>`:'')}</button>`}).join('');
     if(!st.done)$o('#sdBottom').innerHTML=`<div class="sd-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}<small>${9-[...Array(81).keys()].filter(i=>val(i)===n).length||''}</small></button>`).join('')}</div>
-      <div class="pz-tools"><button class="secondary" data-s="notes" aria-pressed="${notes}">Notes ${notes?'on':'off'}</button><button class="secondary" data-s="erase">Erase</button></div>`;
+      <div class="pz-tools"><button class="secondary" data-s="notes" aria-pressed="${notes}">Notes ${notes?'on':'off'}</button><button class="secondary" data-s="erase">Erase</button>${PZ_GIVEUP()}</div>`;
   }
-  function finish(){
-    st.done=true;st.solved=true;pzSave('sudoku',st);draw();
-    const s=pzRecord('sudoku',st,{solved:true,score:st.secs,detail:P.level});
-    $o('#sdMsg').textContent=`Solved in ${fmtSecs(st.secs)}`;beep(880,.1);
-    pzDonePanel(o,$o('#sdBottom'),'sudoku',{title:`Solved · ${P.level}`,big:fmtSecs(st.secs),
+  function finish(solved=true){
+    st.done=true;st.solved=solved;pzSave('sudoku',st);draw();
+    const s=pzRecord('sudoku',st,{solved,score:st.secs,detail:P.level});
+    $o('#sdMsg').textContent=solved?`Solved in ${fmtSecs(st.secs)}`:'Here’s the answer';if(solved)beep(880,.1);
+    pzDonePanel(o,$o('#sdBottom'),'sudoku',{title:solved?`Solved · ${P.level}`:`Revealed · ${P.level}`,big:solved?fmtSecs(st.secs):'Tomorrow',
       stats:[[s.played,'Played'],[pzStreakNow('sudoku'),'Streak'],[s.best!=null?fmtSecs(s.best):'—','Best time']],
-      shareText:()=>`Brainweight sudoku #${st.n} (${P.level}) ⏱ ${fmtSecs(st.secs)}\n\nbrainweight.fit`});
+      shareText:()=>`Brainweight sudoku #${st.n} (${P.level}) ${st.solved?'⏱ '+fmtSecs(st.secs):'❌ revealed'}\n\nbrainweight.fit`});
   }
   function put(n){
     if(st.done||P.puzzle[sel])return;
@@ -5783,8 +6037,9 @@ function openSudoku(){
     const sb=e.target.closest('[data-s]');if(!sb)return;if(sb.dataset.s==='notes'){notes=!notes;draw()}else put(0)});
   pzKeys(o,e=>{if(/^[1-9]$/.test(e.key))put(+e.key);else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')put(0);else if(e.key==='n'){notes=!notes;draw()}
     else if(e.key.startsWith('Arrow')){e.preventDefault();const d={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key];const j=sel+d;if(j>=0&&j<81&&!(d===1&&j%9===0)&&!(d===-1&&sel%9===0)){sel=j;draw()}}});
+  pzGiveUp(o,()=>{if(st.done)return;P.puzzle.forEach((v,i)=>{if(!v)st.vals[i]=P.sol[i]});st.notes={};finish(false)});
   pzClock(o,st,'sudoku',()=>o.querySelector('#sdTime'));
-  draw();if(st.done)finish();
+  draw();if(st.done)finish(st.solved!==false);
 }
 
 /* ---------- Queens ---------- */
@@ -5833,15 +6088,15 @@ function openQueens(){
     $o('#qnGrid').innerHTML=[...Array(n*n)].map((_,i)=>{const r=Math.floor(i/n),c=i%n,g=P.reg[i];
       const edge=[r>0&&P.reg[i-n]!==g?'t':'',c<n-1&&P.reg[i+1]!==g?'r':'',r<n-1&&P.reg[i+n]!==g?'b':'',c>0&&P.reg[i-1]!==g?'l':''].join(' ');
       const m=st.marks[i]||0;return `<button class="qn-c ${edge}${b.has(i)?' bad':''}" data-i="${i}" style="--qc:${QN_COLORS[g%QN_COLORS.length]}" aria-label="Row ${r+1}, column ${c+1}${m===2?', crown':m===1?', crossed out':''}">${m===2?'👑':m===1?'<i>✕</i>':''}</button>`}).join('');
-    if(!st.done)$o('#qnBottom').innerHTML=`<div class="pz-tools"><button class="secondary" data-q="clear">Clear</button></div>`;
+    if(!st.done)$o('#qnBottom').innerHTML=`<div class="pz-tools"><button class="secondary" data-q="clear">Clear</button>${PZ_GIVEUP()}</div>`;
   }
-  function finish(){
-    st.done=true;st.solved=true;pzSave('queens',st);draw();
-    const s=pzRecord('queens',st,{solved:true,score:st.secs,detail:`${n}x${n}`});
-    $o('#qnMsg').textContent=`Solved in ${fmtSecs(st.secs)}`;beep(880,.1);
-    pzDonePanel(o,$o('#qnBottom'),'queens',{title:'Solved',big:fmtSecs(st.secs),
+  function finish(solved=true){
+    st.done=true;st.solved=solved;pzSave('queens',st);draw();
+    const s=pzRecord('queens',st,{solved,score:st.secs,detail:`${n}x${n}`});
+    $o('#qnMsg').textContent=solved?`Solved in ${fmtSecs(st.secs)}`:'Here’s the answer';if(solved)beep(880,.1);
+    pzDonePanel(o,$o('#qnBottom'),'queens',{title:solved?'Solved':'Revealed',big:solved?fmtSecs(st.secs):'Tomorrow',
       stats:[[s.played,'Played'],[pzStreakNow('queens'),'Streak'],[s.best!=null?fmtSecs(s.best):'—','Best time']],
-      shareText:()=>`Brainweight Queens #${st.n} 👑 ${fmtSecs(st.secs)}\n\nbrainweight.fit`});
+      shareText:()=>`Brainweight Queens #${st.n} ${st.solved?'👑 '+fmtSecs(st.secs):'❌ revealed'}\n\nbrainweight.fit`});
   }
   o.addEventListener('click',e=>{
     const c=e.target.closest('[data-i]');
@@ -5850,8 +6105,9 @@ function openQueens(){
     const q=e.target.closest('[data-q]');if(q&&!st.done){st.marks={};pzSave('queens',st);draw()}
   });
   pzKeys(o,()=>{});
+  pzGiveUp(o,()=>{if(st.done)return;st.marks={};P.sol.forEach((c,r)=>st.marks[r*n+c]=2);finish(false)});
   pzClock(o,st,'queens',()=>o.querySelector('#qnTime'));
-  draw();if(st.done)finish();
+  draw();if(st.done)finish(st.solved!==false);
 }
 
 /* ---------- Mate in 1 ---------- */
@@ -5878,12 +6134,13 @@ function openChess(){
       const cls=['cb-s',(r+c)%2?'dk':'lt',sel===sq?'sel':'',st.done&&(sq===from||sq===to)?'hint':''].filter(Boolean).join(' ');
       return `<button class="${cls}" data-sq="${sq}" aria-label="${sq}${p?' '+p:''}">${p?`<span class="pc ${p===p.toUpperCase()?'w':'b'}">${CHESS_GLYPH[p]}</span>`:''}${c===0?`<i class="rk">${8-r}</i>`:''}${r===7?`<i class="fl">${'abcdefgh'[c]}</i>`:''}</button>`}).join('')).join('');
     $o('#chMsg').textContent=st.done?(st.solved?`Checkmate! ${P.move.slice(0,2)} to ${P.move.slice(2,4)}`:`The mate was ${from} to ${to}`):st.miss?`${st.miss} of 3 misses`:'';
+    if(!st.done)$o('#chBottom').innerHTML=`<div class="dw-give">${PZ_GIVEUP('Show answer')}</div>`;
   }
   function finish(solved){
     st.done=true;st.solved=solved;pzSave('chess',st);sel=null;draw();
     const s=pzRecord('chess',st,{solved,score:st.miss,detail:P.move});
     if(solved)beep(880,.1);
-    pzDonePanel(o,$o('#chBottom'),'chess',{title:solved?'Checkmate':'Answer shown',big:solved?(st.miss?`${st.miss} miss${st.miss>1?'es':''}`:'First try'):'Missed',
+    pzDonePanel(o,$o('#chBottom'),'chess',{title:solved?'Checkmate':'Answer shown',big:solved?(st.miss?`${st.miss} miss${st.miss>1?'es':''}`:'First try'):st.gaveUp?'Revealed':'Missed',
       stats:[[s.played,'Played'],[pzStreakNow('chess'),'Streak'],[fmtSecs(st.secs),'Time']],
       shareText:()=>`Brainweight Mate in 1 #${st.n} ${solved?'♔ '+(st.miss?st.miss+' miss'+(st.miss>1?'es':''):'first try'):'❌'}\n\nbrainweight.fit`});
   }
@@ -5896,6 +6153,7 @@ function openChess(){
     st.miss++;st.tries.push(sel+sq);sel=null;pzSave('chess',st);pulse($o('#cbGrid'),'shake');
     if(st.miss>=3){finish(false);return}draw();
   });
+  pzGiveUp(o,()=>{if(st.done)return;st.gaveUp=true;finish(false)});
   pzKeys(o,()=>{});
   pzClock(o,st,'chess',()=>o.querySelector('#chTime'));
   draw();if(st.done)finish(st.solved);
@@ -5950,7 +6208,7 @@ function dominoPuzzle(day){
     }
     // Keep it interesting: not too many free squares.
     if(areas.filter(a=>a.rule.t==='any').length>Math.ceil(nd/3))continue;
-    return DOM_CACHE[day]={W,H,cells,pieces:set.map((d,i)=>({id:i,v:d})),areas,area:[...area.entries()]};
+    return DOM_CACHE[day]={W,H,cells,pieces:set.map((d,i)=>({id:i,v:d})),areas,area:[...area.entries()],sol:pieces.map(p=>({k:key(...p.a),o:p.a[0]===p.b[0]?0:1}))};
   }
   return null;
 }
@@ -6007,14 +6265,14 @@ function openDomino(){
     if(st.done){$o('#dmTray').innerHTML='';return}
     const left=P.pieces.filter(p=>!st.place[p.id]);
     $o('#dmTray').innerHTML=`<div class="dm-tray">${left.map(p=>`<button class="dm-pc${sel===p.id?' sel':''}${sel===p.id&&rot%2?' v':''}" data-p="${p.id}" aria-label="Domino ${p.v[0]} and ${p.v[1]}">${domPips(sel===p.id&&rot>=2?p.v[1]:p.v[0])}${domPips(sel===p.id&&rot>=2?p.v[0]:p.v[1])}</button>`).join('')}</div>
-      <div class="pz-tools"><button class="secondary" data-dm="rot" ${sel==null?'disabled':''}>↻ Turn</button><button class="secondary" data-dm="clear">Clear board</button></div>`;
+      <div class="pz-tools"><button class="secondary" data-dm="rot" ${sel==null?'disabled':''}>↻ Turn</button><button class="secondary" data-dm="clear">Clear board</button>${PZ_GIVEUP()}</div>`;
   }
-  function finish(){
-    st.done=true;st.solved=true;pzSave('domino',st);draw();
-    const s=pzRecord('domino',st,{solved:true,score:st.secs,detail:`${P.pieces.length} dominoes`});beep(880,.1);
-    $o('#dmMsg').textContent=`Solved in ${fmtSecs(st.secs)}`;
-    pzDonePanel(o,$o('#dmBottom'),'domino',{title:'Solved',big:fmtSecs(st.secs),stats:[[s.played,'Played'],[pzStreakNow('domino'),'Streak'],[s.best!=null?fmtSecs(s.best):'—','Best time']],
-      shareText:()=>`Brainweight Dominoes #${st.n} 🁣 ${fmtSecs(st.secs)}\n\nbrainweight.fit`});
+  function finish(solved=true){
+    st.done=true;st.solved=solved;pzSave('domino',st);draw();
+    const s=pzRecord('domino',st,{solved,score:st.secs,detail:`${P.pieces.length} dominoes`});if(solved)beep(880,.1);
+    $o('#dmMsg').textContent=solved?`Solved in ${fmtSecs(st.secs)}`:'Here’s one answer';
+    pzDonePanel(o,$o('#dmBottom'),'domino',{title:solved?'Solved':'Revealed',big:solved?fmtSecs(st.secs):'Tomorrow',stats:[[s.played,'Played'],[pzStreakNow('domino'),'Streak'],[s.best!=null?fmtSecs(s.best):'—','Best time']],
+      shareText:()=>`Brainweight Dominoes #${st.n} ${st.solved?'🁣 '+fmtSecs(st.secs):'❌ revealed'}\n\nbrainweight.fit`});
   }
   o.addEventListener('click',e=>{
     if(st.done)return;
@@ -6034,8 +6292,9 @@ function openDomino(){
     draw();
   });
   pzKeys(o,()=>{});
+  pzGiveUp(o,()=>{if(st.done)return;st.place={};P.sol.forEach((s,i)=>st.place[i]={k:s.k,o:s.o});sel=null;finish(false)});
   pzClock(o,st,'domino',()=>o.querySelector('#dmTime'));
-  draw();if(st.done)finish();
+  draw();if(st.done)finish(st.solved!==false);
 }
 
 /* ---------- Brain gym list ---------- */
@@ -6044,14 +6303,14 @@ function puzzleRows(){
   const w=dailyState(),m=pzState('mini',()=>({})),h=hiveStatus(),g=pzState('groups',()=>({})),s=pzState('sudoku',()=>({})),q=pzState('queens',()=>({})),c=pzState('chess',()=>({})),dmo=pzState('domino',()=>({}));
   const done=(st,txt)=>st.done?txt:'';
   return [
-    {id:'word',name:'Daily word',icon:'W',sub:w.done?(w.won?`Solved in ${w.guesses.length}`:'Missed'):w.guesses.length?`${w.guesses.length} of 6 guesses`:'Guess the word in six tries',done:w.done,streak:dailyStreakNow()},
-    {id:'groups',name:'Groups',icon:'▦',sub:g.done?(g.solved?(g.miss?`Solved · ${g.miss} mistake${g.miss>1?'s':''}`:'Perfect'):'Missed'):(g.guesses||[]).length?'In progress':'Sort 16 words into 4 groups',done:g.done,streak:pzStreakNow('groups')},
+    {id:'word',name:'Daily word',icon:'W',sub:w.done?(w.won?`Solved in ${w.guesses.length}`:w.gaveUp?'Revealed':'Missed'):w.guesses.length?`${w.guesses.length} of 6 guesses`:'Guess the word in six tries',done:w.done,streak:dailyStreakNow()},
+    {id:'groups',name:'Groups',icon:'▦',sub:g.done?(g.solved?(g.miss?`Solved · ${g.miss} mistake${g.miss>1?'s':''}`:'Perfect'):g.gaveUp?'Revealed':'Missed'):(g.guesses||[]).length?'In progress':'Sort 16 words into 4 groups',done:g.done,streak:pzStreakNow('groups')},
     {id:'mini',name:'Mini grid',icon:'#',sub:done(m,m.solved?`Solved in ${fmtSecs(m.secs)}`:'Revealed')||(m.secs?'In progress':'A 5×5 crossword in a few minutes'),done:m.done,streak:pzStreakNow('mini')},
-    {id:'hive',name:'Hive',icon:'⬡',sub:h.st.found.length?`${h.rank} · ${h.sc} pts`:'Make words from 7 letters',done:h.rank==='Genius',streak:pzStreakNow('hive')},
-    {id:'sudoku',name:'Sudoku',icon:'9',sub:done(s,`Solved in ${fmtSecs(s.secs)}`)||(s.secs?'In progress':'Fill the grid with 1 to 9'),done:s.done,streak:pzStreakNow('sudoku')},
-    {id:'queens',name:'Queens',icon:'👑',sub:done(q,`Solved in ${fmtSecs(q.secs)}`)||(q.secs?'In progress':'One crown per row, column and color'),done:q.done,streak:pzStreakNow('queens')},
-    {id:'domino',name:'Dominoes',icon:'🁣',sub:done(dmo,`Solved in ${fmtSecs(dmo.secs)}`)||(dmo.secs?'In progress':'Place the dominoes to match every rule'),done:dmo.done,streak:pzStreakNow('domino')},
-    {id:'chess',name:'Mate in 1',icon:'♞',sub:done(c,c.solved?(c.miss?`Solved · ${c.miss} miss${c.miss>1?'es':''}`:'Solved first try'):'Missed')||(c.miss?`${c.miss} of 3 misses`:'Find the checkmate in one move'),done:c.done,streak:pzStreakNow('chess')},
+    {id:'hive',name:'Hive',icon:'⬡',sub:h.st.revealed?`Answers shown · ${h.sc} pts`:h.st.found.length?`${h.rank} · ${h.sc} pts`:'Make words from 7 letters',done:h.rank==='Genius'||!!h.st.revealed,streak:pzStreakNow('hive')},
+    {id:'sudoku',name:'Sudoku',icon:'9',sub:done(s,s.solved===false?'Revealed':`Solved in ${fmtSecs(s.secs)}`)||(s.secs?'In progress':'Fill the grid with 1 to 9'),done:s.done,streak:pzStreakNow('sudoku')},
+    {id:'queens',name:'Queens',icon:'👑',sub:done(q,q.solved===false?'Revealed':`Solved in ${fmtSecs(q.secs)}`)||(q.secs?'In progress':'One crown per row, column and color'),done:q.done,streak:pzStreakNow('queens')},
+    {id:'domino',name:'Dominoes',icon:'🁣',sub:done(dmo,dmo.solved===false?'Revealed':`Solved in ${fmtSecs(dmo.secs)}`)||(dmo.secs?'In progress':'Place the dominoes to match every rule'),done:dmo.done,streak:pzStreakNow('domino')},
+    {id:'chess',name:'Mate in 1',icon:'♞',sub:done(c,c.solved?(c.miss?`Solved · ${c.miss} miss${c.miss>1?'es':''}`:'Solved first try'):c.gaveUp?'Revealed':'Missed')||(c.miss?`${c.miss} of 3 misses`:'Find the checkmate in one move'),done:c.done,streak:pzStreakNow('chess')},
   ];
 }
 function puzzlesHTML(){
@@ -6987,7 +7246,7 @@ document.addEventListener('click',e=>{
     case'play':openGame();break;
     case'game-close':{const wasFree=G.free;closeGame();if(wasFree){softRender();break}if(ST.tab!=='workout')setTab('workout');const ns=nextSet();if(ns&&A&&A.restOver)goToRow(ns.i,ns.j);break}
     case'free-play':if(gameLocked(b.dataset.game)){openMember('games');break}openGame(true,b.dataset.game);break;
-    case'game-cat':LS.set('gameCat',b.dataset.c);softRender();break;
+    case'game-cat':LS.set('gameGrp',b.dataset.c);softRender();{const t=document.querySelector('.g-back,.g-groups');if(t&&b.closest('.g-groups,.g-back')){const y=t.getBoundingClientRect().top;if(y<0||y>innerHeight*.6)t.scrollIntoView({block:'start',behavior:'smooth'})}}break;
     case'member':openMember(b.dataset.why);break;
     case'daily':openDaily();break;
     case'puzzle':document.querySelectorAll('.pz-pick').forEach(o=>o.remove());openPuzzle(b.dataset.pz);break;
@@ -8858,7 +9117,9 @@ const advSwapFor=id=>{const s=ADV_SWAP[id];return s&&EXMAP[s]?s:null};
 // Pick a routine you have (or paste one from your notes), answer the same questions as the plan builder,
 // and get a full review: what already works, what needs more or less and why, and changes you can turn
 // on or off before saving. Everything is rule-based and runs on the phone.
-const EN_GOALS=[['lift','Get stronger at a lift'],['muscle','Hit a muscle hard'],['size','Build muscle'],['strength','Get stronger overall'],['lean','Get lean and fit']];
+const EN_GOALS=[['lift','Get stronger at a lift'],['muscle','Hit a muscle hard'],['size','Build muscle'],['strength','Get stronger overall'],['athletic','Get faster or more explosive'],['lean','Get lean and fit']];
+// Sprints, jumps, throws and explosive lifts: these go first in a workout, while you're fresh.
+const enFast=id=>(ATH_JUMP.test(id)&&!/burpee|jumping-jack|jump-rope|jumprope/.test(id))||/throw|toss|chest-pass|slam|clean|snatch|jerk|kettlebell-swing|sled-push|trap-bar-jump/.test(id);
 const EN_ISO=['Elbow flexion','Elbow extension','Raise','Chest fly','Ankle extension','Grip','Shrug','Hip abduction','Hip adduction','Neck','Knee extension','Knee flexion'];
 const EN_MUSCLE_KEYS={chest:['chest'],back:['lats','upper','traps','rear'],shoulders:['delts','rear'],arms:['biceps','triceps','forearms'],legs:['quads','hamstrings','glutes','calves'],glutes:['glutes'],core:['abs','obliques']};
 const EN_GROUPS=[['chest','Chest'],['back','Back'],['shoulders','Shoulders'],['arms','Arms'],['legs','Legs'],['glutes','Glutes'],['core','Core']];
@@ -8944,13 +9205,15 @@ function enSwapTo(R,from,to){
   else if(!a||a.equip!==b.equip)y.sets.forEach(s=>{s.w=null});
   if(!y.was)y.was=y.exId;y.exId=to;
 }
+// Round a weight in kg to something you can load: 5 lb or 2.5 kg steps.
+const enPlate=kg=>{const s=u()==='lb'?5/KG_LB:2.5;return Math.max(s,Math.round(kg/s)*s)};
 const enPct=(x,ms)=>Math.round(x*100/ms);
 
 function enhanceRoutine(src,a){
   const lvl=a.level||'mid',goal=a.goal,freq=Math.max(1,+a.freq||1),days=Math.max(freq,+a.days||3),mins=+a.time||60;
   let equip=a.equip||enEquip(src);if(equip==='mine'&&kitEmpty())equip=enEquip(src);
   const barOK=equip==='gym'||src.exercises.some(x=>/pull-up|chin-up/.test(x.exId))||(equip==='mine'&&kitHasBar('mine'));
-  const lim=planLimits(a),sp=planSport({sport:a.sport,season:a.season,exp:lvl},lim);
+  const lim0=planLimits(a),lim=ageLimits(lim0,a),AR=ageRule(a),sp=a.goal==='athletic'?null:planSport({sport:a.sport,season:a.season,exp:lvl},lim);
   const S=[],C=[];
   const add=(tag,title,why,apply)=>S.push({id:'s'+S.length,tag,title,why,apply,on:true});
   const chk=(st,title,text)=>C.push({st,title,text});
@@ -8959,7 +9222,7 @@ function enhanceRoutine(src,a){
   const added=[],swapped=new Set(),swapTo={};const cur=id=>swapTo[id]||id;
   const pick=(slot,avoid)=>{const p=[PLAN_EXP,PLAN_LIM,PLAN_SPORT];PLAN_EXP=lvl;PLAN_LIM=lim;PLAN_SPORT=null;
     try{const id=planPick(slot,equip,new Set([...R0.exercises.map(x=>x.exId),...added,...(avoid||[])]),barOK);if(id)added.push(id);return id}finally{[PLAN_EXP,PLAN_LIM,PLAN_SPORT]=p}};
-  const sch=(g,kind)=>scheme(g,kind,lvl);
+  const sch=(g,kind)=>{const r=scheme(g,kind,lvl);if(AR.minReps&&r[1]<AR.minReps)r[1]=AR.minReps;return r};
   const lvlName={new:'a beginner',mid:'someone at your level',adv:'an experienced lifter'}[lvl];
   const lifts=R0.exercises.filter(x=>enKind(x.exId)!=='x');
   const total=enSetsFor(R0,x=>enKind(x.exId)!=='x'),[lo,cap]=EN_SESSION[lvl];
@@ -8992,6 +9255,67 @@ function enhanceRoutine(src,a){
   if(lvl==='new'){const hard=R0.exercises.filter(x=>!swapped.has(x.exId)&&advSwapFor(x.exId)&&!has(advSwapFor(x.exId)));
     hard.forEach(x=>{const to=advSwapFor(x.exId);swapped.add(x.exId);swapTo[x.exId]=to;add('swap',`Swap ${enName(x.exId)} for ${enName(to)}`,`${enName(x.exId)} is a harder variation. ${enName(to)} trains the same muscles and is easier to learn well. Build up to the harder version after a few months.`,R=>enSwapTo(R,x.exId,to))});
     if(hard.length)chk('fix','Some lifts are advanced variations',`For someone under 6 months in, simpler versions build the same muscles and let you learn good form first.`);
+  }
+
+  // 3b. Age: exercises to skip at this age, a rep floor on weighted lifts, and balance work at 65+.
+  if(AR.name){
+    const ageTxt=`ages ${ageName(a.age)}`;
+    const why=id=>AR.noBar&&['Barbell','Trap bar','Smith machine'].includes(EXMAP[id]&&EXMAP[id].equip)?'At this age, strength builds best with dumbbells, bodyweight and light loads while you learn the movements.'
+      :/clean|snatch|jerk/.test(id)?'Olympic lifts are technical. Learn them with a coach first.'
+      :/depth|hurdle/.test(id)?'Depth and hurdle jumps land hard. Build up to them with simpler jumps first.'
+      :ATH_JUMP.test(id)?'Jumps and sprints are hard on the joints. Fast, low-impact moves build power with less risk.':'It’s a harder version that isn’t a great fit at this age.';
+    const bad=R0.exercises.filter(x=>!swapped.has(x.exId)&&lim.avoid.has(x.exId)&&!lim0.avoid.has(x.exId));
+    bad.forEach(x=>{let to=null;const slot=enSlotFor(x.exId);if(slot)to=pick(slot,[x.exId]);
+      if(!to&&enFast(x.exId)){to=ATH_SAFE.find(id=>EXMAP[id]&&!lim.avoid.has(id)&&!has(id)&&!added.includes(id)&&equipOK(id,equip,false));if(to)added.push(to)}
+      if(to){swapped.add(x.exId);swapTo[x.exId]=to;add('swap',`Swap ${enName(x.exId)} for ${enName(to)}`,`For ${ageTxt}: ${why(x.exId)} ${enName(to)} does a similar job.`,R=>{enSwapTo(R,x.exId,to);if(enFast(to)||ATH_SAFE.includes(to)){const y=enFind(R,to),sc=athScheme(to,lvl,a.ath);if(y&&!enTimed(to)){enScheme(y,sc[0],sc[1],sc[2],0);y.note=sc[3]}}})}
+      else add('less',`Drop ${enName(x.exId)}`,`For ${ageTxt}: ${why(x.exId)}`,R=>{R.exercises=R.exercises.filter(e=>e!==enFind(R,x.exId))})});
+    if(bad.length)chk('fix',`${bad.length} exercise${bad.length>1?'s aren’t a':' isn’t a'} good fit for ${ageTxt}`,bad.map(x=>enName(x.exId)).join(', ')+'. We suggest versions that suit your age better.');
+    if(AR.minReps){
+      const low=R0.exercises.filter(x=>!swapped.has(x.exId)&&EXMAP[x.exId]&&EXMAP[x.exId].type==='w'&&!enFast(x.exId)&&enWork(x).some(s=>s.r&&s.r<AR.minReps));
+      if(low.length){const mr=AR.minReps;
+        add('change',`Raise ${low.length>2?`${low.length} exercises`:low.map(x=>enName(x.exId)).join(' and ')} to ${mr}+ reps`,`For ${ageTxt}, sets of ${mr} or more ${AR.youth?'build strength safely while your body is still growing':'build the same strength with less strain on your joints'}. We lowered the weight to match the extra reps.`,
+          R=>low.forEach(t=>{const y=enFind(R,t.exId);if(!y)return;y.sets.forEach(s=>{if(s.kind!=='w'&&s.r&&s.r<mr){if(s.w)s.w=enPlate(s.w*(1+s.r/30)/(1+mr/30));s.r=mr}})}));
+        chk('fix','Some sets are too heavy for your age',`${low.map(x=>enName(x.exId)).join(', ')} ${low.length>1?'have':'has'} sets under ${mr} reps. ${AR.youth?'Heavy, low-rep sets can wait until you’re older and your technique is solid.':'Heavy singles and doubles add joint stress for a small extra gain.'}`)}
+    }
+    if(AR.balance&&!R0.exercises.some(x=>/balance|single-leg|step-up|lunge|split-squat/.test(x.exId))&&EXMAP['single-leg-balance']){added.push('single-leg-balance');
+      add('more','Add single-leg balance, 3×30s each leg','Balance drops with age unless you train it, and better balance means fewer falls. A minute of practice at the end of each workout helps.',R=>R.exercises.push(Object.assign(enNewEx('single-leg-balance',3,30,30,'Each leg. Hold something nearby if you need to.'))))}
+    if(AR.note)chk('info',`Built for ${ageTxt}`,AR.note);
+  }
+
+  // 3c. Get faster, jump higher or more explosive.
+  if(goal==='athletic'){
+    const ath=ATH_DAYS[a.ath]?a.ath:'speed',an={speed:'speed',jump:'jumping',power:'power'}[ath];
+    const jl=Math.min(lvl==='new'?1:lvl==='mid'?2:3,AR.plyo||3),noImp=AR.noJump||lim.keys.some(k=>['knees','ankles','hips'].includes(k));
+    const okF=id=>EXMAP[id]&&!lim.avoid.has(id)&&!has(id)&&!added.includes(id)&&equipOK(id,equip,false)&&(ATH_LVL[id]||1)<=jl&&!(noImp&&ATH_JUMP.test(id))&&!(lvl==='new'&&/clean|snatch/.test(id))&&EXMAP[id].type!=='t';
+    const fastNow=R0.exercises.filter(x=>enFast(x.exId));
+    if(!fastNow.length){
+      const cands=[...ATH_DAYS[ath].flatMap(d=>d.fast.flat()),...ATH_SAFE].filter(id=>!/skip|shuffle|high-knees/.test(id));
+      const ids=[];for(const id of cands){if(ids.length>=2)break;if(okF(id)&&!ids.some(j=>ATH_JUMP.test(j)===ATH_JUMP.test(id)&&/sprint|shuttle/.test(j)===/sprint|shuttle/.test(id)))ids.push(id)}
+      ids.forEach(id=>added.push(id));
+      if(ids.length){const sc=ids.map(id=>athScheme(id,lvl,ath));
+        add('more',`Start with ${ids.map((id,i)=>`${enName(id)} ${sc[i][0]}×${sc[i][1]}`).join(' and ')}`,`${ath==='speed'?'You get faster by sprinting fast.':ath==='jump'?'You jump higher by practicing jumping high.':'Power is strength used fast.'} Explosive work goes first, while you’re fresh, with full rest. Stop a set when you start to slow down.`,
+          R=>ids.slice().reverse().forEach((id,k)=>{const s=sc[ids.length-1-k];const x=enNewEx(id,s[0],s[1],s[2],s[3]);if(EXMAP[id].type!=='t')x.sets.forEach(st=>{st.r=s[1];st.t=null});R.exercises.unshift(x)}))}
+      chk('fix',`No ${ath==='speed'?'sprints':ath==='jump'?'jumps':'explosive work'} yet`,`Lifting builds the base, but ${an} also needs fast, explosive reps. A few sets at the start of each workout cover it.`);
+    }else{
+      chk('good','Explosive work is in',`${fastNow.map(x=>enName(x.exId)).join(', ')}. Keep ${fastNow.length>1?'them':'it'} at the start of the workout, while you’re fresh.`);
+      const short=fastNow.filter(x=>enRest(x)<60&&!enTimed(x.exId));
+      if(short.length)add('change',`Rest 90 seconds on ${short.length>1?'your explosive moves':enName(short[0].exId)}`,'Explosive work only builds speed and power when every rep is fast. Short rest turns it into conditioning.',R=>short.forEach(t=>{const y=enFind(R,t.exId);if(y)y.rest=90}));
+    }
+    // Heavy, fast strength: big lifts in the 3 to 6 rep range.
+    const floor=Math.max(AR.minReps||0,lvl==='new'?6:4),top=Math.max(floor,6);
+    const soft=R0.exercises.filter(x=>enKind(x.exId)==='m'&&!swapped.has(x.exId)&&!enTimed(x.exId)&&enWork(x).some(s=>s.r>8));
+    if(soft.length){const rr=lvl==='new'?Math.max(6,floor):Math.max(5,floor);
+      add('change',`Make ${soft.length>2?`${soft.length} main lifts`:soft.map(x=>enName(cur(x.exId))).join(' and ')} heavier: 4×${rr}`,`Faster and more explosive athletes are stronger athletes. Heavier sets of ${floor} to ${top}, lifted fast with 2 to 3 minutes of rest, build the strength that turns into ${an}.`,
+        R=>soft.forEach(t=>{const y=enFind(R,t.exId);if(!y)return;const w=enWork(y)[0];if(w&&w.w&&w.r)w.w=enPlate(w.w*(1+w.r/30)/(1+rr/30));enScheme(y,4,rr,150,0)}));
+      chk('fix','Main lifts are light and high-rep',`For ${an}, big lifts work best heavy and fast: ${floor} to ${top} reps.`)}
+    const hits=m=>R0.exercises.some(x=>exMuscles(x.exId).p.includes(m)||(m==='calves'&&/pogo|calf/.test(x.exId)));
+    const need=ath==='speed'?[['hamstrings','ham','Strong hamstrings drive sprinting and are the muscle most often strained. Nordic curls are one of the best-studied ways to protect them.'],['single','singleLeg','Sprinting happens on one leg at a time, so single-leg strength carries over.']]
+      :ath==='jump'?[['calves','calf','Springy, strong calves and ankles are the last push off the ground.'],['glutes','hipThrust','Your hips make most of the power in a jump.']]
+      :[['glutes','hipThrust','Hip extension is where most explosive power comes from.']];
+    need.forEach(([m,slot,txt])=>{const ok=m==='single'?R0.exercises.some(x=>eachAuto(x.exId)):hits(m);if(ok)return;
+      let id=ATH_SLOTS[slot]?ATH_SLOTS[slot].find(x=>EXMAP[x]&&!lim.avoid.has(x)&&!has(x)&&equipOK(x,equip,false)&&!(lvl==='new'&&x==='nordic-hamstring-curl')):pick(slot);
+      if(!id)return;added.push(id);const reps=id==='nordic-hamstring-curl'?5:slot==='singleLeg'?8:10;
+      add('more',`Add ${enName(id)}, 3×${reps}`,txt,R=>R.exercises.push(enNewEx(id,3,reps,90,id==='nordic-hamstring-curl'?'Lower yourself as slowly as you can and catch yourself with your hands.':'')))});
   }
 
   // 4. Goal-specific changes. In a week review, each day gets a role for the lift: heavy, volume, or none.
@@ -9097,7 +9421,7 @@ function enhanceRoutine(src,a){
   // 6. Reps, sets and rest for the goal.
   if(['strength','size','lean'].includes(goal)){
     const changes=[];
-    R0.exercises.forEach(x=>{const k=enKind(x.exId);if(k==='x'||enTimed(x.exId))return;const [s2,r2,rest2]=sch(goal,k==='m'?'m':k);const w=enWork(x);
+    R0.exercises.forEach(x=>{const k=enKind(x.exId);if(k==='x'||enTimed(x.exId)||enFast(x.exId))return;const [s2,r2,rest2]=sch(goal,k==='m'?'m':k);const w=enWork(x);
       const off=goal==='strength'?(w.some(s=>s.r>(k==='i'?12:8))||(k==='m'&&(w.length<s2||enRest(x)<150))):goal==='size'?(w.some(s=>s.r<6||s.r>15)||w.length<3):(w.some(s=>s.r<8)||enRest(x)>90);
       if(off)changes.push([x.exId,s2,r2,rest2])});
     const label={strength:'heavier, lower-rep sets with longer rest',size:'6 to 15 reps for at least 3 sets',lean:'higher reps with shorter rest'}[goal];
@@ -9115,12 +9439,13 @@ function enhanceRoutine(src,a){
   }
 
   // 7. Order: big lifts before small ones.
-  const order={m:0,c:1,i:2,k:3,x:4};
-  const sorted=R0.exercises.map((x,i)=>[x,i]).sort((p,q)=>(order[enKind(p[0].exId)]-order[enKind(q[0].exId)])||(p[1]-q[1]));
+  const order={m:0,c:1,i:2,k:3,x:4},fastFirst=goal==='athletic'||!!sp;
+  const ok2=id=>fastFirst&&enFast(id)?-1:order[enKind(id)];
+  const sorted=R0.exercises.map((x,i)=>[x,i]).sort((p,q)=>(ok2(p[0].exId)-ok2(q[0].exId))||(p[1]-q[1]));
   const outOfOrder=sorted.some(([x],i)=>x!==R0.exercises[i])&&!R0.exercises.some(x=>x.ss);
   const firstIso=outOfOrder&&R0.exercises.find((x,i)=>['i','k'].includes(enKind(x.exId))&&R0.exercises.slice(i+1).some(y=>['m','c'].includes(enKind(y.exId))));
   if(firstIso){
-    add('order','Do your big lifts before the small ones',`Right now ${enName(cur(firstIso.exId))} comes before bigger lifts. Tiring small muscles first (like your arms or shoulders) makes the big lifts that use them weaker.`,R=>{const o2=R.exercises.map((x,i)=>[x,i]).sort((p,q)=>(order[enKind(p[0].exId)]-order[enKind(q[0].exId)])||(p[1]-q[1]));R.exercises=o2.map(p=>p[0])});
+    add('order','Do your big lifts before the small ones',`Right now ${enName(cur(firstIso.exId))} comes before bigger lifts. Tiring small muscles first (like your arms or shoulders) makes the big lifts that use them weaker.`,R=>{const o2=R.exercises.map((x,i)=>[x,i]).sort((p,q)=>(ok2(p[0].exId)-ok2(q[0].exId))||(p[1]-q[1]));R.exercises=o2.map(p=>p[0])});
     chk('fix','Exercise order','Small exercises come before big ones. Big, multi-joint lifts go first while you’re fresh.');
   }else if(lifts.length>2)chk('good','Exercise order','Big lifts come first and smaller exercises come after. That’s the right order.');
 
@@ -9353,7 +9678,8 @@ function openEnhancer(routineId){
   const plan=(myPlan()&&myPlan().answers)||{};
   const st=Object.assign({goal:'lift',lift:'bench',muscle:'chest',wgoal:'none',days:plan.days||4,freq:1,time:plan.time||60,equip:plan.equip||'',sport:plan.sport||'none',season:plan.season||'off',limits:plan.limits||[],bestW:'',bestR:'',target:''},saved,
     {ids:[],pos:null,sel:routineId?[routineId]:[],level:myLevel()||'',R:null,W:null,pasted:[],pasteText:'',miss:[],open:new Set([0])});
-  if(!['lift','muscle','size','strength','lean'].includes(st.goal))st.goal='lift';
+  if(!['lift','muscle','size','strength','athletic','lean'].includes(st.goal))st.goal='lift';
+  if(!st.ath)st.ath='speed';if(!st.age&&ST.settings.age)st.age=ST.settings.age;
   const o=sheet(`<div class="sheet-h"><button class="link" data-close>Cancel</button><h2>Improve a routine</h2><span style="width:52px"></span></div><div id="enBox" class="stack"></div>`,{full:true});
   const sh=o.querySelector('.sheet');sh.style.overflowY='auto';
   const box=o.querySelector('#enBox');
@@ -9400,13 +9726,15 @@ function openEnhancer(routineId){
         ${st.lift==='pullup'?'':field(`Your best recent set on ${esc(enName(st.liftEx||''))} (optional)`,`<div class="pb-best"><input class="input" data-in="bestW" inputmode="decimal" placeholder="Weight" value="${esc(st.bestW)}"><span>${u()} ×</span><input class="input" data-in="bestR" inputmode="numeric" placeholder="Reps" value="${esc(st.bestR)}"></div>`,'Use your barbell numbers. We’ll set your working weights from it, including a starting weight for any dumbbell version in your routines.')}
         ${st.lift==='pullup'?'':field('Goal weight (optional)',`<div class="pb-best"><input class="input" data-in="target" inputmode="decimal" placeholder="e.g. ${u()==='lb'?'275':'125'}" value="${esc(st.target)}"><span>${u()}</span></div>`,'Add your best set above and we’ll tell you how long it realistically takes.')}`:''}
       ${st.goal==='muscle'?field('Which muscle?',chips('muscle',Object.entries(PLAN_MUSCLES).map(([k,v])=>[k,v.name]))):''}
+      ${st.goal==='athletic'?field('What do you want most?',chips('ath',ATH_GOALS)):''}
+      ${field('Age',chips('age',AGE_OPTS),st.age&&ageRule(st).note?esc(ageRule(st).note):'We check the exercises, reps and jumps against what works for your age.')}
       ${field('How long have you been lifting?',chips('level',LVL_OPTS.map(([v,,s])=>[v,s])))}
       ${field('Days you lift per week',chips('days',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']]))}
       ${wkMode?'':field('How often do you do this routine?',chips('freq',[[1,'Once a week'],[2,'Twice a week'],[3,'3 times a week']]),'We use this to work out your weekly sets for each muscle.')}
       ${field('Time per workout',timeStepHTML(st.time,15,120))}
       ${field('Equipment',chips('equip',[['',wkMode?'Whatever these routines use':'Whatever this routine uses'],['gym','Full gym'],['mine','My equipment'],['db','Dumbbells'],['bw','No equipment']])+(st.equip==='mine'?`<div class="card kit-sum"><span>${esc(kitSummary())}</span><button class="link" data-en="kit">${kitEmpty()?'Add your equipment':'Edit'}</button></div>`:''))}
-      ${field('Training for a sport? (optional)',chips('sport',[['none','No sport'],...SPORT_ORDER.map(k=>[k,PLAN_SPORTS[k].name])]))}
-      ${PLAN_SPORTS[st.sport]?field('Season',chips('season',[['off','Off-season'],['in','In season']])):''}
+      ${st.goal==='athletic'?'':field('Training for a sport? (optional)',chips('sport',[['none','No sport'],...SPORT_ORDER.map(k=>[k,PLAN_SPORTS[k].name])]))}
+      ${PLAN_SPORTS[st.sport]&&st.goal!=='athletic'?field('Season',chips('season',[['off','Off-season'],['in','In season']])):''}
       ${field('Any limitations or sore spots? (optional)',`<div class="chips wrap" data-multi="limits">${LIMIT_ORDER.map(k=>`<button class="chip" data-v="${k}" aria-pressed="${st.limits.includes(k)}">${PLAN_LIMITS[k].name}</button>`).join('')}</div>`,'We’ll flag moves that tend to irritate these areas and suggest gentler swaps.')}
       <button class="primary" data-en="go" ${st.level?'':'disabled'}>${wkMode?'Review my week':'Review my routine'}</button>
       ${st.level?'':'<p class="g-note" style="margin:-4px 0 0">Pick how long you’ve been lifting to continue.</p>'}`;
@@ -9423,7 +9751,7 @@ function openEnhancer(routineId){
     return`<div class="card en-groups"><p class="muted" style="margin:0 0 4px;font-size:13px">${note}</p>
       ${groups.map(g=>{const f=g.focus,t=target,now=g.week,aft=after?after[g.g]:null,v=aft??now;const tg=enTgt(t,g.g),st2=!f?'':v<tg[0]?'low':v>tg[1]?'high':'ok';
         return`<div class="en-g"><span class="en-gl">${esc(g.label)}${f?' <em>focus</em>':g.days?` <em class="d">${g.days}×/wk</em>`:''}</span><div class="en-bar">${f?`<i class="band" style="left:${enPct(tg[0],maxW)}%;width:${enPct(tg[1]-tg[0],maxW)}%"></i>`:''}<i class="fill ${st2}" style="width:${Math.max(2,enPct(v,maxW))}%"></i></div><span class="en-gn">${aft!=null&&aft!==now?`<s>${now}</s> ${aft}`:now}${f?`<small>/${tg[0]}–${tg[1]}</small>`:''}</span></div>`}).join('')}</div>`};
-  const goalText=()=>st.goal==='lift'?`Get stronger at ${PLAN_LIFTS[st.lift].name.toLowerCase()}`:st.goal==='muscle'?`Build your ${PLAN_MUSCLES[st.muscle].name.toLowerCase()}`:PLAN_GOALS[st.goal];
+  const goalText=()=>st.goal==='athletic'?(ATH_GOALS.find(x=>x[0]===st.ath)||ATH_GOALS[0])[1]:st.goal==='lift'?`Get stronger at ${PLAN_LIFTS[st.lift].name.toLowerCase()}`:st.goal==='muscle'?`Build your ${PLAN_MUSCLES[st.muscle].name.toLowerCase()}`:PLAN_GOALS[st.goal];
   const answers=()=>Object.assign({},st,{equip:st.equip||null,bestEx:st.liftEx,liftEx:null});
   function results(){if(isWeek()){st.W=enhanceWeek(srcs(),answers());st.R=null;drawWeek()}else{st.R=enhanceRoutine(srcs()[0],answers());st.W=null;draw()}}
   function draw(){
@@ -9490,7 +9818,7 @@ function openEnhancer(routineId){
     if(a==='kit'){readInputs();openKitEditor(form);return}
     if(a==='back'){form();top();return}
     if(a==='go'){readInputs();if(!st.level)return;setLevel(st.level);
-      const {goal,lift,muscle,wgoal,days,freq,time,equip,sport,season,limits}=st;LS.set('enAns',{goal,lift,muscle,wgoal,days,freq,time,equip,sport,season,limits});
+      const {goal,lift,muscle,wgoal,days,freq,time,equip,sport,season,limits,ath,age}=st;LS.set('enAns',{goal,lift,muscle,wgoal,days,freq,time,equip,sport,season,limits,ath,age});if(age&&ST.settings.age!==age){ST.settings.age=age;saveSettings()}
       results();top();return}
     const saveOne=(r,R,asNew)=>{if(!asNew&&ST.routines.some(x=>x.id===r.id))putItem('routines',Object.assign({},r,{exercises:R.exercises}));else putItem('routines',{id:'r-'+newId(),name:/^paste/.test(r.id)?r.name:`${r.name.replace(/ \(improved\)$/,'')} (improved)`,exercises:R.exercises})};
     if(st.W){
