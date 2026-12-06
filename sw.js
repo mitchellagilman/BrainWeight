@@ -1,7 +1,7 @@
 // Brainweight offline support.
 // App files: network first (so updates show right away), cached copy when offline.
 // Google Fonts: cache first.
-const VERSION = 'bw-v66';
+const VERSION = 'bw-v69';
 const SHELL = [
   './',
   'index.html',
