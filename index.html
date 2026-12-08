@@ -1030,6 +1030,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 
 /* games 4 */
 .g-cats{margin-bottom:-4px}
+.g-grp{margin-bottom:-6px}.g-grp .chip{font-size:13px;min-height:34px;padding:0 12px}.g-grp .chip[aria-pressed="true"]{background:var(--mind-dim);color:var(--mind);border-color:rgba(52,227,200,.45)}
 .g-groups{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g-group{text-align:left;border-radius:18px;padding:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0;min-height:132px}
 .g-group:hover{border-color:rgba(52,227,200,.5)}
@@ -1094,7 +1095,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='70';
+var APP_VERSION='71';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -1161,6 +1162,7 @@ var APP_VERSION='70';
       <div class="g-next" id="gNext"></div>
     </div>
     <div class="g-free" id="gFree" hidden><span class="eyebrow">Brain gym · free play</span><b id="gFreeName">Quick math</b></div>
+    <div class="chips scroll g-grp" id="gGroups"></div>
     <div class="chips scroll" id="gChips"></div>
     <button class="g-daily" id="gDaily" data-act="pz-sheet">📅 Today’s puzzles <span id="gDailyN"></span></button>
     <div class="g-chal" id="gChal" hidden></div>
@@ -2859,13 +2861,20 @@ function mountGame(id){
   GR=CH&&CH.g===g.id?pzRand(CH.s):Math.random;
   $('#gameRoot').innerHTML='';G.paused=true;G.game=g.mount($('#gameRoot'))||{};G.game.pause&&G.game.pause();
   $('#gFreeName').textContent=g.name;
-  // With 50 games, put the current one and the ones you played most recently first.
-  const recent=[];[g.id,...scoreLog().slice().reverse().map(x=>x.g)].forEach(id=>{if(!recent.includes(id)&&GAMES.some(x=>x.id===id))recent.push(id)});
-  const order=[...recent.slice(0,8).map(id=>GAMES.find(x=>x.id===id)),...GAMES.filter(x=>!recent.slice(0,8).includes(x.id))];
-  $('#gChips').innerHTML=order.map(x=>`<button class="chip" data-game="${x.id}" aria-pressed="${x.id===g.id}">${gameLocked(x.id)?'🔒 ':''}${x.name}</button>`).join('');
+  if(!G.grp)G.grp=g.cat||'recent';
+  drawGameChips();
   $('#gChNew').hidden=!!(CH&&CH.g===g.id)||!API.live;chBanner();
   try{const rows=puzzleRows();$('#gDailyN').textContent=`${rows.filter(x=>x.done).length}/${rows.length} done`}catch(e){}
   syncPause();
+}
+// Same groups as the Brain gym: pick a group, then a game in it. Recent sits first.
+function drawGameChips(){
+  const recent=[];[G.id,...scoreLog().slice().reverse().map(x=>x.g)].forEach(id=>{if(id&&!recent.includes(id)&&GAMES.some(x=>x.id===id))recent.push(id)});
+  const grp=G.grp||'recent';
+  $('#gGroups').innerHTML=[['recent','Recent'],...GAME_CATS.filter(([k])=>k!=='all')].map(([k,n])=>`<button class="chip" data-ggrp="${k}" aria-pressed="${k===grp}">${k==='recent'?'↺':GAME_CAT_INFO[k][0]} ${n}</button>`).join('');
+  const list=grp==='recent'?recent.slice(0,8).map(id=>GAMES.find(x=>x.id===id)):GAMES.filter(x=>x.cat===grp);
+  $('#gChips').innerHTML=list.map(x=>`<button class="chip" data-game="${x.id}" aria-pressed="${x.id===G.id}">${gameLocked(x.id)?'🔒 ':''}${x.name}</button>`).join('');
+  const on=$('#gChips [aria-pressed="true"]');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
 }
 const overlayOpen=()=>!$('#gameov').hidden;
 function openGame(free,id){
@@ -7215,6 +7224,7 @@ document.addEventListener('click',e=>{
 
 /* ================= events ================= */
 document.addEventListener('click',e=>{
+  const gg=e.target.closest('#gGroups [data-ggrp]');if(gg){G.grp=gg.dataset.ggrp;drawGameChips();gg.scrollIntoView({block:'nearest',inline:'nearest'});return}
   const g=e.target.closest('#gChips [data-game]');if(g){if(gameLocked(g.dataset.game)){openMember('games');return}mountGame(g.dataset.game);return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const A=ST.active,i=+b.dataset.i,j=+b.dataset.j;
