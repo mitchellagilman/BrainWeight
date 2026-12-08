@@ -1094,7 +1094,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='69';
+var APP_VERSION='70';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -1532,6 +1532,17 @@ Rucking|Cardio|Weighted vest|c
 Stretching|Mobility|Bodyweight|t
 Yoga|Mobility|Bodyweight|t
 Foam rolling|Mobility|Foam roller|t
+Foam roll quads|Mobility|Foam roller|t
+Foam roll hamstrings|Mobility|Foam roller|t
+Foam roll calves|Mobility|Foam roller|t
+Foam roll glutes|Mobility|Foam roller|t
+Foam roll outer thighs|Mobility|Foam roller|t
+Foam roll inner thighs|Mobility|Foam roller|t
+Foam roll hip flexors|Mobility|Foam roller|t
+Foam roll upper back|Mobility|Foam roller|t
+Foam roll lats|Mobility|Foam roller|t
+Foam roll chest|Mobility|Foam roller|t
+Ankle circles|Mobility|Bodyweight|t
 Downward dog|Mobility|Bodyweight|t
 Child's pose|Mobility|Bodyweight|t
 Cat-cow|Mobility|Bodyweight|t
@@ -4197,7 +4208,7 @@ function generatePlan(a0){
   const AR=ageRule(a0),a=Object.assign({},a0),capped=AR.maxDays&&+a.days>AR.maxDays;
   if(capped)a.days=AR.maxDays;if(AR.maxTime&&+a.time>AR.maxTime)a.time=AR.maxTime;
   if(AR.noMax){a.bestW='';a.target='';a.targetBy=0}
-  const fin=p=>{p=ageAdjustPlan(p,a);if(capped)p.notes.push(`For ages ${ageName(a.age)}, ${AR.maxDays} days a week is plenty. Play sports or stay active on the other days.`);p.answers=a0;return p};
+  const fin=p=>{p=addPreBlocks(ageAdjustPlan(p,a),a);if(capped)p.notes.push(`For ages ${ageName(a.age)}, ${AR.maxDays} days a week is plenty. Play sports or stay active on the other days.`);p.answers=a0;return p};
   PLAN_LIM=ageLimits(planLimits(a),a);PLAN_SPORT=a.goal==='athletic'?null:planSport(a,PLAN_LIM);PLAN_EXP=isMoveGoal(a.goal)?null:(AR.youth||AR.easy)&&a.exp!=='adv'?'new':a.exp;
   if(isMoveGoal(a.goal)){PLAN_LIM=null;PLAN_SPORT=null;return fin(planWeightGoal(generateMovePlan(a),a))}
   try{const p=a.goal==='athletic'?generateAthPlan(a):generatePlanInner(a);return fin(planWeightGoal(a.equip==='mine'?kitAdjustPlan(p):p,a))}finally{PLAN_LIM=null;PLAN_SPORT=null;PLAN_EXP=null}
@@ -4382,7 +4393,7 @@ function timeStepHTML(val,min,max,key){
   key=key||'time';const v=Math.min(max,Math.max(min,Math.round((+val||45)/5)*5));
   return`<div class="tstep" data-k="${key}"><button class="chip" data-v="${v-5}" ${v<=min?'disabled':''} aria-label="5 minutes less">−</button><b aria-live="polite">${v}${v>=max?'+':''} min</b><button class="chip" data-v="${v+5}" ${v>=max?'disabled':''} aria-label="5 minutes more">+</button></div>`;
 }
-const PLAN_DEF={goal:'lift',lift:'bench',muscle:'chest',ath:'speed',age:'',exp:'mid',days:4,time:60,equip:'gym',bestW:'',bestR:'',target:'',targetBy:0,limits:[],sport:'none',season:'off',wgoal:'none'};
+const PLAN_DEF={goal:'lift',lift:'bench',muscle:'chest',ath:'speed',age:'',areas:[],roll:'stretch',pre:0,preHow:'stretch',exp:'mid',days:4,time:60,equip:'gym',bestW:'',bestR:'',target:'',targetBy:0,limits:[],sport:'none',season:'off',wgoal:'none'};
 const myPlan=()=>ST.settings.plan||null;
 function planNextIndex(p){
   if(!p)return 0;const names=p.days.map(d=>`${p.title} · ${d.name}`);
@@ -4406,7 +4417,7 @@ function planCardHTML(){
 function planDayHTML(d,i){
   const lines=d.exercises.map(e=>{const ex=EXMAP[e.exId];const work=e.sets.filter(s=>s.kind!=='w');const s0=work[0]||{};
     const tgt=s0.t?`${work.length} × ${clock(s0.t)}`:`${work.length} × ${s0.r||''}${s0.w!=null?` @ ${dispW(s0.w)} ${u()}`:''}`;
-    return `<div class="plan-ex"><span>${esc(ex?ex.name:'Exercise')}</span><b>${tgt}</b></div>${e.note?`<p class="plan-note">${esc(e.note)}</p>`:''}`}).join('');
+    return `${e.pre&&!d.exercises[d.exercises.indexOf(e)-1]?.pre?'<p class="eyebrow" style="margin:6px 0 2px">Warm-up</p>':''}${!e.pre&&d.exercises[d.exercises.indexOf(e)-1]?.pre?'<p class="eyebrow" style="margin:10px 0 2px">Workout</p>':''}<div class="plan-ex"><span>${esc(ex?ex.name:'Exercise')}</span><b>${tgt}</b></div>${e.note?`<p class="plan-note">${esc(e.note)}</p>`:''}`}).join('');
   return `<div class="card"><div class="row"><h3>${esc(d.name)}</h3></div>${lines}</div>`;
 }
 function openPlanBuilder(prefill){
@@ -4433,6 +4444,10 @@ function openPlanBuilder(prefill){
         ${a.lift==='pullup'?'':`<div class="field"><label>Goal weight (optional)</label><div class="pb-best"><input class="input" id="pbT" inputmode="decimal" placeholder="e.g. ${u()==='lb'?'275':'125'}" value="${esc(a.target)}"><span>${u()}</span></div>
           <p class="g-note" style="text-align:left;margin:4px 0 0">Add your best recent set above and we’ll tell you how long it realistically takes.</p></div>
         <div class="field"><label>By when? (optional)</label>${chips('targetBy',[[0,'No deadline'],[3,'3 months'],[6,'6 months'],[12,'1 year']])}</div>`}`:''}
+      ${a.goal==='mobility'?`<div class="field"><label>Which areas do you want to loosen up?</label>
+          <div class="chips wrap" data-multi="areas"><button class="chip" data-v="all" aria-pressed="${(a.areas||[]).length===MOB_KEYS.length}">All of them</button>${MOB_AREAS.map(([k,n])=>`<button class="chip" data-v="${k}" aria-pressed="${(a.areas||[]).includes(k)}">${n}</button>`).join('')}</div>
+          <p class="g-note" style="text-align:left;margin:4px 0 0">${(a.areas||[]).length?`Focusing on your ${esc(mobNames(MOB_KEYS.filter(k=>a.areas.includes(k))))}.`:'Pick as many as you like. Leave it empty for a full-body mix with yoga.'}</p></div>
+        <div class="field"><label>Foam rolling too?</label>${chips('roll',[['stretch','Stretching only'],['both','Foam rolling and stretching'],['roll','Mostly foam rolling']])}</div>`:''}
       ${a.goal==='muscle'?`<div class="field"><label>Which muscle?</label>${chips('muscle',[['chest','Chest'],['back','Back'],['shoulders','Shoulders'],['arms','Arms'],['legs','Legs'],['glutes','Glutes'],['core','Core']])}</div>`:''}
       ${isMoveGoal(a.goal)?`<div class="field"><label>${a.goal==='cardio'?'How fit are you right now?':'How flexible are you right now?'}</label>${chips('exp',a.goal==='cardio'?[['new','Just starting'],['mid','Pretty active'],['adv','Very fit']]:[['new','Pretty tight'],['mid','About average'],['adv','Already flexible']])}</div>`:`<div class="field"><label>How long have you been lifting?</label>${chips('exp',[['new','Under 6 months'],['mid','6 months to 2 years'],['adv','2+ years']])}</div>`}
       <div class="field"><label>Days per week</label>${chips('days',[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']])}</div>
@@ -4442,12 +4457,17 @@ function openPlanBuilder(prefill){
       `}${isMoveGoal(a.goal)||a.goal==='athletic'?'':`<div class="field"><label>Training for a sport? (optional)</label>${chips('sport',[['none','No sport'],...SPORT_ORDER.map(k=>[k,PLAN_SPORTS[k].name])])}
         <p class="g-note" style="text-align:left;margin:4px 0 0">We’ll add explosive work and exercises built for your sport.</p></div>
       ${PLAN_SPORTS[a.sport]?`<div class="field"><label>Season</label>${chips('season',[['off','Off-season'],['in','In season']])}</div>`:''}`}
+      ${a.goal==='mobility'?'':`<div class="field"><label>Stretch or foam roll before each workout?</label>${chips('pre',[[0,'No'],[5,'5 min'],[10,'10 min'],[15,'15 min'],[20,'20 min']])}
+        ${+a.pre?`<div style="margin-top:8px">${chips('preHow',[['stretch','Stretching'],['roll','Foam rolling'],['both','Both']])}</div>`:''}
+        <p class="g-note" style="text-align:left;margin:4px 0 0">${+a.pre?`We pick moves for the muscles each day works. This adds ${a.pre} minutes to each workout.`:'Adds a short block at the start of each day, aimed at the muscles that day works.'}</p></div>`}
       <div class="field"><label>Any limitations or sore spots? (optional)</label>
         <div class="chips wrap" data-multi="limits">${LIMIT_ORDER.map(k=>`<button class="chip" data-v="${k}" aria-pressed="${(a.limits||[]).includes(k)}">${PLAN_LIMITS[k].name}</button>`).join('')}</div>
         <p class="g-note" style="text-align:left;margin:4px 0 0">We’ll skip moves that tend to irritate these areas and add exercises that strengthen them.</p></div>
       <button class="primary" id="pbGo">Build my plan</button></div>`;
     box.querySelectorAll('[data-k]').forEach(row=>row.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;readBest();a[row.dataset.k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;form();if(row.dataset.k==='equip'&&a.equip==='mine'&&kitEmpty())openKitEditor(form)}));
-    box.querySelectorAll('[data-multi]').forEach(row=>row.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;readBest();const k=row.dataset.multi,v=b.dataset.v,cur=new Set(a[k]||[]);cur.has(v)?cur.delete(v):cur.add(v);a[k]=LIMIT_ORDER.filter(x=>cur.has(x));b.setAttribute('aria-pressed',cur.has(v))}));
+    box.querySelectorAll('[data-multi]').forEach(row=>row.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;readBest();const k=row.dataset.multi,v=b.dataset.v,ord=k==='areas'?MOB_KEYS:LIMIT_ORDER,cur=new Set(a[k]||[]);
+      if(v==='all'){a[k]=cur.size===ord.length?[]:ord.slice();form();return}
+      cur.has(v)?cur.delete(v):cur.add(v);a[k]=ord.filter(x=>cur.has(x));if(k==='areas'){form();return}b.setAttribute('aria-pressed',cur.has(v))}));
     const kb=box.querySelector('#pbKit');if(kb)kb.onclick=()=>{readBest();openKitEditor(form)};
     box.querySelector('#pbGo').onclick=()=>{readBest();if(a.equip==='mine'&&kitEmpty()&&a.goal!=='mobility'){openKitEditor(form);return}preview(generatePlan(a))};
   };
@@ -8249,7 +8269,96 @@ const MV_POOLS={
 const MV_SIDES=/warrior|triangle|low lunge|pigeon|tree|twist|figure-four|hip flexor|couch|quad|hamstring|calf|shoulder|neck|open book|thread|world|leg swings|triceps/i;
 function mvPickMany(pool,a,n,used){const out=[],base=new Set();for(const name of MV_POOLS[pool]){if(out.length>=n)break;if(used&&used.has(name))continue;const bn=name.replace(/ \(.*\)$/,'');if(base.has(bn))continue;if(mvAllowed(name,a)&&mvEquip(name,a)){out.push(name);base.add(bn)}}return out}
 
+/* ---------- stretching and foam rolling by body area ---------- */
+// Used two ways: "Get loose and mobile" plans built around the areas you pick, and an optional
+// stretch or foam roll block before any workout, aimed at the muscles that day works.
+// Before lifting we use moving stretches and short holds; long holds are saved for mobility days.
+const MOB_AREAS=[
+  ['neck','Neck',{st:['Neck stretch'],dyn:['Neck stretch'],roll:[]}],
+  ['shoulders','Shoulders',{st:['Cross-body shoulder stretch','Thread the needle','Overhead triceps stretch','Kneeling lat stretch'],dyn:['Arm circles','Thread the needle'],roll:['Foam roll lats']}],
+  ['chest','Chest',{st:['Doorway chest stretch','Open book'],dyn:['Arm circles','Open book'],roll:['Foam roll chest']}],
+  ['upperback','Upper back',{st:['Thread the needle','Open book',"Child's pose",'Kneeling lat stretch'],dyn:['Cat-cow','Open book'],roll:['Foam roll upper back','Foam roll lats']}],
+  ['lowerback','Lower back',{st:['Supine twist',"Child's pose",'Cat-cow','Happy baby'],dyn:['Cat-cow','Hip circles'],roll:['Foam roll glutes']}],
+  ['hips','Hips',{st:['Kneeling hip flexor stretch','90/90 hip switch','Pigeon pose','Butterfly stretch','Frog stretch','Deep squat hold','Couch stretch'],dyn:['Hip circles',"World's greatest stretch",'90/90 hip switch'],roll:['Foam roll hip flexors','Foam roll inner thighs']}],
+  ['glutes','Glutes',{st:['Figure-four stretch','Pigeon pose','Supine twist'],dyn:['Hip circles','Leg swings'],roll:['Foam roll glutes']}],
+  ['hamstrings','Hamstrings',{st:['Standing hamstring stretch','Seated forward fold','Downward dog'],dyn:['Leg swings',"World's greatest stretch"],roll:['Foam roll hamstrings']}],
+  ['quads','Quads',{st:['Standing quad stretch','Couch stretch','Low lunge pose'],dyn:['Leg swings','Low lunge pose'],roll:['Foam roll quads','Foam roll outer thighs']}],
+  ['calves','Calves and ankles',{st:['Wall calf stretch','Downward dog'],dyn:['Ankle circles','Deep squat hold'],roll:['Foam roll calves']}],
+  ['wrists','Wrists and forearms',{st:['Wrist stretch'],dyn:['Wrist stretch'],roll:[]}],
+];
+const MOB_KEYS=MOB_AREAS.map(x=>x[0]);
+const MOB=Object.fromEntries(MOB_AREAS.map(([k,n,o])=>[k,Object.assign({name:n},o)]));
+const mobNames=keys=>{const n=keys.map(k=>MOB[k].name.toLowerCase());return n.length<3?n.join(' and '):n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
+// Which areas a workout day works, from the muscles of its exercises.
+const MOB_FROM_MUSCLE={chest:['chest','shoulders'],delts:['shoulders'],lats:['upperback','shoulders'],traps:['upperback','neck'],upper:['upperback'],rhomboids:['upperback'],lower:['lowerback'],quads:['quads','hips'],glutes:['glutes','hips'],hamstrings:['hamstrings'],calves:['calves'],biceps:['shoulders','wrists'],triceps:['shoulders'],forearms:['wrists'],abs:['lowerback'],obliques:['lowerback'],adductors:['hips'],abductors:['glutes']};
+function mobAreasForDay(d){
+  const score={};d.exercises.forEach((x,i)=>{const m=exMuscles(x.exId),w=i<2?3:1;
+    m.p.forEach(k=>(MOB_FROM_MUSCLE[k]||[]).forEach(z=>score[z]=(score[z]||0)+2*w));m.s.forEach(k=>(MOB_FROM_MUSCLE[k]||[]).forEach(z=>score[z]=(score[z]||0)+w))});
+  const ks=Object.keys(score).sort((p,q)=>score[q]-score[p]);return ks.length?ks:['hips','upperback','shoulders'];
+}
+// Picks moves round-robin across the areas so each area gets its turn. kind: 'st', 'dyn' or 'roll'.
+function mobPick(areas,kind,n,a,used,offset){
+  const out=[],seen=used||new Set();let guard=0;
+  for(let i=0;out.length<n&&guard<60;i++,guard++){const k=areas[i%areas.length],list=MOB[k][kind];if(!list.length)continue;
+    const r=Math.floor(i/areas.length)+(offset||0),name=list.find((x,j)=>j>=r%list.length&&!seen.has(x)&&mvAllowed(x,a))||list.find(x=>!seen.has(x)&&mvAllowed(x,a));
+    if(name){seen.add(name);out.push(name)}
+    if(i>=areas.length*4&&!out.length)break}
+  return out;
+}
+const MOB_ROLL_NOTE='Roll slowly, about an inch a second. Pause on tight spots for 20 to 30 seconds. Skip bones and joints.';
+// The stretch or foam roll block for the start of a workout.
+function preBlock(d,a,mins,how){
+  const areas=mobAreasForDay(d).slice(0,mins>=15?6:4),secs=mins*60;
+  const rollN=how==='stretch'?0:how==='roll'?Math.max(2,Math.round(secs/75)):Math.max(1,Math.round(secs/2/75));
+  const rolls=mobPick(areas.filter(k=>MOB[k].roll.length),'roll',rollN,a).map((n,i)=>mvStep([n,1,{t:60},0,(i===0?MOB_ROLL_NOTE+' ':'')+(/thigh|calves|quads|hamstrings|glutes|lats|hip flexors/i.test(n)?'Split the time between both sides.':'')]));
+  const left=secs-rolls.filter(Boolean).length*75,stN=how==='roll'?0:Math.max(2,Math.round(left/50));
+  const st=mobPick(areas,'dyn',stN,a).concat(mobPick(areas,'st',Math.max(0,stN-mobPick(areas,'dyn',stN,a).length),a,new Set(mobPick(areas,'dyn',stN,a)))).slice(0,stN)
+    .map((n,i)=>mvStep([n,1,{t:MOB_DYN_T(n)},0,(i===0?'Moving warm-up: easy reps through a full range, or short 20 to 30 second holds. Save long holds for after you train. ':'')+(MV_SIDES.test(n)?MV_EACH:'')]));
+  return mobFill(rolls.concat(st).filter(Boolean),secs).map(x=>(x.pre=1,x));
+}
+// When there aren't enough different moves to fill the time, do rounds of the same ones (up to 3).
+function mobFill(list,secs){
+  const used=()=>list.reduce((t,x)=>t+x.sets.length*((x.sets[0].t||30)+10),0);
+  for(let round=0;round<2&&list.length&&used()<secs*0.85;round++)for(const x of list){if(used()>=secs*0.85)break;if(x.sets.length<3)x.sets.push(Object.assign({},x.sets[0]))}
+  return list;
+}
+const MOB_DYN_T=n=>/circles|swings|cat-cow|open book|thread|world|90\/90|squat hold|low lunge/i.test(n)?45:30;
+function addPreBlocks(p,a){
+  const mins=+a.pre||0;if(!mins||a.goal==='mobility')return p;const how=a.preHow||'stretch';
+  p.days.forEach(d=>{d.exercises=preBlock(d,a,mins,how).concat(d.exercises.filter(x=>!x.pre))});
+  p.minutes=(+p.minutes||0)+mins;p.pre={mins,how};
+  p.notes.push(`Each workout starts with about ${mins} minutes of ${how==='roll'?'foam rolling':how==='both'?'foam rolling and stretching':'stretching'} for the muscles that day works. ${how==='both'?'Roll first, then stretch. ':''}It’s added on top of your workout time.`);
+  return p;
+}
+// Mobility plan built around the areas you picked.
+function generateAreaMobility(a){
+  const exp=a.exp||'mid',days=Math.min(6,Math.max(2,+a.days||3)),mins=+a.time||30,how=a.roll||'stretch';
+  const areas=MOB_KEYS.filter(k=>(a.areas||[]).includes(k)),hold={new:30,mid:45,adv:60}[exp];
+  const total=Math.max(4,Math.min(16,Math.round(mins/3.2))),rollN=how==='stretch'?0:how==='roll'?Math.max(3,Math.round(mins/1.5)):Math.max(2,Math.round(total/3));
+  const out=[];
+  for(let i=0;i<days;i++){
+    // Each day leads with a different area, so all of them get first turn across the week.
+    const sh=areas.length?i%areas.length:0,order=areas.slice(sh).concat(areas.slice(0,sh));
+    const rolls=mobPick(order.filter(k=>MOB[k].roll.length),'roll',rollN,a,null,i).map((n,j)=>mvStep([n,1,{t:60},0,j===0?MOB_ROLL_NOTE:'']));
+    const stN=how==='roll'?0:Math.max(3,total-(how==='both'?Math.ceil(rolls.length*0.6):0));
+    const moves=mobPick(order,'st',stN,a,null,i).map(n=>mvStep([n,2,{t:hold},0,MV_SIDES.test(n)?MV_EACH:'']));
+    const lead=order.slice(0,Math.min(3,order.length));
+    let list=rolls.concat(moves).filter(Boolean);
+    if(how==='roll')list=list.concat(mobPick(order,'st',2,a,null,i).map(n=>mvStep([n,1,{t:hold},0,MV_SIDES.test(n)?MV_EACH:''])).filter(Boolean));
+    out.push({name:`Day ${i+1} · ${lead.map(k=>MOB[k].name).join(', ')}`,exercises:mobFill(list,mins*60)});
+  }
+  const notes=[`Built around your ${mobNames(areas)}. Each day leads with a different area.`];
+  if(how!=='stretch')notes.push(`${how==='both'?'Roll first, then stretch: rolling loosens things up so the stretches go deeper.':'Mostly rolling, with a couple of stretches at the end.'} Never roll your lower back or neck directly.`);
+  notes.push('Breathe slowly through every hold. A stretch should feel like mild tension, never sharp pain.');
+  if((a.limits||[]).length)notes.push(`We skipped moves that tend to bother your ${a.limits.map(k=>PLAN_LIMITS[k].name.toLowerCase()).join(', ')}.`);
+  notes.push('If something pinches or hurts, ease off or skip it.');
+  return{id:'plan-'+newId(),title:'Get loose and mobile',goal:PLAN_GOALS.mobility,answers:a,created:Date.now(),weeks:4,days:out,
+    weekly:['Week 1: ease into each stretch. Mild tension, never pain.','Week 2: breathe out and sink a little deeper on each hold.',`Week 3: add 15 seconds to the holds that feel tightest${how!=='stretch'?', and slow down your rolling on tight spots':''}.`,'Week 4: keep it up. These work well right after a lift or before bed.'],
+    notes,minutes:mins,e1rm:null,target:null,limits:a.limits||[],sport:null,areas};
+}
+
 function generateMovePlan(a){
+  if(a.goal==='mobility'&&(a.areas||[]).length)return generateAreaMobility(a);
   const exp=a.exp||'mid',days=Math.min(6,Math.max(2,+a.days||3)),mins=+a.time||30,lim=(a.limits||[]);
   const out=[],notes=[];let title,weekly;
   if(a.goal==='cardio'){
@@ -8280,6 +8389,8 @@ function generateMovePlan(a){
     order.forEach((k,i)=>{
       const moves=mvPickMany(k,a,count);
       const exs=moves.map(n=>mvStep([n,/sun salutation/i.test(n)?3:2,{t:/sun salutation/i.test(n)?60:hold},0,MV_SIDES.test(n)?MV_EACH:''])).filter(Boolean);
+      if(a.roll&&a.roll!=='stretch'){const ar=k==='upper'?['upperback','shoulders','chest']:k==='hips'?['hips','glutes','quads','hamstrings','calves']:['quads','upperback','glutes','hamstrings','calves','shoulders'];
+        exs.unshift(...mobPick(ar.filter(z=>MOB[z]&&MOB[z].roll.length),'roll',a.roll==='roll'?6:3,a,null,i).map((n,j)=>mvStep([n,1,{t:60},0,j===0?MOB_ROLL_NOTE:''])).filter(Boolean))}
       out.push({name:`Day ${i+1} · ${NAMES[k]}`,exercises:exs});
     });
     weekly=['Week 1: ease into each stretch. Mild tension, never pain.','Week 2: breathe out and sink a little deeper on each hold.','Week 3: add 15 seconds to the holds that feel tightest.','Week 4: keep it up. Some days work well right after a lift or before bed.'];
