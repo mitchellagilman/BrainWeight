@@ -234,6 +234,7 @@ button.card:hover{border-color:#2D3746}
 .daily-ov .sheet{gap:12px}
 .dw-grid{display:grid;gap:6px;justify-content:center;margin-top:4px}
 .dw-row{display:grid;grid-template-columns:repeat(5,min(15vw,58px));gap:6px}
+@supports (height:1dvh){.dw-row{grid-template-columns:repeat(5,clamp(38px,calc((88dvh - 440px) / 6),min(15vw,58px)))}}
 .dw-t{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--line);border-radius:10px;font:700 min(7vw,28px) var(--display);text-transform:uppercase}
 .dw-t.dt-typed{border-color:#4A5566;animation:pop .1s}
 .dw-t.flip{animation:dflip .5s both}
@@ -282,9 +283,11 @@ button.card:hover{border-color:#2D3746}
 .pz-tools{display:flex;gap:6px;margin-top:4px}
 .pz-tools button{flex:1;min-height:42px;font-size:13px;padding:0 8px}
 .pz-give.sure{background:var(--bad);color:#fff;border-color:transparent}
-.dw-give{display:flex;justify-content:center;margin-top:10px}.dw-give button{min-height:38px;font-size:13px;padding:0 16px}
+.dw-give{display:flex;justify-content:center;margin-top:10px}.dw-give.top{margin:0 0 8px;justify-content:flex-end}.dw-give.top button{min-height:32px;font-size:12px;padding:0 12px}.dw-give button{min-height:38px;font-size:13px;padding:0 16px}
 /* mini grid */
 .mn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:min(100%,330px);margin:0 auto;aspect-ratio:1}
+/* Shrink the grid on shorter screens so the clue, tools and keyboard all fit without scrolling. */
+@supports (height:1dvh){.mn-grid{width:clamp(190px,calc(88dvh - 470px),min(100%,330px))}}
 .mn-c{position:relative;background:var(--surface-2);border-radius:6px;display:grid;place-items:center;font:700 min(7vw,26px) var(--display);text-transform:uppercase;border:2px solid transparent;padding:0}
 .mn-c.blk{background:transparent}
 .mn-c sup{position:absolute;top:3px;left:4px;font:700 10px var(--mono);color:var(--muted)}
@@ -1027,6 +1030,11 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 .dm-pc>.pips:first-child{border-top-right-radius:2px;border-bottom-right-radius:2px;border-right:1px solid #c9c4b8}.dm-pc>.pips:last-child{border-top-left-radius:2px;border-bottom-left-radius:2px}
 .dm-pc.v>.pips:first-child{border-radius:8px 8px 2px 2px;border-right:none;border-bottom:1px solid #c9c4b8}.dm-pc.v>.pips:last-child{border-radius:2px 2px 8px 8px}
 .dm-pc.sel{outline:3px solid var(--mind);outline-offset:3px;border-radius:9px}
+.dm-pc,.dm-c.on{touch-action:none;-webkit-user-select:none;user-select:none}
+.dm-pc.lift{opacity:.3}
+.dm-ghost{position:fixed;left:0;top:0;z-index:999;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));will-change:transform}
+.dm-ghost>.pips{width:var(--s);height:var(--s)}
+.dm-c.drop{box-shadow:inset 0 0 0 3px var(--mind)}.dm-c.drop.no{box-shadow:inset 0 0 0 3px var(--bad)}
 
 /* games 4 */
 .g-cats{margin-bottom:-4px}
@@ -1095,7 +1103,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='71';
+var APP_VERSION='74';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -2871,8 +2879,8 @@ function mountGame(id){
 function drawGameChips(){
   const recent=[];[G.id,...scoreLog().slice().reverse().map(x=>x.g)].forEach(id=>{if(id&&!recent.includes(id)&&GAMES.some(x=>x.id===id))recent.push(id)});
   const grp=G.grp||'recent';
-  $('#gGroups').innerHTML=[['recent','Recent'],...GAME_CATS.filter(([k])=>k!=='all')].map(([k,n])=>`<button class="chip" data-ggrp="${k}" aria-pressed="${k===grp}">${k==='recent'?'↺':GAME_CAT_INFO[k][0]} ${n}</button>`).join('');
-  const list=grp==='recent'?recent.slice(0,8).map(id=>GAMES.find(x=>x.id===id)):GAMES.filter(x=>x.cat===grp);
+  $('#gGroups').innerHTML=[['recent','Recent'],...GAME_CATS.filter(([k])=>k!=='all'),['all','All games']].map(([k,n])=>`<button class="chip" data-ggrp="${k}" aria-pressed="${k===grp}">${k==='recent'?'↺':k==='all'?'✦':GAME_CAT_INFO[k][0]} ${n}</button>`).join('');
+  const list=grp==='recent'?recent.slice(0,8).map(id=>GAMES.find(x=>x.id===id)):grp==='all'?GAMES.slice().sort((x,y)=>x.name.localeCompare(y.name)):GAMES.filter(x=>x.cat===grp);
   $('#gChips').innerHTML=list.map(x=>`<button class="chip" data-game="${x.id}" aria-pressed="${x.id===G.id}">${gameLocked(x.id)?'🔒 ':''}${x.name}</button>`).join('');
   const on=$('#gChips [aria-pressed="true"]');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
 }
@@ -5639,7 +5647,7 @@ function openDaily(){
   function keyStates(){const k={},rank={g:3,y:2,x:1};st.guesses.forEach(g=>{const s=dailyScore(g,ans);[...g].forEach((c,i)=>{if(!k[c]||rank[s[i]]>rank[k[c]])k[c]=s[i]})});return k}
   function drawKeys(){
     const k=keyStates();
-    bottom.innerHTML=`<div class="dw-kb">${['QWERTYUIOP','ASDFGHJKL','+ZXCVBNM-'].map(row=>`<div>${[...row].map(c=>c==='+'?'<button class="dw-k wide" data-k="enter">Enter</button>':c==='-'?'<button class="dw-k wide" data-k="back" aria-label="Delete">⌫</button>':`<button class="dw-k ${k[c]?'dt-'+k[c]:''}" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}</div><div class="dw-give">${PZ_GIVEUP()}</div>`;
+    bottom.innerHTML=`<div class="dw-give top">${PZ_GIVEUP()}</div><div class="dw-kb">${['QWERTYUIOP','ASDFGHJKL','+ZXCVBNM-'].map(row=>`<div>${[...row].map(c=>c==='+'?'<button class="dw-k wide" data-k="enter">Enter</button>':c==='-'?'<button class="dw-k wide" data-k="back" aria-label="Delete">⌫</button>':`<button class="dw-k ${k[c]?'dt-'+k[c]:''}" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}</div>`;
   }
   async function drawDone(){
     const s=dailyStats(),mx=Math.max(1,...s.dist),k=dailyStreakNow();
@@ -5768,7 +5776,8 @@ function pzGiveUp(o,fn){o.addEventListener('click',e=>{const b=e.target.closest(
   clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=b.dataset.was;b.classList.remove('sure')}},3500)},true)}
 function pzClock(o,st,id,el){let last=Date.now();const t=setInterval(()=>{if(!o.isConnected){clearInterval(t);return}if(st.done)return;const now=Date.now();if(o.classList.contains('pz-locked')){last=now;return}st.secs+=Math.round((now-last)/1000);last=now;pzSave(id,st);if(el())el().textContent=fmtSecs(st.secs)},1000);return()=>clearInterval(t)}
 function pzKeys(o,handler){const on=e=>{if(!o.isConnected){document.removeEventListener('keydown',on);return}if(e.metaKey||e.ctrlKey||e.altKey||(e.target.closest&&e.target.closest('input,textarea')))return;handler(e)};document.addEventListener('keydown',on);const c=o.close;o.close=()=>{document.removeEventListener('keydown',on);c();try{softRender()}catch(e){}}}
-function pzKeyboard(extra=''){return `<div class="dw-kb">${['QWERTYUIOP','ASDFGHJKL','ZXCVBNM-'].map(row=>`<div>${[...row].map(c=>c==='-'?'<button class="dw-k wide" data-k="back" aria-label="Delete">⌫</button>':`<button class="dw-k" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}${extra}</div>`}
+// Tools sit above the keyboard so they never get pushed off the bottom of the screen.
+function pzKeyboard(extra=''){return `${extra}<div class="dw-kb">${['QWERTYUIOP','ASDFGHJKL','ZXCVBNM-'].map(row=>`<div>${[...row].map(c=>c==='-'?'<button class="dw-k wide" data-k="back" aria-label="Delete">⌫</button>':`<button class="dw-k" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}</div>`}
 
 /* ---------- Mini grid (5×5 crossword) ---------- */
 // Mini grids: hand-checked grids first, then a new grid filled every day from the clued word list.
@@ -6267,7 +6276,7 @@ function openDomino(){
   let sel=null,rot=0;
   const areaOf=new Map(P.area),inShape=new Set(P.cells);
   const o=sheet(`<div class="sheet-h"><div><span class="eyebrow">Daily puzzles · #${st.n}</span><h2>Dominoes</h2></div><span class="mono pz-time" id="dmTime">${fmtSecs(st.secs)}</span><button class="link" data-close>Close</button></div>
-    <p class="muted" style="margin:0;font-size:14px">Place every domino so each colored area matches its rule: a total, less than (&lt;), more than (&gt;), all the same (=) or all different (≠). Gray squares take anything. Tap a domino, tap ↻ to turn it, then tap a square.</p>
+    <p class="muted" style="margin:0;font-size:14px">Place every domino so each colored area matches its rule: a total, less than (&lt;), more than (&gt;), all the same (=) or all different (≠). Gray squares take anything. Drag a domino onto the board. Tap it to turn it first.</p>
     <div class="dm-board" id="dmBoard" style="grid-template-columns:repeat(${P.W},1fr);aspect-ratio:${P.W}/${P.H}"></div>
     <p class="dw-msg" id="dmMsg" role="status"></p><div id="dmTray"></div><div id="dmBottom"></div>`,{full:true});
   o.classList.add('daily-ov');
@@ -6303,8 +6312,56 @@ function openDomino(){
     pzDonePanel(o,$o('#dmBottom'),'domino',{title:solved?'Solved':'Revealed',big:solved?fmtSecs(st.secs):'Tomorrow',stats:[[s.played,'Played'],[pzStreakNow('domino'),'Streak'],[s.best!=null?fmtSecs(s.best):'—','Best time']],
       shareText:()=>`Brainweight Dominoes #${st.n} ${st.solved?'🁣 '+fmtSecs(st.secs):'❌ revealed'}\n\nbrainweight.fit`});
   }
+  // Drag and drop. A tap still works: tap a domino to pick it (tap again to turn it), then tap a square.
+  // rot: 0 across, 1 down, 2 across flipped, 3 down flipped. The square under your finger is the half you grabbed.
+  let drag=null,justDragged=0;
+  const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest&&el.closest('#dmBoard [data-k]');return c?+c.dataset.k:null};
+  const firstCell=(k,rot,g)=>{if(k==null)return null;const [dr,dc]=DIR[[0,1,0,1][rot]];return g?(Math.floor(k/10)-dr)*10+(k%10)-dc:k};
+  function fits(kf,rot,m){if(kf==null||!inShape.has(kf))return null;const o2=[0,1,0,1][rot],[dr,dc]=DIR[o2],k2=(Math.floor(kf/10)+dr)*10+kf%10+dc;return inShape.has(k2)&&!m.has(kf)&&!m.has(k2)?[kf,k2]:null}
+  function placeAt(id,kf,rot){const o2=[0,1,0,1][rot],[dr,dc]=DIR[o2],k2=(Math.floor(kf/10)+dr)*10+kf%10+dc;st.place[id]=rot>=2?{k:k2,o:o2+2}:{k:kf,o:o2};sel=null;rot=0;pzSave('domino',st);$o('#dmMsg').textContent='';
+    const res=check();if(res.done){finish();return}if(res.m.size===P.cells.length)$o('#dmMsg').textContent='Every square is filled, but some areas don’t match yet.';draw()}
+  function ghost(id,r){const p=P.pieces[id],a=r>=2?p.v[1]:p.v[0],b=r>=2?p.v[0]:p.v[1],el=document.createElement('div');
+    const sz=($o('#dmBoard .dm-c')||{}).offsetWidth||40;el.className=`dm-pc dm-ghost${r%2?' v':''}`;el.style.setProperty('--s',sz+'px');el.innerHTML=domPips(a)+domPips(b);document.body.appendChild(el);return el}
+  function marks(cells,ok){o.querySelectorAll('.dm-c.drop').forEach(c=>c.classList.remove('drop','no'));(cells||[]).forEach(k=>{const c=$o(`#dmBoard [data-k="${k}"]`);if(c){c.classList.add('drop');if(!ok)c.classList.add('no')}})}
+  o.addEventListener('pointerdown',e=>{
+    if(drag){const d=drag;drag=null;d.el&&d.el.remove();marks(null);if(d.moved&&d.from&&!st.place[d.id])st.place[d.id]=d.from;draw()} // a drag that never got its release
+    if(st.done||e.button>0)return;
+    const pc=e.target.closest('#dmTray [data-p]'),cell=e.target.closest('#dmBoard [data-k]');
+    let id,r,g,from=null;
+    if(pc){id=+pc.dataset.p;r=sel===id?rot:0;const bx=pc.getBoundingClientRect();g=(r%2?e.clientY-bx.top>bx.height/2:e.clientX-bx.left>bx.width/2)?1:0}
+    else if(cell){const m=cover(),hit=m.get(+cell.dataset.k);if(!hit)return;id=hit.id;from=Object.assign({},st.place[id]);r=from.o;
+      // Which visual half did you grab? The first on screen is the left or top one.
+      g=(r===0||r===1)?hit.half:1-hit.half}
+    else return;
+    drag={id,r,g,from,x:e.clientX,y:e.clientY,moved:false,pid:e.pointerId,src:pc||cell};
+    try{(pc||cell).setPointerCapture(e.pointerId)}catch(_){}
+  });
+  o.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.pid)return;
+    if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.moved=true;
+      if(drag.from){delete st.place[drag.id];draw()}else{const b=$o(`#dmTray [data-p="${drag.id}"]`);if(b)b.classList.add('lift')}
+      drag.el=ghost(drag.id,drag.r)}
+    e.preventDefault();
+    const el=drag.el,w=el.offsetWidth,hh=el.offsetHeight,half=drag.r%2?[w/2,hh/4+(drag.g?hh/2:0)]:[w/4+(drag.g?w/2:0),hh/2];
+    el.style.transform=`translate(${e.clientX-half[0]}px,${e.clientY-half[1]}px)`;
+    const kf=firstCell(cellAt(e.clientX,e.clientY),drag.r,drag.g),m=cover(),ok=fits(kf,drag.r,m);
+    if(ok)marks(ok,true);else if(kf!=null&&inShape.has(kf)){const [dr,dc]=DIR[[0,1,0,1][drag.r]];marks([kf,(Math.floor(kf/10)+dr)*10+kf%10+dc].filter(k=>inShape.has(k)),false)}else marks(null);
+  },{passive:false});
+  const endDrag=e=>{
+    if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;
+    if(!d.moved)return; // a plain tap: the click handler takes it
+    justDragged=Date.now();d.el&&d.el.remove();marks(null);
+    const kf=e.type==='pointerup'?firstCell(cellAt(e.clientX,e.clientY),d.r,d.g):null,m=cover();
+    if(fits(kf,d.r,m)){placeAt(d.id,kf,d.r);return}
+    if(d.from&&kf==null){sel=null;pzSave('domino',st);draw();return} // dragged off the board: back to the tray
+    if(d.from)st.place[d.id]=d.from;
+    if(kf!=null){$o('#dmMsg').textContent='It doesn’t fit there. Tap the domino to turn it.';}
+    draw();
+  };
+  o.addEventListener('pointerup',endDrag);o.addEventListener('pointercancel',endDrag);
   o.addEventListener('click',e=>{
     if(st.done)return;
+    if(Date.now()-justDragged<150)return;
     const pc=e.target.closest('[data-p]');if(pc){const id=+pc.dataset.p;if(sel===id){rot=(rot+1)%4}else{sel=id;rot=0}draw();return}
     const t=e.target.closest('[data-dm]');
     if(t){if(t.dataset.dm==='rot'&&sel!=null){rot=(rot+1)%4;draw()}if(t.dataset.dm==='clear'){st.place={};pzSave('domino',st);draw()}return}
