@@ -561,6 +561,19 @@ button.card:hover{border-color:#2D3746}
 .seg.admin-seg button{flex:none;padding:0 14px}
 .quick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .quick-row button{min-height:48px;font-size:13px;padding:0 6px}
+.quick-row .fc-q{grid-column:1/-1}
+.fc-ov .sheet{display:flex;flex-direction:column;gap:14px}#fcBody{display:flex;flex-direction:column;gap:14px}
+.fc-legal{margin:0}.fc-setup ul{margin:8px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
+.fc-file{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;cursor:pointer;font-weight:700}
+.fc-stage{position:relative;border-radius:16px;overflow:hidden;background:#000;max-height:52dvh;display:flex;justify-content:center}
+.fc-stage video{display:block;width:100%;max-height:52dvh;object-fit:contain}
+.fc-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fc-bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}.fc-bar i{display:block;height:100%;width:0;background:var(--mind);transition:width .2s}
+.fc-prog p{margin:8px 0 0;font-size:14px}
+.fc-verdict h3{margin:2px 0 0;font:800 22px var(--body-font)}.fc-verdict.good h3{color:var(--mind)}.fc-verdict.warn h3{color:#F5A524}
+.fc-rep.good{border-color:rgba(52,227,200,.45)}.fc-rep.bad{border-color:rgba(255,92,92,.55)}
+.fc-issue{margin:0;border-left:4px solid #F5A524}.fc-issue.tip{border-left-color:var(--line)}.fc-issue p{margin:6px 0 0;font-size:14px}
+.fc-good{margin:0}.fc-good ul{margin:8px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
 .tile b.up{color:var(--good)}
 .lc{position:relative}
 .lc svg{width:100%;height:auto;display:block;touch-action:pan-y}
@@ -1015,6 +1028,8 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 .dt-box{position:relative;width:min(100%,320px);aspect-ratio:1;margin:0 auto;border-radius:18px;border:1px solid var(--line);background:var(--surface)}
 .dt-box i{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:var(--mind);transform:translate(-50%,-50%)}
 .dm-board{display:grid;gap:3px;width:min(100%,420px);margin:0 auto}
+/* Size the board by screen height too, so the board and the whole tray fit on one screen. */
+@supports (height:1dvh){.dm-board{width:min(100%,420px,max(220px,calc((88dvh - 400px) * var(--ar))))}}
 .dm-gap{min-width:0}
 .dm-c{position:relative;min-width:0;aspect-ratio:1;padding:0;border-radius:8px;background:color-mix(in srgb,var(--ac) 32%,var(--surface));border:2px dashed transparent;display:grid;place-items:center}
 .dm-c.t{border-top-color:var(--ac)}.dm-c.r{border-right-color:var(--ac)}.dm-c.b{border-bottom-color:var(--ac)}.dm-c.l{border-left-color:var(--ac)}
@@ -1024,9 +1039,9 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
 .dm-half.o0.h0,.dm-half.o2.h1{border-top-right-radius:2px;border-bottom-right-radius:2px;right:-2px}.dm-half.o0.h1,.dm-half.o2.h0{border-top-left-radius:2px;border-bottom-left-radius:2px;left:-2px}
 .dm-half.o1.h0,.dm-half.o3.h1{border-bottom-left-radius:2px;border-bottom-right-radius:2px;bottom:-2px}.dm-half.o1.h1,.dm-half.o3.h0{border-top-left-radius:2px;border-top-right-radius:2px;top:-2px}
 .pips{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:62%;aspect-ratio:1}.pips i{border-radius:50%}.pips i.on{background:#14161a}
-.dm-tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:4px 0}
+.dm-tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:2px 0}
 .dm-pc{display:flex;gap:0;padding:0;border:none;background:none}.dm-pc.v{flex-direction:column}
-.dm-pc>.pips{width:38px;height:38px;padding:6px;box-sizing:border-box;background:#F4F1EA;border-radius:8px;gap:2px}
+.dm-pc>.pips{width:32px;height:32px;padding:5px;box-sizing:border-box;background:#F4F1EA;border-radius:8px;gap:2px}
 .dm-pc>.pips:first-child{border-top-right-radius:2px;border-bottom-right-radius:2px;border-right:1px solid #c9c4b8}.dm-pc>.pips:last-child{border-top-left-radius:2px;border-bottom-left-radius:2px}
 .dm-pc.v>.pips:first-child{border-radius:8px 8px 2px 2px;border-right:none;border-bottom:1px solid #c9c4b8}.dm-pc.v>.pips:last-child{border-radius:2px 2px 8px 8px}
 .dm-pc.sel{outline:3px solid var(--mind);outline-offset:3px;border-radius:9px}
@@ -1103,7 +1118,7 @@ html.vshort .dock{padding-bottom:6px}html.vshort .sheet{padding-bottom:18px}html
   <div class="sp-msg" id="spMsg">Loading the bar</div>
 </div>
 <script>
-var APP_VERSION='74';
+var APP_VERSION='76';
 // iPhone home-screen apps have a bug: after the keyboard opens, the app's window can shrink and stay short,
 // leaving a gap under the tab bar. When that happens, hide and show the app so the phone re-measures it.
 (function(){
@@ -1815,7 +1830,7 @@ function startHTML(){
   ${readinessCardHTML()}
   ${planCardHTML()}
   ${scheduleCardHTML()}
-  <div class="quick-row"><button class="secondary" data-act="swap-finder">🔁 Find a swap</button><button class="secondary" data-act="max-warmup">🎯 Max-out warm-up</button><button class="secondary" data-act="tools" data-tool="plates">🧮 Calculators</button><button class="secondary" data-act="invite">🎁 Invite</button></div>
+  <div class="quick-row"><button class="secondary fc-q" data-act="form-check">🎥 Check my form</button><button class="secondary" data-act="swap-finder">🔁 Find a swap</button><button class="secondary" data-act="max-warmup">🎯 Max-out warm-up</button><button class="secondary" data-act="tools" data-tool="plates">🧮 Calculators</button><button class="secondary" data-act="invite">🎁 Invite</button></div>
   <div class="stack"><div class="section-h"><h2>My routines</h2><div style="display:flex;gap:14px">${mine.length?'<button class="link" data-act="enhance">✨ Improve</button>':''}<button class="link" data-act="new-routine">+ New</button></div></div>
   ${mine.length?mine.map(routineCard).join(''):`<button class="card" data-act="new-routine" style="text-align:left"><h3>Build your own workout</h3><span class="muted" style="font-size:14px">Pick exercises and set your target sets, weight and reps. You can also customize a template below or save any finished workout.</span></button>`}</div>
   <div class="stack"><div class="section-h"><h2>Templates</h2></div><div class="chips wrap">${[['strength','Strength'],['cardio','Cardio'],['move','Yoga and stretching']].map(([g,l])=>`<button class="chip" data-act="tpl-group" data-g="${g}" aria-pressed="${tplGroup===g}">${l}</button>`).join('')}</div>${TEMPLATES.filter(t=>(t.group||'strength')===tplGroup).map(routineCard).join('')}</div>
@@ -3004,17 +3019,294 @@ function openRestPicker(cur,onPick){
     <button class="primary" id="rpGo">Set rest</button>`);
   o.querySelector('#rpGo').onclick=()=>{const v=+o.querySelector('#rpM').value*60+(+o.querySelector('#rpS').value);o.close();if(v>0)onPick(v);else toast('Pick at least 1 second')};
 }
+/* ================= form check ================= */
+// Record or pick a video of a set and get feedback on it. Everything runs on the phone: a pose model
+// (MediaPipe Pose Landmarker, lite) finds your joints frame by frame, then simple rules for each lift
+// measure depth, lockout, torso angle and so on. The video is never uploaded and nothing costs money.
+// The model downloads once (about 6 MB) the first time you use it.
+const FC_VER='0.10.35',FC_CDN=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${FC_VER}`;
+const FC_MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const FC_LIFTS={
+  squat:{name:'Squat',work:'bottom',sig:'hip',setup:'Film from the side, with the phone at about hip height and 8 to 10 feet away. Get your whole body and feet in the frame.',front:'Want to check your knees caving in? Film one set from the front too.'},
+  deadlift:{name:'Deadlift',work:'top',sig:'hip',setup:'Film from the side, with the phone at about hip height and 8 to 10 feet away. Get the whole bar path and your feet in the frame.'},
+  bench:{name:'Bench press',work:'bottom',sig:'wrist',setup:'Film from the side of the bench, with the phone at bench height and 6 to 8 feet away. Get your arm, shoulder and the bar in the frame.'},
+  ohp:{name:'Overhead press',work:'top',sig:'wrist',setup:'Film from the side, with the phone at chest height and 8 to 10 feet away. Get everything from your feet to your hands at lockout in the frame.'},
+  lunge:{name:'Lunge or split squat',work:'bottom',sig:'hip',setup:'Film from the side, with the phone at hip height and 8 to 10 feet away. Get both feet in the frame.'},
+  pushup:{name:'Push-up',work:'bottom',sig:'shoulder',setup:'Film from the side at floor level, about 6 feet away. Get your head to your feet in the frame.'},
+};
+const FC_ORDER=['squat','deadlift','bench','ohp','lunge','pushup'];
+function fcLiftFor(id){id=id||'';
+  if(/lunge|split-squat|step-up/.test(id))return'lunge';
+  if(/squat/.test(id)&&!/jump/.test(id))return'squat';
+  if(/deadlift|rdl|good-morning/.test(id))return'deadlift';
+  if(/push-up|pushup/.test(id))return'pushup';
+  if(/bench|chest-press|floor-press/.test(id))return'bench';
+  if(/overhead-press|military|shoulder-press|push-press/.test(id))return'ohp';
+  return null}
+const FC_NOTE='Form check is an automated guide, not a coach. It estimates where your joints are from video and can be wrong, especially with poor lighting, baggy clothes, a blocked view or the wrong camera angle. It isn’t medical or professional advice, and it can’t tell you whether a lift or a weight is safe for you. Stop if anything hurts, and talk to a doctor or a qualified coach about pain or injuries.';
+
+let FC_LM=null,FC_LOADING=null;
+function fcLoad(){
+  if(FC_LM)return Promise.resolve(FC_LM);
+  if(FC_LOADING)return FC_LOADING;
+  FC_LOADING=(async()=>{
+    const v=await import(FC_CDN+'/vision_bundle.mjs');
+    const files=await v.FilesetResolver.forVisionTasks(FC_CDN+'/wasm');
+    const mk=d=>v.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:FC_MODEL,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+    try{FC_LM=await mk('GPU')}catch(e){FC_LM=await mk('CPU')}
+    return FC_LM})();
+  FC_LOADING.catch(()=>{FC_LOADING=null});
+  return FC_LOADING;
+}
+// Step through the video and find the pose in each sampled frame.
+async function fcScan(video,lm,onProg,stop){
+  const dur=video.duration,fps=dur>40?8:dur>20?10:15,step=1/fps,frames=[];
+  const seek=t=>new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;video.removeEventListener('seeked',f);r()};video.addEventListener('seeked',f);setTimeout(f,1500);video.currentTime=t});
+  let ts=0;
+  for(let t=Math.min(.05,dur/2);t<dur;t+=step){
+    if(stop())return null;
+    await seek(t);ts+=Math.max(1,Math.round(step*1000));
+    let p=null;try{const r=lm.detectForVideo(video,ts);p=r&&r.landmarks&&r.landmarks[0]}catch(e){}
+    frames.push({t,p:p?p.map(q=>({x:q.x,y:q.y,v:q.visibility==null?1:q.visibility})):null});
+    onProg(Math.min(1,t/dur));
+    if(frames.length%6===0)await new Promise(r=>setTimeout(r,0));
+  }
+  return frames;
+}
+
+// ---- measuring ----
+const fcD=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function fcAng(a,b,c){const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];const d=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)||1);return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI}
+const fcLean=(sh,hip)=>Math.atan2(Math.abs(sh.x-hip.x),Math.abs(hip.y-sh.y))*180/Math.PI; // torso angle from vertical
+const fcMed=a=>{const s=a.filter(x=>x!=null&&isFinite(x)).sort((p,q)=>p-q);return s.length?s[Math.floor(s.length/2)]:null};
+const FC_IDX={sh:[11,12],el:[13,14],wr:[15,16],hip:[23,24],kn:[25,26],an:[27,28],heel:[29,30],toe:[31,32]};
+function fcAnalyze(lift,frames,W,H){
+  const L=FC_LIFTS[lift],out={lift,reps:[],issues:[],good:[],notes:[],ok:false};
+  const seen=frames.filter(f=>f.p);
+  if(seen.length<Math.max(6,frames.length*.4)){out.fail='We couldn’t find you in enough of the video. Make sure your whole body is in the frame, with good light and nothing in the way.';return out}
+  // Pixel coordinates, so angles aren't stretched by the video's shape.
+  const px=f=>f.p?f.p.map(q=>({x:q.x*W,y:q.y*H,v:q.v})):null;
+  const P=frames.map(px);
+  // Use the side of the body facing the camera.
+  const visSide=s=>fcMed(P.map(p=>p?['sh','el','wr','hip','kn','an'].reduce((t,k)=>t+p[FC_IDX[k][s]].v,0)/6:null));
+  const side=visSide(0)>=visSide(1)?0:1,vis=Math.max(visSide(0),visSide(1));
+  const J=(p,k)=>p?p[FC_IDX[k][side]]:null;
+  // Front or side view: shoulders look wide from the front and narrow from the side.
+  const front=fcMed(P.map(p=>p?Math.abs(p[11].x-p[12].x)/(Math.abs((p[11].y+p[12].y)/2-(p[23].y+p[24].y)/2)||1):null))>0.55;
+  out.view=front?'front':'side';
+  const legLen=fcMed(P.map(p=>p?fcD(J(p,'hip'),J(p,'kn'))+fcD(J(p,'kn'),J(p,'an')):null))||H/2;
+  const thigh=fcMed(P.map(p=>p?fcD(J(p,'hip'),J(p,'kn')):null))||legLen/2;
+  const armLen=fcMed(P.map(p=>p?fcD(J(p,'sh'),J(p,'el'))+fcD(J(p,'el'),J(p,'wr')):null))||legLen*.8;
+  // The signal that moves with each rep, filled in where the pose was missed, then smoothed.
+  const raw=P.map(p=>p?(L.sig==='hip'?(front?(p[23].y+p[24].y)/2:J(p,'hip').y):L.sig==='wrist'?J(p,'wr').y:J(p,'sh').y):null);
+  const fill=raw.slice();let last=null;for(let i=0;i<fill.length;i++){if(fill[i]==null){let j=i;while(j<fill.length&&fill[j]==null)j++;const a=last,b=j<fill.length?fill[j]:last;for(let k=i;k<j;k++)fill[k]=a==null?b:b==null?a:a+(b-a)*(k-i+1)/(j-i+1);i=j-1}else last=fill[i]}
+  const s=fill.map((v,i)=>{const w=fill.slice(Math.max(0,i-1),i+2);return w.reduce((a,b)=>a+b,0)/w.length});
+  const mn=Math.min(...s),mx=Math.max(...s),R=mx-mn,unit=L.sig==='hip'?legLen:armLen;
+  if(!(R/unit>0.12)){out.fail='We couldn’t find any reps. Check that the camera saw the whole movement, from the top of the rep to the bottom.';return out}
+  // u is 1 at the working end of a rep (the bottom of a squat, the lockout of a deadlift).
+  const u=s.map(v=>L.work==='bottom'?(v-mn)/R:(mx-v)/R);
+  const reps=[];let inRep=false,st=0;
+  for(let i=0;i<u.length;i++){if(!inRep&&u[i]>.62){inRep=true;st=i}else if(inRep&&u[i]<.38){reps.push([st,i]);inRep=false}}
+  if(inRep)reps.push([st,u.length-1]);
+  // Each rep runs from the low point of u before it to the low point after it.
+  const R2=reps.map(([a,b],k)=>{let pk=a;for(let i=a;i<=b;i++)if(u[i]>u[pk])pk=i;
+    const prevEnd=k?reps[k-1][1]:0,nextSt=k<reps.length-1?reps[k+1][0]:u.length-1;
+    // Start: the last moment near the top before going down. End: the first moment back near the top.
+    let lo=pk;for(let i=pk;i>=prevEnd;i--)if(u[i]<u[lo])lo=i;let hi=pk;for(let i=pk;i<=nextSt;i++)if(u[i]<u[hi])hi=i;
+    let s0=lo;for(let i=pk;i>=lo;i--)if(u[i]<=u[lo]+.08){s0=i;break}
+    let e0=hi;for(let i=pk;i<=hi;i++)if(u[i]<=u[hi]+.08){e0=i;break}
+    return{s:s0,pk,e:e0}}).filter(r=>r.e-r.s>=3);
+  if(!R2.length){out.fail='We couldn’t find any full reps. Try a clip that shows each rep from start to finish.';return out}
+  const at=(i,k)=>{for(let d=0;d<4;d++){if(P[i+d]&&J(P[i+d],k))return J(P[i+d],k);if(P[i-d]&&J(P[i-d],k))return J(P[i-d],k)}return null};
+  const atP=i=>{for(let d=0;d<4;d++){if(P[i+d])return P[i+d];if(P[i-d])return P[i-d]}return null};
+  const T=i=>frames[i].t;
+  R2.forEach((r,n)=>{
+    const rep={n:n+1,t0:T(r.s),t1:T(r.e),tp:T(r.pk),down:L.work==='bottom'?T(r.pk)-T(r.s):null,up:L.work==='bottom'?T(r.e)-T(r.pk):T(r.pk)-T(r.s),flags:[],m:{}};
+    const p=atP(r.pk);if(!p){out.reps.push(rep);return}
+    const sh=J(p,'sh'),el=J(p,'el'),wr=J(p,'wr'),hip=J(p,'hip'),kn=J(p,'kn'),an=J(p,'an');
+    if(lift==='squat'){
+      const hipY=front?(p[23].y+p[24].y)/2:hip.y,knY=front?(p[25].y+p[26].y)/2:kn.y;
+      rep.m.depth=(hipY-knY)/thigh; // 0 = parallel, positive = below
+      if(rep.m.depth<-0.1)rep.flags.push('depth');
+      if(!front){rep.m.lean=fcLean(sh,hip);if(rep.m.lean>50)rep.flags.push('lean');
+        // Heels: how far the heel rises during the rep compared with where it started.
+        const h0=at(r.s,'heel');let rise=0;for(let i=r.s;i<=r.e;i++){const h=at(i,'heel');if(h&&h0)rise=Math.max(rise,h0.y-h.y)}
+        rep.m.heel=rise/legLen;if(rep.m.heel>0.05)rep.flags.push('heels')}
+      else{const kw=Math.abs(p[25].x-p[26].x),aw=Math.abs(p[27].x-p[28].x);rep.m.knees=kw/(aw||1);if(rep.m.knees<0.85)rep.flags.push('valgus')}
+    }
+    if(lift==='deadlift'){
+      rep.m.hipAng=fcAng(sh,hip,kn);rep.m.kneeAng=fcAng(hip,kn,an);
+      if(rep.m.hipAng<160||rep.m.kneeAng<155)rep.flags.push('lockout');
+      // Hips rising first: over the first part of the pull, the hips should not rise much faster than the shoulders.
+      const q=Math.max(r.s+1,Math.round(r.s+(r.pk-r.s)*.4)),h0=at(r.s,'hip'),h1=at(q,'hip'),s0=at(r.s,'sh'),s1=at(q,'sh');
+      if(h0&&h1&&s0&&s1){const hr=(h0.y-h1.y)/legLen,sr=(s0.y-s1.y)/legLen;rep.m.hipsFirst=hr-sr;if(hr>0.08&&hr>sr*1.7&&hr-sr>0.06)rep.flags.push('hipsfirst')}
+      const w0=at(r.s,'wr'),hl=at(r.s,'heel'),tt=at(r.s,'toe');if(w0&&hl&&tt){rep.m.drift=Math.abs(w0.x-(hl.x+tt.x)/2)/legLen;if(rep.m.drift>0.28)rep.flags.push('drift')}
+    }
+    if(lift==='bench'){
+      rep.m.elbow=fcAng(sh,el,wr);if(rep.m.elbow>105)rep.flags.push('shallow');
+      const top=atP(r.s);if(top){rep.m.lock=fcAng(J(top,'sh'),J(top,'el'),J(top,'wr'));if(rep.m.lock<150)rep.flags.push('lockout')}
+      rep.m.touch=wr.x/armLen;
+    }
+    if(lift==='ohp'){
+      rep.m.lock=fcAng(sh,el,wr);if(rep.m.lock<155)rep.flags.push('lockout');
+      rep.m.over=Math.abs(wr.x-sh.x)/armLen;if(rep.m.over>0.3)rep.flags.push('forward');
+      if(!front){rep.m.lean=fcLean(sh,hip);if(rep.m.lean>15)rep.flags.push('leanback')}
+    }
+    if(lift==='lunge'){
+      // The front leg is the one with the more bent knee at the bottom.
+      const kA=fcAng(p[23],p[25],p[27]),kB=fcAng(p[24],p[26],p[28]),fr=kA<kB?0:1;
+      rep.m.knee=Math.min(kA,kB);if(rep.m.knee>110)rep.flags.push('depth');
+      rep.m.lean=fcLean(sh,hip);if(rep.m.lean>25)rep.flags.push('lean');
+    }
+    if(lift==='pushup'){
+      rep.m.elbow=fcAng(sh,el,wr);if(rep.m.elbow>105)rep.flags.push('shallow');
+      // Body line: the hip should sit on the line from shoulder to ankle.
+      const line=pp=>{const a=J(pp,'sh'),b=J(pp,'an'),h=J(pp,'hip');const t=((h.x-a.x)*(b.x-a.x)+(h.y-a.y)*(b.y-a.y))/((b.x-a.x)**2+(b.y-a.y)**2||1);const y=a.y+(b.y-a.y)*t;return(h.y-y)/legLen};
+      rep.m.line=line(p);if(rep.m.line>0.08)rep.flags.push('sag');else if(rep.m.line<-0.12)rep.flags.push('pike');
+      const top=atP(r.s);if(top){rep.m.lock=fcAng(J(top,'sh'),J(top,'el'),J(top,'wr'));if(rep.m.lock<150)rep.flags.push('lockout')}
+    }
+    out.reps.push(rep);
+  });
+  // Findings across the set.
+  const N=out.reps.length,with_=f=>out.reps.filter(r=>r.flags.includes(f)),list=rs=>rs.length===N?'every rep':`rep${rs.length>1?'s':''} ${rs.map(r=>r.n).join(', ').replace(/, (\d+)$/,' and $1')}`;
+  const ISSUE={
+    depth:lift==='lunge'?['Go a little deeper','Your front knee stayed well short of a right angle at the bottom.','Lower until your back knee is an inch or two off the floor.']
+      :['Squat a little deeper','Your hips stayed above parallel (knee height) at the bottom.','Sit down between your heels until your hip crease drops to knee height. If you can’t, lighten the weight or squat to a box first.'],
+    lean:lift==='lunge'?['Stay more upright','Your chest tipped forward at the bottom.','Keep your shoulders over your hips and drop straight down.']:['Chest is tipping forward','Your torso leaned far forward at the bottom. That moves the work into your lower back.','Brace your core before each rep, keep your chest proud, and push your knees forward a little more. Low-bar squats lean more, and that’s normal.'],
+    heels:['Heels are lifting','Your heels came off the floor during the rep.','Keep your weight over the middle of your foot. Raised-heel shoes or small plates under your heels can help if your ankles are tight.'],
+    valgus:['Knees caving in','Your knees moved inside your feet near the bottom.','Push your knees out over your toes on the way up. Lighter weight and banded squats can help build the habit.'],
+    lockout:lift==='deadlift'?['Finish the lockout','You didn’t fully stand up at the top.','Squeeze your glutes and stand tall at the top, without leaning back.']:['Lock out at the top','Your elbows didn’t fully straighten at the top.','Press all the way until your arms are straight before starting the next rep.'],
+    hipsfirst:['Hips rising first','Your hips shot up before the bar moved, turning the lift into a stiff-leg pull.','Before you pull, tighten your back, pull the slack out of the bar and push the floor away with your legs.'],
+    drift:['Bar is away from you','The bar started too far in front of your feet.','Start with the bar over the middle of your foot and keep it close to your legs the whole way.'],
+    shallow:['Use a fuller range','Your elbows didn’t bend much at the bottom.',lift==='pushup'?'Lower until your chest is a fist’s height from the floor.':'Lower the bar until it touches your chest, under control.'],
+    forward:['Bar finishing in front','At the top, the bar ended up in front of your shoulders instead of over them.','Move your head back as the bar passes your face, then push your head through once it’s overhead.'],
+    leanback:['Leaning back','Your torso leaned back to press the weight.','Squeeze your glutes and brace your core so your ribs stay down. If the lean comes back, lighten the weight.'],
+    sag:['Hips sagging','Your hips dropped below a straight line from your shoulders to your ankles.','Squeeze your glutes and brace like a plank the whole way down and up.'],
+    pike:['Hips too high','Your hips rose above a straight line from your shoulders to your ankles.','Keep your body in one straight line, like a plank. Elevate your hands on a bench if the full version is too hard.'],
+  };
+  Object.keys(ISSUE).forEach(f=>{const rs=with_(f);if(!rs.length)return;
+    const sev=rs.length/N>=.5?'fix':'tip';out.issues.push({f,sev,title:ISSUE[f][0],what:`${ISSUE[f][1]} Seen on ${list(rs)}.`,cue:ISSUE[f][2],reps:rs.map(r=>r.n)})});
+  out.issues.sort((a,b)=>(a.sev==='fix'?0:1)-(b.sev==='fix'?0:1)||b.reps.length-a.reps.length);
+  // What went well.
+  const all=f=>!with_(f).length;
+  if(lift==='squat'){if(all('depth'))out.good.push(out.reps.every(r=>r.m.depth==null||r.m.depth>=0)?'Depth: your hips went below your knees on every rep.':'Depth: about parallel on every rep.');if(!front&&all('heels'))out.good.push('Heels stayed down.');if(!front&&all('lean'))out.good.push('Your chest stayed up.');if(front&&all('valgus'))out.good.push('Knees tracked over your feet.')}
+  if(lift==='deadlift'){if(all('lockout'))out.good.push('Full lockout on every rep.');if(all('hipsfirst'))out.good.push('Your hips and shoulders rose together off the floor.');if(all('drift'))out.good.push('The bar started over your feet.')}
+  if(lift==='bench'){if(all('shallow'))out.good.push('Full range of motion at the bottom.');if(all('lockout'))out.good.push('Full lockout at the top.')}
+  if(lift==='ohp'){if(all('lockout'))out.good.push('Full lockout overhead.');if(all('forward'))out.good.push('The bar finished over your shoulders.');if(!front&&all('leanback'))out.good.push('You stayed tall without leaning back.')}
+  if(lift==='lunge'){if(all('depth'))out.good.push('Good depth on every rep.');if(all('lean'))out.good.push('You stayed upright.')}
+  if(lift==='pushup'){if(all('sag')&&all('pike'))out.good.push('Your body stayed in a straight line.');if(all('shallow'))out.good.push('Full range of motion.')}
+  // Tempo and slowing down.
+  const ups=out.reps.map(r=>r.up).filter(x=>x>0);
+  if(ups.length>=3){const base=fcMed(ups.slice(0,2)),lastUp=ups[ups.length-1];if(lastUp>base*1.6&&lastUp-base>.4)out.notes.push(`Your last rep was a lot slower than your first ones (${lastUp.toFixed(1)}s vs ${base.toFixed(1)}s up). That usually means you were close to failure, which is fine on a last set but worth knowing.`);
+    else out.good.push('Your rep speed stayed steady through the set.')}
+  if(lift==='bench'&&N>=3){const xs=out.reps.map(r=>r.m.touch).filter(x=>x!=null),m=xs.reduce((a,b)=>a+b,0)/xs.length,sd=Math.sqrt(xs.reduce((a,b)=>a+(b-m)**2,0)/xs.length);if(sd>0.08)out.issues.push({f:'touch',sev:'tip',title:'Bar touches in different spots',what:'Where the bar came down changed from rep to rep.',cue:'Pick one spot, usually just below your nipples, and touch it on every rep.',reps:[]})}
+  // Camera and visibility.
+  if(vis<0.55)out.notes.push('Parts of your body were hard to see, so some of these numbers may be off. Better light and a clear view help.');
+  if(front&&['deadlift','bench','ohp','lunge','pushup'].includes(lift))out.notes.push('This looks like a front view. A side view checks more for this lift.');
+  if(front&&lift==='squat')out.notes.push('From the front we can check depth and your knees. Film from the side to also check your back angle and heels.');
+  if(!front&&lift==='squat')out.notes.push(FC_LIFTS.squat.front);
+  out.ok=true;out.side=side;return out;
+}
+
+// ---- screens ----
+function openFormCheck(pre){
+  if(!LS.get('fcAgree',false)){
+    const g=sheet(`<div class="sheet-h"><h2>Form check</h2><button class="link" data-close>Cancel</button></div>
+      <p style="margin:0">Film a set and get feedback on your depth, lockout, back angle and more. The video stays on your phone. It’s never uploaded.</p>
+      <div class="card fc-legal"><b>Before you start</b><p class="muted" style="margin:6px 0 0;font-size:14px">${FC_NOTE}</p></div>
+      <label class="terms-agree"><input type="checkbox" id="fcOk"><span>I understand that form check is a general guide, not professional advice.</span></label>
+      <button class="primary" id="fcGo" disabled>Continue</button>`);
+    const cb=g.querySelector('#fcOk'),go=g.querySelector('#fcGo');cb.onchange=()=>{go.disabled=!cb.checked};
+    go.onclick=()=>{LS.set('fcAgree',true);g.close();openFormCheck(pre)};return;
+  }
+  let lift=FC_LIFTS[pre]?pre:LS.get('fcLift','squat'),closed=false,url=null;
+  const o=sheet(`<div class="sheet-h"><div><span class="eyebrow">Beta</span><h2>Form check</h2></div><button class="link" data-close>Close</button></div><div id="fcBody"></div>`,{full:true});
+  o.classList.add('fc-ov');
+  const oc=o.close;o.close=()=>{closed=true;if(url)URL.revokeObjectURL(url);oc()};
+  const $o=s=>o.querySelector(s);
+  function pick(){
+    $o('#fcBody').innerHTML=`<div class="field"><label>Which lift?</label><div class="chips wrap">${FC_ORDER.map(k=>`<button class="chip" data-fl="${k}" aria-pressed="${k===lift}">${FC_LIFTS[k].name}</button>`).join('')}</div></div>
+      <div class="card fc-setup"><span class="eyebrow">Camera setup</span><p style="margin:6px 0 0">${esc(FC_LIFTS[lift].setup)}</p>
+        <ul class="muted"><li>Prop the phone up so it stays still.</li><li>Good light, and clothes that show your knees and hips.</li><li>Just you in the frame, for 1 to 10 reps. Under a minute works best.</li></ul></div>
+      <label class="primary fc-file">🎥 Record or choose a video<input type="file" accept="video/*" id="fcFile" hidden></label>
+      <p class="g-note" style="text-align:left;margin:0">Your video stays on this phone. The first check downloads the form model (about 6 MB), so you’ll need internet that time.</p>
+      <p class="g-note" style="text-align:left;margin:0">${FC_NOTE}</p>`;
+    o.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{lift=b.dataset.fl;LS.set('fcLift',lift);pick()});
+    $o('#fcFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)run(f)};
+  }
+  async function run(file){
+    if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);
+    $o('#fcBody').innerHTML=`<div class="fc-stage"><video id="fcVid" playsinline muted preload="auto" src="${url}"></video></div>
+      <div class="fc-prog"><div class="fc-bar"><i id="fcBar"></i></div><p class="muted" id="fcStep">Loading the form model…</p></div>`;
+    const v=$o('#fcVid');
+    try{
+      await new Promise((res,rej)=>{if(v.readyState>=1)return res();v.onloadedmetadata=res;v.onerror=()=>rej(new Error('video'));setTimeout(()=>rej(new Error('video')),15000)});
+      if(!(v.duration>0.5))throw new Error('short');
+      if(v.duration>90)throw new Error('long');
+      try{await v.play();v.pause()}catch(e){} // iPhones need this before they'll show frames
+      const lm=await fcLoad();if(closed)return;
+      $o('#fcStep').textContent='Finding your joints in each frame…';
+      const frames=await fcScan(v,lm,f=>{const b=$o('#fcBar');if(b)b.style.width=Math.round(f*100)+'%'},()=>closed);
+      if(closed||!frames)return;
+      const res=fcAnalyze(lift,frames,v.videoWidth||640,v.videoHeight||480);
+      show(res,frames);
+    }catch(e){
+      if(closed)return;
+      const msg=e.message==='long'?'That video is over 90 seconds. Trim it to just the set and try again.':e.message==='short'?'That video is too short.':e.message==='video'?'We couldn’t open that video. Try recording a new one.':'We couldn’t load the form model. Check your internet connection and try again.';
+      $o('#fcBody').innerHTML=`<div class="card"><b>Something went wrong</b><p class="muted" style="margin:6px 0 0">${msg}</p></div><button class="secondary" id="fcBack">Try again</button>`;
+      $o('#fcBack').onclick=pick;
+    }
+  }
+  function show(res,frames){
+    window.__fc={res,frames,lift}; // for support and testing
+    const L=FC_LIFTS[lift],N=res.reps.length,fixes=res.issues.filter(i=>i.sev==='fix').length;
+    const verdict=!res.ok?['Couldn’t read this video','muted']:!res.issues.length?['Looks solid','good']:fixes?['A few things to work on','warn']:['Mostly good, a couple of tips','ok'];
+    const repChip=r=>`<button class="chip fc-rep${r.flags.length?' bad':' good'}" data-t="${r.t0}">${r.flags.length?'⚠':'✓'} Rep ${r.n}</button>`;
+    $o('#fcBody').innerHTML=`<div class="fc-stage"><video id="fcVid" playsinline muted controls preload="auto" src="${url}"></video><canvas id="fcCan"></canvas></div>
+      <div class="fc-verdict ${verdict[1]}"><span class="eyebrow">${esc(L.name)}${res.ok?` · ${N} rep${N>1?'s':''} · ${res.view} view`:''}</span><h3>${verdict[0]}</h3>${res.fail?`<p class="muted" style="margin:4px 0 0">${esc(res.fail)}</p>`:''}</div>
+      ${res.ok?`<div class="chips scroll">${res.reps.map(repChip).join('')}</div>`:''}
+      ${res.issues.map(i=>`<div class="card fc-issue ${i.sev}"><b>${i.sev==='fix'?'Fix':'Tip'}: ${esc(i.title)}</b><p class="muted">${esc(i.what)}</p><p><span class="eyebrow">Try</span> ${esc(i.cue)}</p></div>`).join('')}
+      ${res.good.length?`<div class="card fc-good"><b>What looked good</b><ul>${res.good.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>`:''}
+      ${res.notes.map(n=>`<p class="g-note" style="text-align:left;margin:0">${esc(n)}</p>`).join('')}
+      <div style="display:flex;gap:10px"><button class="secondary" id="fcAgain" style="flex:1">Check another video</button><button class="secondary" data-close style="flex:1">Done</button></div>
+      <p class="g-note" style="text-align:left;margin:0">${FC_NOTE}</p>`;
+    const v=$o('#fcVid'),cv=$o('#fcCan'),cx=cv.getContext('2d');
+    $o('#fcAgain').onclick=pick;
+    o.querySelectorAll('.fc-rep').forEach(b=>b.onclick=()=>{v.currentTime=+b.dataset.t;v.play().catch(()=>{})});
+    // Draw the tracked joints over the video as it plays. Reps with a problem draw in red.
+    const bones=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[27,31],[28,30],[30,32],[28,32]];
+    const near=t=>{let lo=0,hi=frames.length-1;while(lo<hi){const m=(lo+hi)>>1;if(frames[m].t<t)lo=m+1;else hi=m}return frames[lo]};
+    const loop=()=>{if(closed||!cv.isConnected)return;
+      const r=v.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+      cx.clearRect(0,0,cv.width,cv.height);
+      // Map video pixels into the element box (the video is letterboxed to fit).
+      const vw=v.videoWidth||1,vh=v.videoHeight||1,sc=Math.min(cv.width/vw,(cv.height-0)/vh),ox=(cv.width-vw*sc)/2,oy=(cv.height-vh*sc)/2;
+      const f=near(v.currentTime);if(f&&f.p&&Math.abs(f.t-v.currentTime)<.3){
+        const rep=res.reps&&res.reps.find(x=>v.currentTime>=x.t0&&v.currentTime<=x.t1),bad=rep&&rep.flags.length;
+        const P=f.p.map(q=>[ox+q.x*vw*sc,oy+q.y*vh*sc]);
+        cx.lineWidth=3*dpr;cx.lineCap='round';cx.strokeStyle=bad?'rgba(255,92,92,.9)':'rgba(52,227,200,.9)';
+        bones.forEach(([a,b])=>{if(f.p[a].v<.3||f.p[b].v<.3)return;cx.beginPath();cx.moveTo(...P[a]);cx.lineTo(...P[b]);cx.stroke()});
+        cx.fillStyle='#fff';[11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>{if(f.p[i].v<.3)return;cx.beginPath();cx.arc(P[i][0],P[i][1],3.5*dpr,0,7);cx.fill()});
+      }
+      requestAnimationFrame(loop)};
+    v.addEventListener('loadeddata',()=>{v.currentTime=res.reps&&res.reps[0]?res.reps[0].t0:0},{once:true});
+    requestAnimationFrame(loop);
+  }
+  pick();
+}
+
 function openExMenu(i){
   const A=ST.active,x=A.exercises[i],cur=x.rest;
   const opts=[[null,'Default'],[0,'Off'],[30],[45],[60],[90],[120],[180],[240],[300]];
   const o=sheet(`<div class="sheet-h"><h2>${esc(exOf(x).name)}</h2><button class="link" data-close>Done</button></div>
     <div class="field"><label>Rest timer for this exercise</label><div class="chips">${opts.map(([v,l])=>`<button class="chip" data-rest="${v}" aria-pressed="${v===cur}">${l||clock(v)}</button>`).join('')}${(()=>{const c=cur!=null&&!opts.some(o=>o[0]===cur);return`<button class="chip" id="mRestC" aria-pressed="${c}">${c?clock(cur):'Custom'}</button>`})()}</div></div>
     ${['w','b','a','t'].includes(x.type)?`<div class="field"><label>${x.type==='t'?'Time':'Reps'}</label><div class="chips" id="mEach"><button class="chip" data-each="0" aria-pressed="${!isEach(x)}">Total</button><button class="chip" data-each="1" aria-pressed="${isEach(x)}">Each ${sideWord(x.exId)}</button></div></div>`:''}
-    <div class="menu"><button id="mHow">How to do it</button>${x.type==='w'?'<button id="mPlate">Plate calculator</button>':''}<button id="mSwap">Find a swap</button><button id="mRep">Replace exercise</button>${i>0?'<button id="mUp">Move up</button>':''}${i<A.exercises.length-1?'<button id="mDown">Move down</button>':''}<button id="mDel" class="danger">Remove exercise</button></div>`);
+    <div class="menu"><button id="mHow">How to do it</button>${fcLiftFor(x.exId)?'<button id="mForm">Check my form</button>':''}${x.type==='w'?'<button id="mPlate">Plate calculator</button>':''}<button id="mSwap">Find a swap</button><button id="mRep">Replace exercise</button>${i>0?'<button id="mUp">Move up</button>':''}${i<A.exercises.length-1?'<button id="mDown">Move down</button>':''}<button id="mDel" class="danger">Remove exercise</button></div>`);
   o.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>{x.rest=b.dataset.rest==='null'?null:+b.dataset.rest;o.querySelectorAll('[data-rest]').forEach(c=>c.setAttribute('aria-pressed',c===b));saveActive();render()});
   o.querySelector('#mRestC').onclick=()=>{o.close();openRestPicker(x.rest??ST.settings.rest,v=>{x.rest=v;saveActive();render();toast(`Rest set to ${clock(v)}`)})};
   o.querySelectorAll('[data-each]').forEach(b=>b.onclick=()=>{x.each=b.dataset.each==='1';o.querySelectorAll('[data-each]').forEach(c=>c.setAttribute('aria-pressed',c===b));saveActive();render()});
   o.querySelector('#mHow').onclick=()=>{o.close();openHowTo(x.exId)};
+  const mf=o.querySelector('#mForm');if(mf)mf.onclick=()=>{o.close();openFormCheck(fcLiftFor(x.exId))};
   const mp=o.querySelector('#mPlate');if(mp)mp.onclick=()=>{const s=x.sets.find(s=>!s.done&&s.w)||x.sets.find(s=>s.w);o.close();openTools('plates',s?dispW(s.w):'')};
   o.querySelector('#mSwap').onclick=()=>{o.close();openSwapFinder({exId:x.exId,onPick:id=>{const n=newEx(id,x.sets.map(s=>newSet({kind:s.kind})));n.rest=x.rest;n.note=x.note;A.exercises[i]=n;saveActive();render();toast('Swapped')}})};
   o.querySelector('#mRep').onclick=()=>{o.close();openPicker({single:true,title:'Replace with',onDone:([id])=>{const n=newEx(id,x.sets.map(s=>newSet(Object.assign(swapSetVals(s,id),{kind:s.kind}))));n.rest=x.rest;n.note=x.note;if(x.ss)n.ss=x.ss;A.exercises[i]=n;saveActive();render()}})};
@@ -6276,8 +6568,8 @@ function openDomino(){
   let sel=null,rot=0;
   const areaOf=new Map(P.area),inShape=new Set(P.cells);
   const o=sheet(`<div class="sheet-h"><div><span class="eyebrow">Daily puzzles · #${st.n}</span><h2>Dominoes</h2></div><span class="mono pz-time" id="dmTime">${fmtSecs(st.secs)}</span><button class="link" data-close>Close</button></div>
-    <p class="muted" style="margin:0;font-size:14px">Place every domino so each colored area matches its rule: a total, less than (&lt;), more than (&gt;), all the same (=) or all different (≠). Gray squares take anything. Drag a domino onto the board. Tap it to turn it first.</p>
-    <div class="dm-board" id="dmBoard" style="grid-template-columns:repeat(${P.W},1fr);aspect-ratio:${P.W}/${P.H}"></div>
+    <p class="muted" style="margin:0;font-size:13px">Make each colored area match its rule: a total, &lt;, &gt;, all the same (=) or all different (≠). Gray takes anything. Drag dominoes onto the board. Tap one to turn it.</p>
+    <div class="dm-board" id="dmBoard" style="grid-template-columns:repeat(${P.W},1fr);aspect-ratio:${P.W}/${P.H};--ar:${(P.W/P.H).toFixed(3)}"></div>
     <p class="dw-msg" id="dmMsg" role="status"></p><div id="dmTray"></div><div id="dmBottom"></div>`,{full:true});
   o.classList.add('daily-ov');
   const $o=s=>o.querySelector(s);
@@ -6342,6 +6634,9 @@ function openDomino(){
       if(drag.from){delete st.place[drag.id];draw()}else{const b=$o(`#dmTray [data-p="${drag.id}"]`);if(b)b.classList.add('lift')}
       drag.el=ghost(drag.id,drag.r)}
     e.preventDefault();
+    // Near the top or bottom of the sheet, scroll it so the board comes to you.
+    const sc=o.querySelector('.sheet')||o,sb=sc.getBoundingClientRect(),edge=70;
+    if(e.clientY<sb.top+edge)sc.scrollTop-=Math.ceil((sb.top+edge-e.clientY)/4);else if(e.clientY>sb.bottom-edge)sc.scrollTop+=Math.ceil((e.clientY-sb.bottom+edge)/4);
     const el=drag.el,w=el.offsetWidth,hh=el.offsetHeight,half=drag.r%2?[w/2,hh/4+(drag.g?hh/2:0)]:[w/4+(drag.g?w/2:0),hh/2];
     el.style.transform=`translate(${e.clientX-half[0]}px,${e.clientY-half[1]}px)`;
     const kf=firstCell(cellAt(e.clientX,e.clientY),drag.r,drag.g),m=cover(),ok=fits(kf,drag.r,m);
@@ -7294,6 +7589,7 @@ document.addEventListener('click',e=>{
     case'new-routine':openNewRoutineChoice();break;
     case'plan-build':openPlanBuilder();break;
     case'swap-finder':openSwapFinder();break;
+    case'form-check':openFormCheck();break;
     case'schedule':openSchedule();break;
     case'pr-add':openPRAdd(b.dataset.ex||null);break;
     case'pr-edit':openPREdit(b.dataset.ex);break;
